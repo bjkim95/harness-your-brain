@@ -14,11 +14,12 @@ import hashlib
 HOSTS = {
     # verified against Claude Code 2.1.332 in sessions
     "claude": {"prompt": "UserPromptSubmit", "stop": "Stop", "confirms_source": True},
-    # codex-rs/hooks schema (source, 2026-04); not yet run in a live Codex session
+    # codex-rs/hooks schema (source, 2026-04); verified in a live Codex CLI 0.170 session (plugin install)
     "codex": {"prompt": "UserPromptSubmit", "stop": None, "confirms_source": False},
     # geminicli.com hooks reference (2026-04); Gemini CLI was replaced by Antigravity CLI on 2026-06-18
     "gemini": {"prompt": "BeforeAgent", "stop": None, "confirms_source": False},
-    # antigravity.google/docs/hooks: no prompt-submit event; PreInvocation fires before every model call
+    # antigravity.google/docs/hooks: no prompt-submit event; PreInvocation fires before every model call.
+    # Verified in a live Antigravity CLI 1.5.20 session (plugin install).
     "antigravity": {"prompt": "PreInvocation", "stop": None, "confirms_source": False},
 }
 

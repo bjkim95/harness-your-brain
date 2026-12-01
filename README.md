@@ -137,8 +137,8 @@ In a terminal, `hyb` is `bin/hyb` in this repository (`python3 -I bin/hyb …`).
 | Agent | Install | Status |
 | :--- | :--- | :--- |
 | Claude Code | Plugin (above) | Tested |
-| Codex CLI | `codex plugin marketplace add bjkim95/harness-your-brain`, then `codex plugin add hyb@harness-your-brain` | Not tested yet |
-| Antigravity | `agy plugin install <path to this repository>` | Not tested yet. Antigravity has no channel for messages to you, so hyb's notes reach only the model |
+| Codex CLI | `codex plugin marketplace add bjkim95/harness-your-brain`, then `codex plugin add hyb@harness-your-brain` | Tested (Codex CLI 0.170). hyb's notes appear as `↳ Hook · hyb: …` |
+| Antigravity | `agy plugin install <path to this repository>` | Tested (Antigravity CLI 1.5.20). Antigravity has no channel for messages to you, so hyb's notes reach only the model |
 | Gemini CLI | `hyb install gemini --write` | Not tested yet |
 
 Use one install route per agent. Checking where a line came from, and the receipt record, work only in Claude Code; elsewhere, lines are marked as coming from a host that gives no source information. The `/hyb:…` commands exist only in Claude Code. On other agents, clone this repository and run its terminal commands in your project, for example `python3 -I ~/harness-your-brain/bin/hyb init`.

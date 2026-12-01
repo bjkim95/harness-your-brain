@@ -140,8 +140,8 @@ hyb는 대신 생각해 주지 않습니다. 중요한 두 순간에 내 말로 
 | 에이전트 | 설치 | 상태 |
 | :--- | :--- | :--- |
 | Claude Code | plugin(위) | 시험함 |
-| Codex CLI | `codex plugin marketplace add bjkim95/harness-your-brain` 후 `codex plugin add hyb@harness-your-brain` | 아직 시험 안 함 |
-| Antigravity | `agy plugin install <이 저장소 경로>` | 아직 시험 안 함. 사용자에게 보이는 메시지 통로가 없어 hyb의 안내는 모델에게만 간다 |
+| Codex CLI | `codex plugin marketplace add bjkim95/harness-your-brain` 후 `codex plugin add hyb@harness-your-brain` | 시험함(Codex CLI 0.170). hyb의 안내는 `↳ Hook · hyb: …`로 보인다 |
+| Antigravity | `agy plugin install <이 저장소 경로>` | 시험함(Antigravity CLI 1.5.20). 사용자에게 보이는 메시지 통로가 없어 hyb의 안내는 모델에게만 간다 |
 | Gemini CLI | `hyb install gemini --write` | 아직 시험 안 함 |
 
 에이전트마다 설치 방법은 하나만 쓰세요. 줄이 어디서 왔는지 확인하는 것과 영수증 기록은 Claude Code에서만 됩니다. 다른 곳에서는 "출처 정보를 주지 않는 호스트"로 표시됩니다. `/hyb:…` 명령도 Claude Code에만 있습니다. 다른 에이전트에서는 이 저장소를 clone해 프로젝트에서 터미널 명령을 실행하세요(예: `python3 -I ~/harness-your-brain/bin/hyb init`).
