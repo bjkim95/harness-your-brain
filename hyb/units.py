@@ -68,16 +68,18 @@ def _challenged_open(root, session, seq):
 
 def pick_for_u(root, session):
     """(unit, []) when a `u:` without `#id` has an obvious target, else (None, candidates)."""
+    predicted = lambda e: any(l["key"] == "predict" for l in (store.load_unit(root, e["id"]) or {}).get("lines", []))
     entries = store.load_open_index(root)
-    mine = [e for e in entries if e.get("session") == session]
+    # Only work with a prediction waits for a u:; an m: alone (before the p:) does not make it unclear.
+    mine = [e for e in entries if e.get("session") == session and predicted(e)]
     if session == "cli":  # the terminal belongs to no session: only the project's one open unit is obvious
-        mine = entries
+        mine = [e for e in entries if predicted(e)]
     last = store.load_session(root, session).get("last_unit")
     if len(mine) == 1 and (session == "cli" or last in (None, mine[0]["id"])):
         return store.load_unit(root, mine[0]["id"]), []
     pool = [store.load_unit(root, e["id"]) for e in sorted(mine, key=lambda e: e["opened_at"], reverse=True)]
     pool += [store.load_unit(root, e["id"]) for e in sorted(entries, key=lambda e: e["opened_at"], reverse=True)
-             if e not in mine]
+             if e not in mine and (e.get("session") == session or predicted(e))]
     if last and last not in [u["id"] for u in pool if u]:
         pool.insert(0, store.load_unit(root, last))  # e.g. the work just skipped: a late u: #id is fine
     pool = [u for u in pool if u]

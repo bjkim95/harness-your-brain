@@ -87,8 +87,8 @@ def normalize(host, raw, kind="prompt"):
         conversation = raw.get("conversationId") or "nosession"
         cwd = raw.get("cwd") or next(iter(raw.get("workspacePaths") or []), None)
         base = {"session_id": conversation, "cwd": cwd, "transcript_path": raw.get("transcriptPath")}
-        if kind == "stop":
-            return dict(base, last_assistant_message=antigravity_last_reply(raw.get("transcriptPath")))
+        if kind == "stop":  # the reply is read later, once hooks know this is a hyb project
+            return dict(base, reply_transcript=raw.get("transcriptPath"))
         if kind == "tool":
             call = raw.get("toolCall") or {}
             args = call.get("args") if isinstance(call.get("args"), dict) else {}
@@ -104,7 +104,7 @@ def normalize(host, raw, kind="prompt"):
         return dict(base, prompt=prompt, prompt_id=None,
                     dedup_key=hashlib.sha1((conversation + "\0" + prompt).encode()).hexdigest(),
                     # the reply to the previous message, in case Stop ran before it reached the file
-                    last_assistant_message=antigravity_last_reply(raw.get("transcriptPath")))
+                    reply_transcript=raw.get("transcriptPath"))
     payload = dict(raw)
     if host == "codex" and not payload.get("prompt_id"):
         payload["prompt_id"] = raw.get("turn_id")

@@ -73,13 +73,13 @@ def _chat_hint(prompt, payload):
     """`hyb <word>` that is not a chat command: say where it runs, or which command was meant.
     Anything longer, or not a plain word (a question about hyb, say), stays an ordinary prompt."""
     text = (prompt or "").strip()
+    if text != "hyb" and (not text.startswith("hyb ") or "\n" in text or _is_question(text)):
+        return None  # the common case: nothing read from disk
     from . import cli
     root = store.find_root(payload.get("cwd") or os.getcwd())
     t = L.locale(store.load_config(root)["language"] if root else "en")["cli"]
     if text == "hyb":
         return {"_command": "hyb", "_output": t["chat_bare"]}
-    if not text.startswith("hyb ") or "\n" in text or _is_question(text):
-        return None
     try:
         words = shlex.split(text)[1:]
     except ValueError:
@@ -185,6 +185,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
     cfg = store.load_config(root)
     session = payload.get("session_id") or "nosession"
     found = []
+    payload = _with_reply(payload)
     if payload.get("last_assistant_message"):  # Antigravity: the previous reply, if Stop missed it
         try:
             probe.record_receipt(root, session, payload)
@@ -530,6 +531,13 @@ def pre_tool_use(payload):
     return None
 
 
+def _with_reply(payload):
+    """Antigravity gives no reply text, only its transcript: read it, but only inside a hyb project."""
+    if payload.get("last_assistant_message") or not payload.get("reply_transcript"):
+        return payload
+    return dict(payload, last_assistant_message=hosts.antigravity_last_reply(payload["reply_transcript"]))
+
+
 def _receipt_hint(root, checks, payload):
     """After a receipt: the line the user writes once they have read the result (nothing to remember)."""
     marks = probe.MARK.findall(payload.get("last_assistant_message") or "")
@@ -546,6 +554,7 @@ def stop(payload):
     if root is None:
         return None
     session = payload.get("session_id") or "nosession"
+    payload = _with_reply(payload)
     hint = None
     try:
         checks = probe.record_receipt(root, session, payload)  # before the early return: any turn

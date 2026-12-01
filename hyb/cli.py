@@ -74,16 +74,24 @@ def cmd_line(args):
         print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
         return 1
     cfg = store.load_config(root)
+    loc = L.locale(cfg["language"])
+    if cfg.get("paused"):  # the same answer as in the chat: off means nothing is recorded (and nothing opened)
+        print(loc["messages"]["paused"], file=sys.stderr)
+        return 1
     key = L.SHORTCUTS[args.cmd]
     text = " ".join(args.text)
     session = "cli"
-    unit, missing = units.target(root, session, [key], args.unit, text[:40])
-    loc = L.locale(cfg["language"])
+    if key == "unchecked" and not args.unit:  # the same rule as in the chat: never guessed
+        unit, choices = units.pick_for_u(root, session)
+        if unit is None:
+            print(hooks._unclear_u(cfg["language"], [(key, None, text, None)], choices)["systemMessage"],
+                  file=sys.stderr)
+            return 1
+        missing = None
+    else:
+        unit, missing = units.target(root, session, [key], args.unit, text[:40])
     if missing:
         print(loc["messages"]["unit_not_found"].format(unit=missing), file=sys.stderr)
-        return 1
-    if cfg.get("paused"):  # the same answer as in the chat: off means nothing is recorded
-        print(L.locale(cfg["language"])["messages"]["paused"], file=sys.stderr)
         return 1
     save_id = secrets.token_hex(4)
     fresh = not unit.get("lines")

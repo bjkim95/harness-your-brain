@@ -140,3 +140,42 @@ class ChatCommands(Base):
     def test_off_shows_in_mode(self):
         self.run_cli("off")
         self.assertIn("hyb on", self.run_cli("mode").stdout)
+
+
+class Terminal(Base):
+    def test_a_line_while_off_opens_nothing(self):
+        self.run_cli("off")
+        self.run_cli("p", "x")
+        self.assertEqual(store.load_open_index(self.proj), [])  # it used to leave an empty open unit
+
+    def test_a_terminal_u_is_not_guessed_either(self):
+        self.say("p: A\nwork A", session="w1")
+        self.say("p: B\nwork B", session="w2")
+        r = self.run_cli("u", "one split only")
+        self.assertIn("u: #", r.stderr)
+        self.assertEqual(len(store.load_open_index(self.proj)), 2)
+
+
+class UnderstandingFirst(Base):
+    def test_m_then_p_then_u_finishes_the_predicted_work(self):
+        self.say("m: so we drop the v1 ids before scoring\nok")  # README: m: before accepting a proposal
+        self.say("p: accuracy falls below 0.8\ngo")
+        self.say("u: one split only")
+        uid = store.load_session(self.proj, "sess-a")["last_unit"]
+        self.assertEqual(store.load_unit(self.proj, uid)["status"], "closed")
+
+
+class Cost(TempProject):
+    """Hooks run on every message in every project: outside a hyb project nothing is read."""
+
+    def test_no_transcript_or_config_is_read_outside_a_hyb_project(self):
+        from unittest import mock
+        raw = {"conversationId": "c", "cwd": self.proj, "hookEventName": "Stop", "transcriptPath": "/x/t.jsonl"}
+        with mock.patch.object(hosts, "antigravity_last_reply", return_value=None) as read:  # handle() swallows errors
+            hooks.handle("antigravity", "Stop", raw)
+            hooks.handle("antigravity", "PreInvocation", dict(raw, hookEventName="PreInvocation",
+                                                              invocationNum=0, lastUserInput="hi"))
+        self.assertFalse(read.called)
+        with mock.patch.object(store, "load_config") as config:
+            self.assertIsNone(hooks._chat_hint("hello there", {"cwd": self.proj}))
+        self.assertFalse(config.called)
