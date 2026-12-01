@@ -111,9 +111,10 @@ class ReceiptProbe(TempProject):
         hooks.user_prompt_submit(self.payload("p: plateau below 0.30\nrun it"))
         self.stop(self.RECEIPT)
         self.stop(self.RECEIPT.replace("Verdict", "Follow-up"))  # a second reply about the same unit
+        self.assertIn("unit 1개, 답 2개", report.build(self.proj, detail=True))  # stage 4 counts units, not replies
         text = report.build(self.proj)
-        self.assertIn("unit 1개, 답 2개", text)  # stage 4 counts units, not replies
-        self.assertIn("results/plot.png  (261201-a3f2)", text)
+        self.assertIn("● results/plot.png", text)  # in "needs you": the human opens it
+        self.assertIn("없던 경로 (261201-a3f2)", text)
 
 
 class Update(unittest.TestCase):

@@ -1,6 +1,6 @@
 {
   "name": "hyb",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "harness-your-brain: keeps your own prediction, understanding and unchecked lines when agents do the work. Hooks only (hooks/hooks.json).",
   "interface": {
     "displayName": "harness-your-brain",

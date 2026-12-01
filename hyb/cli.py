@@ -93,7 +93,7 @@ def cmd_report(args):
     if root is None:
         print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
         return 1
-    print(report.build(root, days=args.days))
+    print(report.build(root, days=args.days, detail=args.detail))
     return 0
 
 
@@ -289,6 +289,7 @@ def build_parser():
 
     p = sub.add_parser("report", help="what was recorded")
     p.add_argument("--days", type=int, default=None)
+    p.add_argument("--detail", action="store_true", help="counts by source and receipt totals")
     p.set_defaults(fn=cmd_report)
 
     p = sub.add_parser("help", help="the lines and shortcuts at a glance")

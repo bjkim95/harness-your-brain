@@ -114,7 +114,7 @@ class QuietStretch(TempProject):
         self.backdate(15)
         out = hooks.user_prompt_submit(self.payload("p: x\ny"))
         self.assertNotIn("15일", out["systemMessage"])
-        self.assertEqual(report.build(self.proj).count("마지막 사람 줄: 0일 전"), 1)
+        self.assertEqual(report.build(self.proj).count("마지막 내 줄 0일 전"), 1)
 
     def test_skip_counts_as_using_it(self):
         self.backdate(15)

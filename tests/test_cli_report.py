@@ -67,16 +67,17 @@ class Report(TempProject):
         hooks.user_prompt_submit(self.payload("p: x\ny"))
         hooks.user_prompt_submit(self.payload('<cross-session-message from="x">\np: z\n</cross-session-message>',
                                               prompt_id="pid-2"))
-        out = report.build(self.proj)
+        out = report.build(self.proj, detail=True)
         self.assertIn("예측 1", out)
         self.assertIn("확인 못 함 1", out)  # no Stop yet: not confirmed, and said so
         self.assertIn("전달 메시지: 1", out)
+        self.assertIn("전달된 메시지 1개는 내 줄로 저장하지 않음", report.build(self.proj))
 
     def test_old_open_unit_is_listed_as_expired(self):
         hooks.user_prompt_submit(self.payload("p: x\ny"))
         later = store.now() + datetime.timedelta(days=30)
         out = report.build(self.proj, now=later)
-        self.assertIn("판정 없이 만료 1", out)
+        self.assertIn("u: 없이 14일이 지나 닫힘: 1개", out)
 
 
 if __name__ == "__main__":

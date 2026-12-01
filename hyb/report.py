@@ -19,7 +19,8 @@ def _all_units(root):
     return out
 
 
-def build(root, days=None, now=None):
+def _detail(root, days=None, now=None):
+    """Every count, for `hyb report --detail`."""
     cfg = store.load_config(root)
     loc = L.locale(cfg["language"])
     t = loc["report"]
@@ -82,4 +83,105 @@ def build(root, days=None, now=None):
             for u in sorted(pool, key=lambda u: u["opened_at"]):
                 age = (now - datetime.datetime.fromisoformat(u["opened_at"])).days
                 out.append("  - %s  %s  \"%s\"" % (u["id"], t["age"].format(days=age), u.get("title", "")))
+    return "\n".join(out)
+
+
+SHORT = {key: short for short, key in L.SHORTCUTS.items()}
+
+
+def _first(unit, key):
+    return next((l for l in unit.get("lines", []) if l["key"] == key), None)
+
+
+def _lead(unit):
+    """The line that stands for a unit: its (original) prediction, else its first line."""
+    line = _first(unit, "predict") or (unit.get("lines") or [None])[0]
+    return "%s: %s" % (SHORT.get(line["key"], line["key"]), line["text"]) if line else unit.get("title", "")
+
+
+def _ts(value):
+    return datetime.datetime.fromisoformat(value) if value else None
+
+
+def build(root, days=None, now=None, detail=False):
+    """What needs you first, then your own lines next to the agent's verdict. Zeros are not shown."""
+    if detail:
+        return _detail(root, days, now)
+    cfg = store.load_config(root)
+    loc = L.locale(cfg["language"])
+    t = loc["report"]
+    now = now or store.now()
+    days = days or cfg["review_window"]
+    start = now - datetime.timedelta(days=days)
+    out = [t["header"].format(name=os.path.basename(root), days=days, since=cfg["since"])]
+    if cfg.get("paused"):
+        out.append(t["paused"].format(since=cfg["paused"][:10]))
+    last = store.last_line_time(root, cfg)
+    events = store.read_events(root)
+    idle = store.read_json(store.hyb_dir(root, "idle.json"), {})
+    if idle.get("asked_for") == store.iso(last) and not cfg.get("paused") and not any(
+            e["type"] in ("idle_stop", "idle_slipped") and e.get("ts", "") >= idle["first_asked_at"] for e in events):
+        out.append(t["idle_unanswered"].format(n=len(idle.get("sessions", []))))
+
+    all_units = _all_units(root)
+    if not all_units:
+        out.append(t["not_tracking"])
+        return "\n".join(out)
+    expiry = cfg["unit_expiry"]
+    expired = [u for u in all_units if units.is_expired(u, expiry, now)]
+    live = [u for u in all_units if u["status"] == "open" and u not in expired]
+    skips = [u for u in live if u["lines"] and u["lines"][0]["key"] == "skip"]
+    waiting = sorted((u for u in live if u not in skips), key=lambda u: u["opened_at"])
+    recent = [e for e in events if e.get("ts") and _ts(e["ts"]) >= start]
+    verdicts, missing = {}, []
+    for e in recent:
+        if e["type"] == "receipt_seen":
+            if e.get("verdict"):
+                verdicts[e["unit"]] = e["verdict"]
+            missing += [(e["unit"], p) for p in e.get("missing_paths", [])]
+
+    pad = " " * 21
+    needs = []
+    for u in waiting:
+        age = (now - _ts(u["opened_at"])).days
+        left = expiry - age
+        needs.append("  ● %s  %3dd  %s" % (u["id"], age, _lead(u)))
+        needs.append(pad + (t["expires_soon"].format(left=left) if left <= 3 else t["no_u"]))
+    for uid, path in missing[-5:]:
+        needs += ["  ● " + path, pad + t["missing_path"].format(unit=uid)]
+    if needs:
+        out += ["", t["needs"]] + needs
+
+    closed = [u for u in all_units if u["status"] == "closed" and _ts(u.get("closed_at")) and _ts(u["closed_at"]) >= start]
+    if closed:
+        out += ["", t["closed_title"]]
+        for u in sorted(closed, key=lambda u: u["closed_at"]):
+            out.append("  %s  %s" % (u["id"], _lead(u)))
+            if verdicts.get(u["id"]):
+                out.append(" " * 15 + "%s: %s" % (t["verdict"], verdicts[u["id"]]))
+            done = _first(u, "unchecked")
+            if done:
+                out.append(" " * 15 + "u: " + done["text"])
+
+    fresh_skips = [u for u in skips if _ts(u["opened_at"]) >= start]
+    if fresh_skips:
+        out += ["", t["skipped_title"]]
+        out += ["  %s  %s   (\"%s\")" % (u["id"], _lead(u), u.get("title", "")) for u in fresh_skips]
+
+    opened = [u for u in all_units if _ts(u["opened_at"]) >= start]
+    sp = t["summary_parts"]
+    counts = [("tasks", len(opened)), ("predictions", sum(bool(_first(u, "predict")) for u in opened)),
+              ("skips", sum(bool(u["lines"]) and u["lines"][0]["key"] == "skip" for u in opened)),
+              ("closed", len(closed))]
+    summary = [sp[k].format(n=n) for k, n in counts if n] + [sp["last"].format(n=(now - last).days)]
+    out += ["", sp["lead"].format(days=days) + " · ".join(summary)]
+    if expired:
+        out.append(t["expired_note"].format(days=expiry, n=len(expired)))
+    relayed = sum(e["type"] == "relayed_skipped" for e in recent)
+    if relayed:
+        out.append(t["relayed_note"].format(n=relayed))
+    errors = sum(e["type"] == "hook_error" for e in recent)
+    if errors:
+        out.append(t["errors_note"].format(n=errors))
+    out.append(t["detail_hint"])
     return "\n".join(out)

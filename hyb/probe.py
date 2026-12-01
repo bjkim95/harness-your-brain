@@ -7,6 +7,7 @@ import hashlib
 import os
 import re
 
+from . import lines as L
 from . import store
 
 MARK = re.compile(r"hyb unit #?(\d{6}-[0-9a-f]{4})")
@@ -61,6 +62,18 @@ def paths_in(text):
     return list(found.items())[:MAX_PATHS]
 
 
+def verdict_of(text):
+    """The receipt's verdict line, whatever language its heading is in; None if there is none."""
+    heads = [L.locale(lang)["receipt"]["verdict"] for lang in L.LANGS]
+    for line in text.splitlines():
+        line = line.replace("**", "").strip().lstrip("#>*-0123456789.) ").strip()
+        for head in heads:
+            rest = line[len(head):].lstrip() if line.startswith(head) else ""
+            if rest[:1] in (":", "："):
+                return rest[1:].strip()[:200] or None
+    return None
+
+
 def check(path):
     """('exists' | 'missing' | 'unchecked', errno name or None). os.path.exists would fold the last two."""
     try:
@@ -102,6 +115,7 @@ def record_receipt(root, session, payload):
                                          "text": text, "paths": checks})
     counts = {s: sum(c["status"] == s for c in checks) for s in ("exists", "missing", "unchecked")}
     store.append_event(root, session, dict({"type": "receipt_seen", "unit": unit_id, "paths": len(checks),
+                                            "verdict": verdict_of(text),
                                             "missing_paths": [c["path"] for c in checks
                                                               if c["status"] == "missing"][:5]}, **counts))
     return checks

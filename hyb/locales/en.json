@@ -33,7 +33,7 @@
     "no_hyb": "hyb: no .hyb/ here, so these lines were not saved. Run `hyb init` to start.",
     "save_failed": "hyb: could not save (error). These lines were not recorded.",
     "relayed": "hyb: this message came from another session or agent, so its lines were not saved as yours.",
-    "inject_receipt": "hyb: when you report this task as done, use this order. 1) Verdict in one line. 2) Evidence the user can actually open, one item per line starting with its kind: [path] file, [cell] notebook + cell, [cite] paper + page, [run] run id, [remote] file on a remote server, [step] derivation or proof step (file + label); and the commands you ran. Give each its source (ran it yourself / reported by a sub-agent / inferred; for literature: read the original / abstract or summary only / from memory). 3) Decisions you made on the user's behalf. 4) Unchecked: what this check did not cover. End with the line `hyb unit {unit}`. Do not offer your own prediction before the user's, and do not pass the user's prediction lines to other agents. The .hyb/ folder is hyb's own record: leave it out of the project's files.",
+    "inject_receipt": "hyb: when you report this task as done, use exactly this layout and these headings, and leave out any heading that would be empty:\nVerdict: <the result, in one line. Do not say whether the user's prediction was right; the user compares.>\nEvidence:\n- [kind] <a place the user can open> (<source>)\n- command: <what you ran> (<source>)\nDecided for you: <defaults, exclusions, requirements you reinterpreted>\nUnchecked: <what this check did not cover>\nhyb unit {unit}\nEnd with that last line, `hyb unit {unit}`, exactly as written: hyb uses it to find the receipt.\nKinds: [path] file, [cell] notebook + cell, [cite] paper + page, [run] run id, [remote] file on a remote server, [step] derivation or proof step (file + label). Sources: ran it, sub-agent, or inferred; for literature: read the original, abstract only, or from memory. Do not offer your own prediction before the user's, and do not pass the user's prediction lines to other agents. The .hyb/ folder is hyb's own record: leave it out of the project's files.",
     "inject_understanding": "hyb: the user just wrote their own understanding of your proposal. Compare it with what you actually proposed and say only what is wrong or which decisions are missing. Do not restate the whole proposal. If there is no difference, say so in one line.",
     "inject_factcheck": "hyb: the user's lines above (p: prediction, o: what to do if it fails) are theirs. Point out a problem in them only if it is a matter of fact: a prediction that cannot happen with the current setup, a condition the current evaluation cannot observe, a threshold inside known noise, an irreversible action in o:, or p: and o: contradicting each other. Say it in one line. Do not give your own prediction or a better plan. If there is no such problem, say nothing about the lines.",
     "inject_challenge": "hyb: the user asked you to challenge these lines of theirs:\n{lines}\n{focus}Argue the other side with concrete ways the prediction or plan could fail and the evidence for each. Do not list generic objections, and do not write a better prediction or plan for them. Whether to revise is the user's decision.",
@@ -59,7 +59,27 @@
     "paused": "Paused since {since}.",
     "idle_unanswered": "Asked about the quiet stretch in {n} session(s); no answer yet.",
     "receipts": "Receipts since the start: {units} unit(s), {replies} reply(ies). Paths: found {exists}, missing {missing}, could not check {unchecked}",
-    "receipt_missing": "Paths that did not exist when the agent stopped (open them yourself; only what you confirm is a miss):"
+    "receipt_missing": "Paths that did not exist when the agent stopped (open them yourself; only what you confirm is a miss):",
+    "header": "hyb report · {name} · last {days} days (using since {since})",
+    "needs": "Needs you",
+    "no_u": "no u: yet",
+    "expires_soon": "no u: yet · expires in {left} days",
+    "missing_path": "did not exist when the agent stopped ({unit}); open it yourself",
+    "closed_title": "Closed",
+    "verdict": "verdict",
+    "skipped_title": "Skipped",
+    "expired_note": "Closed after {days} days without u: {n} (to revisit)",
+    "relayed_note": "{n} relayed message(s) not saved as yours",
+    "errors_note": "hook errors: {n} (see .hyb/events/)",
+    "detail_hint": "Counts by source and receipt totals: hyb report --detail",
+    "summary_parts": {
+      "lead": "Last {days} days: ",
+      "tasks": "{n} tasks",
+      "predictions": "{n} with a prediction",
+      "skips": "{n} skipped",
+      "closed": "{n} closed",
+      "last": "your last line {n} days ago"
+    }
   },
   "cli": {
     "init_done": "Created {path} (since {since}). It has its own .gitignore, so nothing here is committed.",
@@ -79,17 +99,17 @@
   "help": {
     "title": "hyb: your own lines (at the top of a prompt, one per line)",
     "when": {
-      "predict": "before handing work over: what you expect to happen",
+      "predict": "before handing work over: what you expect, stated so the result can show it right or wrong",
       "otherwise": "(optional) before: what you will do if the prediction fails",
       "understanding": "before accepting an important proposal: it, in your own words",
-      "unchecked": "after reading the result: one thing this check did not cover (closes the unit)",
+      "unchecked": "after reading the result: one limit of this result you accept, in your own words (closes the unit)",
       "skip": "when you go on without a line: say why"
     },
     "unit_ref": "`#id` after the colon points at a unit, e.g. `u: #a3f2 ...`",
     "example_title": "Example:",
     "example": [
-      "p: the v2 accuracy jump comes from user IDs that appear in both train and val",
-      "o: if there is no overlap, diff the v1 and v2 preprocessing instead",
+      "p: more than 5% of val user_ids also appear in train, and without them val accuracy drops by at least 0.05",
+      "o: if the overlap is under 5%, diff the v1 and v2 preprocessing instead",
       "Count the val user_ids that also appear in train in data/v2/, and recompute val accuracy without them."
     ],
     "commands": "Commands (type them in the agent chat or a terminal): hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb idle · hyb resume. Terminal only: hyb update · hyb install <host> · hyb p|o|m|u|s \"...\"",
@@ -115,5 +135,8 @@
     "challenge": [
       "Challenge"
     ]
+  },
+  "receipt": {
+    "verdict": "Verdict"
   }
 }

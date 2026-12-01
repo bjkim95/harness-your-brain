@@ -65,7 +65,7 @@ class Codex(TempProject):
 
     def test_report_counts_hosts_without_source_info_separately(self):
         hooks.handle("codex", "UserPromptSubmit", self.payload("p: x\ny"))
-        out = report.build(self.proj)
+        out = report.build(self.proj, detail=True)
         self.assertIn("출처 정보를 주지 않는 호스트 1", out)
         self.assertIn("확인 못 함 0", out)
 

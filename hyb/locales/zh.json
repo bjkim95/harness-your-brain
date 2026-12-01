@@ -36,7 +36,7 @@
     "no_hyb": "hyb: 此处没有 .hyb/，未保存这些行。请先运行 `hyb init`。",
     "save_failed": "hyb: 保存失败（错误），这些行没有被记录。",
     "relayed": "hyb: 这条消息来自其他会话或智能体，未作为你的行保存。",
-    "inject_receipt": "hyb: 报告此任务完成时请按以下顺序书写。1) 一行结论。2) 证据：用户可以实际打开的位置，每行一项并在前面标注类型（[path] 文件、[cell] 笔记本 + 单元、[cite] 文献 + 页码、[run] run id、[remote] 远程服务器上的文件、[step] 推导或证明步骤（文件 + 标签）），以及你执行的命令，并注明来源（亲自执行 / 子智能体报告 / 推断；文献则为 阅读原文 / 仅摘要 / 模型记忆）。3) 你代替用户做出的决定。4) 未检查：这次检查没有覆盖的内容。最后一行写 `hyb unit {unit}`。不要在用户之前给出你自己的预测，也不要把用户的预测行转交给其他智能体。 `.hyb/` 文件夹是 hyb 的记录，请不要把它算作项目文件。",
+    "inject_receipt": "hyb: 报告此任务完成时，请完全按照下面的格式和标题书写，空着的标题直接省略：\n结论：<一行结果。不要说用户的预测是否正确，由用户自己比较。>\n证据：\n- [类型] <用户可以打开的位置>（<来源>）\n- 命令：<你执行的内容>（<来源>）\n替你做的决定：<默认值、排除的内容、重新解释的要求>\n未检查：<这次检查没有覆盖的内容>\nhyb unit {unit}\n最后一行 `hyb unit {unit}` 请原样写上，hyb 靠它找到回执。\n类型：[path] 文件、[cell] 笔记本 + 单元、[cite] 文献 + 页码、[run] run id、[remote] 远程服务器上的文件、[step] 推导或证明步骤（文件 + 标签）。来源：亲自执行、子智能体报告、推断；文献则为 阅读原文、仅摘要、模型记忆。不要在用户之前给出你自己的预测，也不要把用户的预测行转交给其他智能体。`.hyb/` 文件夹是 hyb 的记录，请不要把它算作项目文件。",
     "inject_understanding": "hyb: 用户刚写下了对你的方案的理解。请将其与你实际的方案比较，只指出错误之处和遗漏的决定。不要重新概括整个方案。如果没有差异，用一行说明即可。",
     "inject_factcheck": "hyb: 上面的行（p: 预测，o: 不成立时怎么做）是用户自己的。只有在属于事实问题时才用一行指出：以当前设置不可能发生的预测、当前评估无法观察的条件、处于已知噪声范围内的阈值、o: 中不可逆的操作、p: 与 o: 相互矛盾。不要给出你自己的预测或更好的计划。若没有此类问题，对这些行不发表任何意见。",
     "inject_challenge": "hyb: 用户请求你反驳他们的这些行：\n{lines}\n{focus}从反方立论：给出预测或计划可能失败的具体情况及各自依据。不要罗列泛泛的反对意见，也不要替用户写更好的预测或计划。是否修改由用户决定。",
@@ -62,7 +62,27 @@
     "paused": "自 {since} 起暂停",
     "idle_unanswered": "已在 {n} 个会话中询问空闲期，尚无回答。",
     "receipts": "回执（自开始）：unit {units} 个，回复 {replies} 条 · 路径 存在 {exists} / 不存在 {missing} / 无法检查 {unchecked}",
-    "receipt_missing": "智能体停止时不存在的路径（请自己打开确认；只有你确认的才算遗漏）："
+    "receipt_missing": "智能体停止时不存在的路径（请自己打开确认；只有你确认的才算遗漏）：",
+    "header": "hyb report · {name} · 最近 {days} 天（自 {since} 起使用）",
+    "needs": "待处理",
+    "no_u": "还没有 u:",
+    "expires_soon": "还没有 u: · {left} 天后过期",
+    "missing_path": "智能体停止时不存在的路径（{unit}），请自己打开确认",
+    "closed_title": "已关闭",
+    "verdict": "结论",
+    "skipped_title": "已跳过",
+    "expired_note": "没有 u: 而在 {days} 天后关闭：{n} 个（待回看）",
+    "relayed_note": "{n} 条从其他会话转来的消息没有作为你的行保存",
+    "errors_note": "hook 错误：{n} 个（见 .hyb/events/）",
+    "detail_hint": "按来源的计数和回执合计：hyb report --detail",
+    "summary_parts": {
+      "lead": "最近 {days} 天：",
+      "tasks": "任务 {n} 个",
+      "predictions": "有预测 {n}",
+      "skips": "跳过 {n}",
+      "closed": "关闭 {n}",
+      "last": "你最后一次写行是 {n} 天前"
+    }
   },
   "cli": {
     "init_done": "已创建 {path}（since {since}）。其中有独立的 .gitignore，不会被提交。",
@@ -82,17 +102,17 @@
   "help": {
     "title": "hyb：你自己写的行（写在提示的最上面，每行一个）",
     "when": {
-      "predict": "交给智能体之前：你预计会出现什么结果",
+      "predict": "交出工作之前：你预计的结果，写成能被结果判定对错的样子",
       "otherwise": "（可选）之前：预测不成立时你会怎么做",
       "understanding": "接受重要方案之前：用你自己的话写出的理解",
-      "unchecked": "读完结果之后：这次检查没有覆盖的一件事（关闭该 unit）",
+      "unchecked": "读完结果之后：接受这个结果时你承认的一个局限，用你自己的话（关闭 unit）",
       "skip": "不写某行就继续时：写明原因"
     },
     "unit_ref": "冒号后的 `#id` 指定某个 unit，例如 `u: #a3f2 ...`",
     "example_title": "示例：",
     "example": [
-      "p: v2 准确率上升，是因为 train 和 val 中有相同的 user ID",
-      "o: 如果没有重叠，就改为比较 v1 和 v2 的预处理差异",
+      "p: 超过 5% 的 val user_id 也出现在 train 中，去掉它们后 val 准确率至少下降 0.05",
+      "o: 如果重叠不到 5%，就改为比较 v1 和 v2 的预处理差异",
       "统计 data/v2/ 中同时出现在 train 里的 val user_id 数量，并去掉这些 ID 后重新计算 val 准确率"
     ],
     "commands": "命令（在智能体对话框或终端中输入）：hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb idle · hyb resume。仅限终端：hyb update · hyb install <主机> · hyb p|o|m|u|s \"...\"",
@@ -119,5 +139,8 @@
       "反驳",
       "反駁"
     ]
+  },
+  "receipt": {
+    "verdict": "结论"
   }
 }

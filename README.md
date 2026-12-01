@@ -48,9 +48,9 @@ When an agent does the work, the result usually looks reasonable, and it is easy
 
 hyb works through short lines you type at the top of a message:
 
-- **`p:`** your **p**rediction, before the agent runs: what you expect to happen
+- **`p:`** your **p**rediction, before the agent runs: what you expect, stated so the result can show it right or wrong
 - **`o:`** (optional) what you will do **o**therwise, if the prediction fails
-- **`u:`** after reading the result: one thing this check left **u**nchecked
+- **`u:`** after reading the result: one limit of this result you accept, left **u**nchecked, in your own words (it closes the unit)
 
 There are three more (`m:`, `s:`, `c:`) in [Your lines](#your-lines).
 
@@ -70,29 +70,30 @@ hyb init
 **2. Before handing work over, write your prediction.** Say v2 of your model scored suspiciously higher than v1:
 
 ```text
-p: the v2 accuracy jump comes from user IDs that appear in both train and val
-o: if there is no overlap, diff the v1 and v2 preprocessing instead
+p: more than 5% of val user_ids also appear in train, and without them val accuracy drops by at least 0.05
+o: if the overlap is under 5%, diff the v1 and v2 preprocessing instead
 Count the val user_ids that also appear in train in data/v2/, and recompute val accuracy without them.
 ```
 
 Above the reply you see `hyb: prediction, otherwise saved -> unit 261201-c1bf "Count the val user_ids that also appear…"`. The agent is asked to answer with a receipt, for example:
 
 ```text
-Verdict: 1,284 of 9,870 val user_ids (13%) also appear in train. Without them val accuracy
-is 0.79, not 0.91, so most of the jump is leakage.
-Evidence
-- [path] analysis/overlap.csv: the overlapping IDs (ran it)
+Verdict: 1,284 of 9,870 val user_ids (13%) also appear in train; without them val accuracy is 0.79 (0.91 with them)
+Evidence:
+- [path] analysis/overlap.csv (ran it)
 - [path] data/v2/val.parquet, data/v2/train.parquet (ran it)
 - command: python check_overlap.py --split v2 (ran it)
-Decided for you: matched exact user_id only; kept val rows with a missing ID.
-Unchecked: the same person under two IDs; whether v1 has the same overlap.
+Decided for you: matched exact user_id only; kept val rows with a missing ID
+Unchecked: the same person under two IDs; whether v1 has the same overlap
 hyb unit 261201-c1bf
 ```
 
-**3. After reading it, close the unit** with one thing this check did not cover:
+The verdict states only the result. Comparing it with your prediction is your part.
+
+**3. After reading it, close the unit** with one limit of this result you accept, in your own words. It may come from the agent's Unchecked list or not; what matters is which limit you carry forward:
 
 ```text
-u: only exact user_id matches; the same person under two IDs not checked
+u: 0.79 comes from a single val split; whether it holds on another split is unknown
 ```
 
 Type `hyb report` in the chat to see what was recorded, `hyb help` for all the lines, and `hyb tutorial <your research topic>` for a walkthrough next to your own topic.
@@ -123,10 +124,10 @@ Write them at the top of a message, one per line.
 
 | Short | Long | When |
 | :--- | :--- | :--- |
-| `p:` | `Prediction:` | Before handing work over: what you expect to happen |
+| `p:` | `Prediction:` | Before handing work over: what you expect, stated so the result can show it right or wrong |
 | `o:` | `Otherwise:` | (Optional) Before: what you will do if the prediction fails |
 | `m:` | `My understanding:` | Before accepting an important proposal: the proposal, in your own words |
-| `u:` | `Unchecked:` | After reading the result: one thing this check did not cover. This closes the unit |
+| `u:` | `Unchecked:` | After reading the result: one limit of this result you accept, in your own words. This closes the unit |
 | `s:` | `Skip:` | When you go on without a line: say why |
 | `c:` | `Challenge:` | Ask the agent for the other side of your `p:`/`o:`. This is a request, not one of your lines |
 
@@ -139,7 +140,7 @@ Write them at the top of a message, one per line.
 - **Keeps your lines** in `.hyb/` inside your project, with a timestamp, grouped into units.
 - **Keeps out lines you did not write.** A message relayed from another session or agent is not saved as yours. In Claude Code, hyb also reads the transcript after each turn to confirm where each line came from.
 - **Adds short instructions to the agent's context**:
-  - report in receipt form (a verdict, then each piece of evidence tagged `[path]`, `[cell]`, `[cite]`, `[run]`, `[remote]` or `[step]`, then the decisions it made for you, then what it did not check)
+  - report in a fixed receipt layout (Verdict; Evidence, each tagged `[path]`, `[cell]`, `[cite]`, `[run]`, `[remote]` or `[step]` with its source; Decided for you; Unchecked), without saying whether your prediction was right
   - point out only factual problems in your `p:`/`o:`
   - do not offer its own prediction first
   - do not pass your prediction lines to other agents
@@ -161,7 +162,7 @@ In any agent's chat, type the command as the whole message. hyb runs it and show
 | In the agent chat | In a terminal | What it does |
 | :--- | :--- | :--- |
 | `hyb init` | `hyb init` | Start in this project. Creates `.hyb/`, which ignores itself in git |
-| `hyb report` | `hyb report [--days N]` | What was recorded |
+| `hyb report` | `hyb report [--days N] [--detail]` | What needs you, and your lines next to the agent's verdict. `--detail` adds counts by source |
 | `hyb help` | `hyb help` | The lines at a glance |
 | `hyb tutorial [topic]` | `hyb tutorial [name] [--sandbox]` | Example lines; in the chat, a walkthrough next to your topic |
 | `hyb challenge [p\|o\|angle]` | `hyb challenge` | Same as `c:` |
