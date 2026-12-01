@@ -151,6 +151,8 @@ Write them at the top of a message, one per line.
   - do not pass your prediction lines to other agents
   - while your prediction is still open, use that layout on later turns too (until a receipt arrives, at most three turns)
 - **Notes receipts.** When a reply ends with `hyb unit <id>`, hyb keeps the reply's text and checks whether each path it names exists at that moment. This is a record only. `hyb report` lists the paths that were missing so you can open them yourself.
+- **Helps you take a result out (`hyb promote`).** Before a number or claim goes into a paper, a report or slides, hyb lists the verdict, the sources and every limit on record (the receipt's Unchecked and your `u:`), and hands you a ready line to decide each one: state it in the text, omit it with a reason, or hold. Only when every limit is decided does the agent write text to paste, saying the limits you chose to state. `hyb report` shows the line to start from.
+- **Brings back what you put off (`hyb revisit`).** Skips, work that closed without `u:`, and limits you left out come back three at a time, each with the exact line to answer it (`u: #id …`) or to drop it. A late `u:` or `m:` is marked as written afterwards; a `p:` cannot be written after the result.
 - **Asks before work you will judge** (the default `nudge` mode). When a message without `p:` hands the agent an experiment, an analysis, a comparison, a check of a source or a proof, the agent first asks once, in a line starting with `hyb:`, and shows the exact text to type (`p: (what you expect)`, or `s: (why)` to skip), so there is nothing to remember. You can also tell it to go ahead. It does not suggest a prediction, and simple edits and questions go straight through. `hyb mode quiet` turns this off; `hyb report` counts the asks.
 - **`hyb mode strict`, a pact you make with yourself.** "Go ahead" alone is no longer enough, and a command that runs an experiment or an analysis (a Python script, `sbatch`, `srun`, a shell script, a notebook run, …) waits until you have written a `p:` or an `s:` for the work. Reading, editing and tests are never held. The agent cannot loosen it: only a `hyb` command you type yourself changes the mode. Holding commands works in Claude Code; in Codex it is not tested yet.
 - **Reminds you once a day per session**, on its first message: the work still open, or, with nothing open, how long since your last line (from 3 days). `hyb off` turns hyb off in this project, and `hyb on` brings it back in the mode it had.
@@ -174,6 +176,9 @@ In any agent's chat, type the command as the whole message. hyb runs it and show
 | `hyb help` | `hyb help` | The lines at a glance |
 | `hyb tutorial [topic]` | `hyb tutorial [name] [--sandbox]` | Example lines; in the chat, a walkthrough next to your topic |
 | `hyb challenge [p\|o\|angle]` | `hyb challenge` | Same as `c:` |
+| `hyb show [id]` | `hyb show [id] [--full]` | One unit in full: your lines with their source, the agent's receipts |
+| `hyb promote [id]` | same | Before a result goes into a paper or slides: decide each limit, then the agent writes text to paste |
+| `hyb revisit` | same | A few deferred items at a time, each with the line to answer it |
 | `hyb mode [quiet\|nudge\|strict]` | same | quiet: no asks · nudge (default): ask before work you will judge · strict: also hold experiment commands until you write a line |
 | `hyb off ["reason"]`, `hyb on` | same | Turn hyb off in this project, and back on in the mode it had |
 | `hyb idle slipped "reason"` | same | Note that you slipped |
@@ -212,11 +217,12 @@ Early (v0.0.x). What is in:
 
 - saving your lines and checking where they came from
 - challenges and factual flags
+- `hyb promote` and `hyb revisit`
 - commands typed in the agent chat
 - the ask before work you will judge (`quiet`, `nudge`, `strict`), and the daily reminder
 - the receipt record
 
-A check that blocks the agent when its receipt points at something that does not exist is deliberately not built yet. hyb records receipts first and will add the check only if misses show it is needed. Planned: `promote:`, to carry a result you checked into your paper or notes, and `revisit:`, to go back over the lines you skipped or left unchecked.
+A check that blocks the agent when its receipt points at something that does not exist is deliberately not built yet. hyb records receipts first and will add the check only if misses show it is needed.
 
 ## Credits
 

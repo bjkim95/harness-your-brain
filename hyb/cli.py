@@ -101,6 +101,35 @@ def cmd_report(args):
     return 0
 
 
+def cmd_show(args):
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    print(report.show(root, args.unit, full=args.full))
+    return 0
+
+
+def cmd_promote(args):
+    from . import flow
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    text, context = flow.promote(root, args.unit, args.choices)
+    print(text)
+    if context:  # in a terminal there is no agent: show what it would be asked to write
+        print("\n" + context)
+    return 0
+
+
+def cmd_revisit(args):
+    from . import flow
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    print(flow.revisit(root, drop=args.unit if args.action == "drop" else None))
+    return 0
+
+
 def _lang(args):
     if getattr(args, "lang", None):
         return args.lang
@@ -118,7 +147,7 @@ def help_text(lang):
     out += ["  %s  %s  %s" % (s, full.ljust(width), when) for s, full, when in rows]
     out += ["  " + h["unit_ref"], "  " + h["challenge"], "", h["example_title"]]
     out += ["  " + line for line in h["example"]]
-    out += ["", h["commands"], h["coming"]]
+    out += ["", h["commands"]]
     return "\n".join(out)
 
 
@@ -321,6 +350,21 @@ def build_parser():
     p.add_argument("--days", type=int, default=None)
     p.add_argument("--detail", action="store_true", help="counts by source and receipt totals")
     p.set_defaults(fn=cmd_report)
+
+    p = sub.add_parser("show", help="one unit in full: your lines, their source, the agent's receipts")
+    p.add_argument("unit", nargs="?", default=None)
+    p.add_argument("--full", action="store_true", help="also print each receipt's text")
+    p.set_defaults(fn=cmd_show)
+
+    p = sub.add_parser("promote", help="before a result goes into a paper or slides: decide each limit")
+    p.add_argument("unit", nargs="?", default=None)
+    p.add_argument("choices", nargs="*", help="1:state 2:omit:\"why\" 3:hold")
+    p.set_defaults(fn=cmd_promote)
+
+    p = sub.add_parser("revisit", help="a few deferred items at a time")
+    p.add_argument("action", nargs="?", choices=["drop"])
+    p.add_argument("unit", nargs="?", default=None)
+    p.set_defaults(fn=cmd_revisit)
 
     p = sub.add_parser("help", help="the lines and shortcuts at a glance")
     p.add_argument("--lang", default=None, choices=L.LANGS)

@@ -7,6 +7,7 @@ unit explicitly.
 """
 
 import datetime
+import os
 import secrets
 
 from . import store
@@ -30,6 +31,11 @@ def find(root, ref):
     for entry in reversed(store.load_open_index(root)):
         if entry["id"].endswith(ref):
             return store.load_unit(root, entry["id"])
+    folder = store.hyb_dir(root, "units")  # closed units too: show, promote and late u: #id name them
+    names = sorted(n[:-5] for n in os.listdir(folder) if n.endswith(".json")) if os.path.isdir(folder) else []
+    for uid in reversed(names):
+        if uid.endswith(ref):
+            return store.load_unit(root, uid)
     return None
 
 
@@ -40,6 +46,15 @@ def latest_open(root, session):
         if pool:
             return store.load_unit(root, max(pool, key=lambda e: e["opened_at"])["id"])
     return None
+
+
+def _challenged_open(root, session):
+    """This session's latest open unit, if it was challenged and no receipt has come back yet."""
+    mine = [e for e in store.load_open_index(root) if e.get("session") == session]
+    if not mine:
+        return None
+    unit = store.load_unit(root, max(mine, key=lambda e: e["opened_at"])["id"])
+    return unit if unit and unit.get("challenged_at") and not unit.get("receipt_at") else None
 
 
 def open_new(root, session, title):
@@ -55,6 +70,10 @@ def target(root, session, keys, ref, title):
     if ref:
         unit = find(root, ref)
         return (unit, None) if unit else (None, ref)
+    if "predict" in keys and "skip" not in keys:
+        challenged = _challenged_open(root, session)
+        if challenged:  # a p: right after a challenge revises that work; the first p: stays the original
+            return challenged, None
     if any(k in OPENS_NEW for k in keys):
         return open_new(root, session, title), None
     return latest_open(root, session) or open_new(root, session, title), None

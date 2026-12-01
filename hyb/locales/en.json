@@ -38,7 +38,7 @@
     "inject_factcheck": "hyb: the user's lines above (p: prediction, o: what to do if it fails) are theirs. Point out a problem in them only if it is a matter of fact: a prediction that cannot happen with the current setup, a condition the current evaluation cannot observe, a threshold inside known noise, an irreversible action in o:, or p: and o: contradicting each other. Say it in one line. Do not give your own prediction or a better plan. If there is no such problem, say nothing about the lines.",
     "inject_challenge": "hyb: the user asked you to challenge these lines of theirs:\n{lines}\n{focus}Argue the other side with concrete ways the prediction or plan could fail and the evidence for each. Do not list generic objections, and do not write a better prediction or plan for them. Whether to revise is the user's decision.",
     "challenge_focus": "Angle: {focus}\n",
-    "challenge_saved": "hyb: challenge requested for unit {unit}. To revise after reading it: `p: #{short} ...` or `o: ...`",
+    "challenge_saved": "hyb: challenge requested for unit {unit}. To revise after reading it, just write `p: …` or `o: …` again; your first version stays as the original.",
     "no_challenge_target": "hyb: no open unit with p: or o: to challenge. Write `p:` first, or name one with `c: #id`.",
     "paused": "hyb: off in this project, so these lines were not saved. `hyb on` turns it back on.",
     "empty_line": "hyb: {labels} had nothing on the same line, so it was not saved. Write it right after the colon, e.g. `p: …`.",
@@ -88,6 +88,23 @@
       "closed": "{n} closed",
       "last": "your last line {n} days ago",
       "nudges": "the agent asked for a p: {n} times"
+    },
+    "show_none": "No unit {ref} in this project.",
+    "show_open": "open · {days} days",
+    "show_closed": "closed {at}",
+    "show_opened": "opened {at}",
+    "show_receipt": "receipt {at}",
+    "show_revised": "revised",
+    "show_paths": "paths: found {exists} · missing {missing} · could not check {unchecked}",
+    "show_missing": "missing: {paths}",
+    "show_full_hint": "Full receipt text: hyb show {unit} --full",
+    "show_sources": {
+      "human": "yours, confirmed",
+      "relayed": "relayed",
+      "unverified": "not confirmed",
+      "unknown": "not confirmed",
+      "cli": "terminal",
+      "unconfirmable": "no source info"
     }
   },
   "cli": {
@@ -105,7 +122,10 @@
     "lang_changed": "Language for this project is now English.",
     "mode_now": "Mode: {mode}. quiet = no asks; nudge = the agent asks for your expectation before work you will judge; strict = the same, and experiment commands wait until you write a line.",
     "off_done": "hyb is off in this project (mode was {mode}). Nothing is saved or added until `hyb on`.",
-    "on_done": "hyb is on again in this project: mode {mode}.\nOther modes: hyb mode quiet (no asks) · hyb mode nudge (asks before work you will judge) · hyb mode strict (also holds experiment commands until you write a line)"
+    "on_done": "hyb is on again in this project: mode {mode}.\nOther modes: hyb mode quiet (no asks) · hyb mode nudge (asks before work you will judge) · hyb mode strict (also holds experiment commands until you write a line)",
+    "chat_terminal_only": "`hyb {word}` runs in a terminal, not in the chat: python3 -I {bin} {word} …",
+    "chat_update_hint": " In Claude Code, /hyb:update also works.",
+    "chat_unknown": "There is no `hyb {word}`. Did you mean `hyb {guess}`? (`hyb help` lists them.)"
   },
   "help": {
     "title": "hyb: your own lines (at the top of a prompt, one per line)",
@@ -123,8 +143,7 @@
       "o: if the overlap is under 5%, diff the v1 and v2 preprocessing instead",
       "Count the val user_ids that also appear in train in data/v2/, and recompute val accuracy without them."
     ],
-    "commands": "Commands (type them in the agent chat or a terminal): hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb mode · hyb off · hyb on · hyb idle. Terminal only: hyb update · hyb install <host> · hyb p|o|m|u|s \"...\"",
-    "coming": "Coming later: promote:, revisit:",
+    "commands": "Commands (type them in the agent chat or a terminal): hyb init · hyb report · hyb show · hyb help · hyb tutorial · hyb challenge · hyb promote · hyb revisit · hyb mode · hyb off · hyb on · hyb idle. Terminal only: hyb update · hyb install <host> · hyb p|o|m|u|s \"...\"",
     "challenge": "c:  Challenge:  ask for the other side of your p:/o: (can share the message with them)"
   },
   "tutorial": {
@@ -148,6 +167,36 @@
     ]
   },
   "receipt": {
-    "verdict": "Verdict"
+    "verdict": "Verdict",
+    "unchecked": "Unchecked"
+  },
+  "flow": {
+    "promote_title": "hyb promote · {unit} \"{title}\"",
+    "promote_sources": "Sources:",
+    "promote_limits": "Limits to decide before this goes out:",
+    "from_receipt": "receipt",
+    "from_u": "your u:",
+    "promote_no_limits": "No limits recorded: no Unchecked in a receipt and no u:. If that sounds too clean, write a u: first.",
+    "promote_choose": "Copy this line and change what you need (state = say it in the text · omit:\"why\" = leave it out · hold = not ready to go out):",
+    "state": "state",
+    "omit": "omit",
+    "hold": "hold",
+    "promote_missing": "Limit {nums} has no decision yet, or omit has no reason. Use the line above.",
+    "promote_held": "Held: limit {nums} is not ready, so nothing goes out. Recorded.",
+    "promote_ask": "You left out limit {nums}. Would a reviewer read the claim differently if they knew it?",
+    "promote_done": "Recorded. The agent will write text you can paste.",
+    "promote_no_unit": "No closed unit to promote yet. Close one with u: first, or name it: hyb promote <id>.",
+    "inject_promote": "hyb: the user is taking unit {unit}'s result into text other people will rely on (a paper, a report, slides). Write it as something they can paste, in the form they ask for (one sentence if they did not say). State the result as the receipt's verdict has it: \"{verdict}\". Say these limits in the text: {stated}. Do not add claims beyond the verdict and do not soften the stated limits. After the text, add one line that lists the sources: {sources}.",
+    "revisit_title": "hyb revisit · {n} of {total}, a few at a time",
+    "revisit_skip": "skipped",
+    "revisit_expired": "closed after {days} days without u:",
+    "revisit_omitted": "left out when promoted",
+    "revisit_how": "Your answer is marked as written afterwards. m: #<id> works too.",
+    "revisit_empty": "Nothing deferred.",
+    "revisit_dropped": "{unit} will not be shown again.",
+    "p_after_result": "hyb: a prediction can only be written before the result, so this one was not saved. Write what you carry as u: #{short} instead.",
+    "report_promote_hint": "Taking a result into a paper or slides: hyb promote {short}",
+    "report_revisit_hint": "Deferred {n}: hyb revisit",
+    "revisit_answer": "    answer: u: #{short} (the limit you carry)   ·   stop showing: hyb revisit drop {key}"
   }
 }

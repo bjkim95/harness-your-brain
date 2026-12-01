@@ -74,6 +74,34 @@ def verdict_of(text):
     return None
 
 
+def _heading(line, key):
+    """The rest of the line if it starts with the receipt heading `key` in any language, else None."""
+    line = line.replace("**", "").strip().lstrip("#>*-0123456789.) ").strip()
+    for head in (L.locale(lang)["receipt"][key] for lang in L.LANGS):
+        rest = line[len(head):].lstrip() if line.startswith(head) else ""
+        if rest[:1] in (":", "："):
+            return rest[1:].strip()
+    return None
+
+
+def unchecked_of(text):
+    """The receipt's Unchecked items as one string ('; '-joined when they are listed on lines below)."""
+    rows = text.splitlines()
+    for i, line in enumerate(rows):
+        rest = _heading(line, "unchecked")
+        if rest is None:
+            continue
+        if rest:
+            return rest
+        items = []
+        for nxt in rows[i + 1:]:
+            if not nxt.strip() or not nxt.strip().startswith(("-", "*", "•")):
+                break
+            items.append(nxt.strip().lstrip("-*• ").strip())
+        return "; ".join(items) or None
+    return None
+
+
 def asked_for_p(text):
     """True if the reply has the agent's one-line `hyb:` question (not the receipt's `hyb unit` line)."""
     for line in text.splitlines():

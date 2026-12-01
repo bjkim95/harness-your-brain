@@ -37,7 +37,7 @@
     "inject_factcheck": "hyb: 上の行（p: 予測、o: 外れたらすること）はユーザー自身のものです。事実の問題であるときだけ一行で指摘してください：今の設定では起こりえない予測、今の評価では確認できない条件、既知のノイズの範囲内にある基準、o: の取り消せない行動、p: と o: の矛盾。自分の予測やより良い計画は出さないでください。そうした問題がなければ、これらの行については何も言わないでください。",
     "inject_challenge": "hyb: ユーザーが自分の次の行への反論を求めています：\n{lines}\n{focus}反対側の論を立ててください。予測や計画が失敗しうる具体的な場合とそれぞれの根拠を挙げてください。一般的な反対意見を並べず、より良い予測や計画を代わりに書かないでください。直すかどうかはユーザーが決めます。",
     "challenge_focus": "観点：{focus}\n",
-    "challenge_saved": "hyb: unit {unit} に反論を依頼。読んで直すなら `p: #{short} ...` または `o: ...`",
+    "challenge_saved": "hyb: unit {unit} に反論を依頼しました。読んで直すなら、もう一度 `p: …` か `o: …` を書くだけです。最初に書いた行は原文として残ります。",
     "no_challenge_target": "hyb: 反論する p:/o: を含むオープンの unit がありません。先に `p:` を書くか、`c: #id` で指定してください。",
     "paused": "hyb: このプロジェクトではオフになっているため、保存しませんでした。`hyb on` で再開します。",
     "empty_line": "hyb: {labels} の後ろの同じ行に内容がないため、保存しませんでした。コロンのすぐ後に続けて書いてください（例：`p: …`）。",
@@ -87,6 +87,23 @@
       "closed": "閉じた {n}",
       "last": "最後に自分で書いた行は {n} 日前",
       "nudges": "p: を尋ねた回数 {n}"
+    },
+    "show_none": "このプロジェクトに unit {ref} はありません。",
+    "show_open": "開いている · {days} 日",
+    "show_closed": "{at} に閉じた",
+    "show_opened": "{at} に開いた",
+    "show_receipt": "レシート {at}",
+    "show_revised": "修正",
+    "show_paths": "パス：あり {exists} · なし {missing} · 確認できず {unchecked}",
+    "show_missing": "なかったパス：{paths}",
+    "show_full_hint": "レシートの原文：hyb show {unit} --full",
+    "show_sources": {
+      "human": "確認済み（本人）",
+      "relayed": "転送",
+      "unverified": "未確認",
+      "unknown": "未確認",
+      "cli": "ターミナル",
+      "unconfirmable": "出所情報なし"
     }
   },
   "cli": {
@@ -104,7 +121,10 @@
     "lang_changed": "このプロジェクトの言語を日本語にしました。",
     "mode_now": "モード：{mode}。quiet は尋ねず、nudge は判断が要る作業の前にエージェントが予想を尋ね、strict はさらに行を書くまで実験コマンドを待たせます。",
     "off_done": "このプロジェクトで hyb をオフにしました（モードは {mode} でした）。`hyb on` まで何も保存・追加しません。",
-    "on_done": "このプロジェクトで hyb を再びオンにしました：モード {mode}。\nほかのモード：hyb mode quiet（尋ねない）· hyb mode nudge（判断が要る作業の前に尋ねる）· hyb mode strict（行を書くまでは実験コマンドも待たせる）"
+    "on_done": "このプロジェクトで hyb を再びオンにしました：モード {mode}。\nほかのモード：hyb mode quiet（尋ねない）· hyb mode nudge（判断が要る作業の前に尋ねる）· hyb mode strict（行を書くまでは実験コマンドも待たせる）",
+    "chat_terminal_only": "`hyb {word}` は対話欄ではなくターミナルで実行します：python3 -I {bin} {word} …",
+    "chat_update_hint": " Claude Code では /hyb:update も使えます。",
+    "chat_unknown": "`hyb {word}` というコマンドはありません。`hyb {guess}` のことですか？（一覧：`hyb help`）"
   },
   "help": {
     "title": "hyb：自分で書く行（プロンプトの先頭に、一行に一つ）",
@@ -122,8 +142,7 @@
       "o: 重なりが 5% 未満なら、v1 と v2 の前処理の差分を見る",
       "data/v2/ で train にも出てくる val の user_id を数え、それを除いた val 精度を計算し直して"
     ],
-    "commands": "コマンド（エージェントの対話欄かターミナルに入力）：hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb mode · hyb off · hyb on · hyb idle。ターミナルのみ：hyb update · hyb install <ホスト> · hyb p|o|m|u|s \"...\"",
-    "coming": "準備中：promote:、revisit:",
+    "commands": "コマンド（エージェントの対話欄かターミナルに入力）：hyb init · hyb report · hyb show · hyb help · hyb tutorial · hyb challenge · hyb promote · hyb revisit · hyb mode · hyb off · hyb on · hyb idle。ターミナルのみ：hyb update · hyb install <ホスト> · hyb p|o|m|u|s \"...\"",
     "challenge": "c:  反論：  自分の p:/o: への反対側の論を求める（同じメッセージに書いてもよい）"
   },
   "tutorial": {
@@ -147,6 +166,36 @@
     ]
   },
   "receipt": {
-    "verdict": "判定"
+    "verdict": "判定",
+    "unchecked": "未確認"
+  },
+  "flow": {
+    "promote_title": "hyb promote · {unit} \"{title}\"",
+    "promote_sources": "出典：",
+    "promote_limits": "外に出す前に決める限界：",
+    "from_receipt": "レシート",
+    "from_u": "自分の u:",
+    "promote_no_limits": "記録された限界がありません：レシートの未確認も u: もありません。きれいすぎると思ったら、先に u: を書いてください。",
+    "promote_choose": "この行をコピーして必要なところだけ変えて送ってください（明記 = 本文に書く · 省略:\"理由\" = 書かずに理由を残す · 保留 = まだ出せない）：",
+    "state": "明記",
+    "omit": "省略",
+    "hold": "保留",
+    "promote_missing": "限界 {nums} にまだ決定がないか、省略に理由がありません。上の行を使ってください。",
+    "promote_held": "保留：限界 {nums} がまだ整っていないので、外には出しません。記録しました。",
+    "promote_ask": "限界 {nums} を省きました。査読者がこれを知ったら、主張の読み方は変わるでしょうか？",
+    "promote_done": "記録しました。エージェントが貼り付けられる文を書きます。",
+    "promote_no_unit": "まだ外に出せる閉じた作業がありません。先に u: で閉じるか、id を書いてください：hyb promote <id>。",
+    "inject_promote": "hyb: ユーザーは unit {unit} の結果を、他の人が頼りにする文章（論文、報告書、スライド）に移します。ユーザーが貼り付けられるよう、求められた形で（指定がなければ一文で）書いてください。結果はレシートの判定どおりに：\"{verdict}\"。本文に次の限界を書いてください：{stated}。判定を超える主張を足さず、書くと決めた限界をぼかさないでください。文のあとに出典を一行で書いてください：{sources}。",
+    "revisit_title": "hyb revisit · 全 {total} 件のうち {n} 件、少しずつ",
+    "revisit_skip": "スキップ",
+    "revisit_expired": "u: なしで {days} 日経って閉じた",
+    "revisit_omitted": "外に出すときに省いた限界",
+    "revisit_how": "答えた行は後から書いた行として記録されます。m: #<id> も使えます。",
+    "revisit_empty": "保留にしているものはありません。",
+    "revisit_dropped": "{unit} はもう表示しません。",
+    "p_after_result": "hyb: 予測は結果の前にしか書けないので、保存しませんでした。抱えたままにする限界なら u: #{short} と書いてください。",
+    "report_promote_hint": "結果を論文やスライドに移すとき：hyb promote {short}",
+    "report_revisit_hint": "保留中 {n} 件：hyb revisit",
+    "revisit_answer": "    答える：u: #{short} (抱えたままにする限界)   ·   表示しない：hyb revisit drop {key}"
   }
 }

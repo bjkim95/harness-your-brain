@@ -36,11 +36,12 @@ class Tutorial(TempProject):
                 self.assertIn("p:", body, (lang, name))
                 self.assertIn("u:", body, (lang, name))
 
-    def test_untranslated_language_says_it_falls_back(self):
-        r = self.run_cli("tutorial", "--lang", "ja")
-        self.assertEqual(r.returncode, 0)
-        self.assertIn(L.locale("ja")["tutorial"]["fallback"], r.stdout)
-        self.assertIn("experiment", r.stdout)
+    def test_every_language_has_the_same_tutorials(self):
+        from hyb import cli
+        names = {lang: list(cli.load_tutorials(lang) or {}) for lang in L.LANGS}
+        self.assertEqual(names["en"], ["experiment", "literature", "analysis", "proof"])
+        for lang, found in names.items():
+            self.assertEqual(found, names["en"], lang)
 
     def test_unknown_name(self):
         r = self.run_cli("tutorial", "nope")

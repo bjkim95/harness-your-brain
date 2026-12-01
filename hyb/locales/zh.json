@@ -41,7 +41,7 @@
     "inject_factcheck": "hyb: 上面的行（p: 预测，o: 不成立时怎么做）是用户自己的。只有在属于事实问题时才用一行指出：以当前设置不可能发生的预测、当前评估无法观察的条件、处于已知噪声范围内的阈值、o: 中不可逆的操作、p: 与 o: 相互矛盾。不要给出你自己的预测或更好的计划。若没有此类问题，对这些行不发表任何意见。",
     "inject_challenge": "hyb: 用户请求你反驳他们的这些行：\n{lines}\n{focus}从反方立论：给出预测或计划可能失败的具体情况及各自依据。不要罗列泛泛的反对意见，也不要替用户写更好的预测或计划。是否修改由用户决定。",
     "challenge_focus": "角度：{focus}\n",
-    "challenge_saved": "hyb: 已对 unit {unit} 请求反驳。读后若要修改：`p: #{short} ...` 或 `o: ...`",
+    "challenge_saved": "hyb: 已为 unit {unit} 请求反驳。读完后要修改，直接再写一次 `p: …` 或 `o: …` 即可；最初写的那一行会作为原文保留。",
     "no_challenge_target": "hyb: 没有含 p:/o: 的打开 unit 可供反驳。请先写 `p:`，或用 `c: #id` 指定。",
     "paused": "hyb: 此项目中 hyb 已关闭，所以这些行没有保存。用 `hyb on` 重新开启。",
     "empty_line": "hyb: {labels} 后面同一行没有内容，所以没有保存。请紧接着冒号写在同一行（例如 `p: …`）。",
@@ -91,6 +91,23 @@
       "closed": "关闭 {n}",
       "last": "你最后一次写行是 {n} 天前",
       "nudges": "询问 p: 的次数 {n}"
+    },
+    "show_none": "此项目中没有 unit {ref}。",
+    "show_open": "未关闭 · {days} 天",
+    "show_closed": "{at} 关闭",
+    "show_opened": "{at} 开启",
+    "show_receipt": "回执 {at}",
+    "show_revised": "修改",
+    "show_paths": "路径：存在 {exists} · 不存在 {missing} · 无法检查 {unchecked}",
+    "show_missing": "不存在的路径：{paths}",
+    "show_full_hint": "回执原文：hyb show {unit} --full",
+    "show_sources": {
+      "human": "已确认（本人）",
+      "relayed": "转来",
+      "unverified": "未确认",
+      "unknown": "未确认",
+      "cli": "终端",
+      "unconfirmable": "无来源信息"
     }
   },
   "cli": {
@@ -108,7 +125,10 @@
     "lang_changed": "此项目的语言已改为中文。",
     "mode_now": "模式：{mode}。quiet 不询问；nudge 在需要判断的工作之前智能体会询问你的预期；strict 在此之上，实验命令要等你写下一行。",
     "off_done": "已在此项目中关闭 hyb（之前的模式是 {mode}）。在 `hyb on` 之前不会保存或添加任何内容。",
-    "on_done": "已在此项目中重新开启 hyb：模式 {mode}。\n其他模式：hyb mode quiet（不询问）· hyb mode nudge（在需要判断的工作之前询问）· hyb mode strict（在你写下一行之前，实验命令也会等待）"
+    "on_done": "已在此项目中重新开启 hyb：模式 {mode}。\n其他模式：hyb mode quiet（不询问）· hyb mode nudge（在需要判断的工作之前询问）· hyb mode strict（在你写下一行之前，实验命令也会等待）",
+    "chat_terminal_only": "`hyb {word}` 要在终端里运行，而不是在对话框中：python3 -I {bin} {word} …",
+    "chat_update_hint": " 在 Claude Code 中也可以用 /hyb:update。",
+    "chat_unknown": "没有 `hyb {word}` 这个命令。你是想用 `hyb {guess}` 吗？（完整列表：`hyb help`）"
   },
   "help": {
     "title": "hyb：你自己写的行（写在提示的最上面，每行一个）",
@@ -126,8 +146,7 @@
       "o: 如果重叠不到 5%，就改为比较 v1 和 v2 的预处理差异",
       "统计 data/v2/ 中同时出现在 train 里的 val user_id 数量，并去掉这些 ID 后重新计算 val 准确率"
     ],
-    "commands": "命令（在智能体对话框或终端中输入）：hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb mode · hyb off · hyb on · hyb idle。仅限终端：hyb update · hyb install <主机> · hyb p|o|m|u|s \"...\"",
-    "coming": "即将推出：promote:、revisit:",
+    "commands": "命令（在智能体对话框或终端中输入）：hyb init · hyb report · hyb show · hyb help · hyb tutorial · hyb challenge · hyb promote · hyb revisit · hyb mode · hyb off · hyb on · hyb idle。仅限终端：hyb update · hyb install <主机> · hyb p|o|m|u|s \"...\"",
     "challenge": "c:  反驳：  请求对你的 p:/o: 的反方论证（可与它们写在同一条消息中）"
   },
   "tutorial": {
@@ -152,6 +171,36 @@
     ]
   },
   "receipt": {
-    "verdict": "结论"
+    "verdict": "结论",
+    "unchecked": "未检查"
+  },
+  "flow": {
+    "promote_title": "hyb promote · {unit} \"{title}\"",
+    "promote_sources": "来源：",
+    "promote_limits": "发出之前要决定的局限：",
+    "from_receipt": "回执",
+    "from_u": "你的 u:",
+    "promote_no_limits": "没有记录到局限：回执里没有未检查项，也没有 u:。如果看起来太干净，先写一个 u:。",
+    "promote_choose": "复制这一行，只改需要改的部分（明记 = 写进正文 · 省略:\"原因\" = 不写并留下原因 · 保留 = 还不能发出）：",
+    "state": "明记",
+    "omit": "省略",
+    "hold": "保留",
+    "promote_missing": "局限 {nums} 还没有决定，或省略没有写原因。请使用上面那一行。",
+    "promote_held": "保留：局限 {nums} 还没准备好，所以不发出。已记录。",
+    "promote_ask": "你省略了局限 {nums}。审稿人如果知道它，对论断的理解会改变吗？",
+    "promote_done": "已记录。智能体会写出可以粘贴的文字。",
+    "promote_no_unit": "还没有可以发出的已关闭工作。先用 u: 关闭，或写明 id：hyb promote <id>。",
+    "inject_promote": "hyb: 用户要把 unit {unit} 的结果写进别人会依赖的文字（论文、报告、幻灯片）。请按用户要求的形式（没说就写一句）写出可以直接粘贴的文字。结果按回执的结论表述：\"{verdict}\"。在正文中写明这些局限：{stated}。不要添加超出结论的论断，也不要弱化要写明的局限。文字之后用一行列出来源：{sources}。",
+    "revisit_title": "hyb revisit · 共 {total} 项中的 {n} 项，一次看几项",
+    "revisit_skip": "已跳过",
+    "revisit_expired": "没有 u:，{days} 天后关闭",
+    "revisit_omitted": "发出时省略的局限",
+    "revisit_how": "你的回答会标记为事后写的。也可以用 m: #<id>。",
+    "revisit_empty": "没有搁置的事项。",
+    "revisit_dropped": "{unit} 不会再显示。",
+    "p_after_result": "hyb: 预测只能在结果出来之前写，所以这一行没有保存。若是你承认的局限，请写成 u: #{short}。",
+    "report_promote_hint": "把结果写进论文或幻灯片时：hyb promote {short}",
+    "report_revisit_hint": "搁置 {n} 项：hyb revisit",
+    "revisit_answer": "    回答：u: #{short} (你承认的局限)   ·   不再显示：hyb revisit drop {key}"
   }
 }

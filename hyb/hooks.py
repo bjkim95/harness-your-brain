@@ -2,6 +2,7 @@
 return the output dict to print (or None). They never raise and never block."""
 
 import datetime
+import difflib
 import os
 import re
 import shlex
@@ -13,7 +14,10 @@ from . import probe, provenance, store, units
 INJECT_RECEIPT_KEYS = ("predict", "otherwise")
 # `hyb <command>` typed as the whole message runs here, so it works the same in every agent.
 # update and install are left out: they take longer than a hook may run.
-CHAT_COMMANDS = ("init", "report", "help", "tutorial", "challenge", "mode", "off", "on", "idle", "resume")
+CHAT_COMMANDS = ("init", "report", "show", "help", "tutorial", "challenge", "promote", "revisit", "mode", "off",
+                 "on", "idle", "resume")
+TERMINAL_ONLY = ("update", "install", "p", "o", "m", "u", "s")
+DEDUP_SECONDS = 20  # Antigravity: the same input again within this time is the host calling twice
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
 
@@ -56,6 +60,33 @@ def chat_command(prompt):
     return argv if argv and argv[0] in CHAT_COMMANDS else None
 
 
+def _chat_hint(prompt, payload):
+    """`hyb <word>` that is not a chat command: say where it runs, or which command was meant.
+    Anything longer, or not a plain word (a question about hyb, say), stays an ordinary prompt."""
+    text = (prompt or "").strip()
+    if not text.startswith("hyb ") or "\n" in text:
+        return None
+    try:
+        words = shlex.split(text)[1:]
+    except ValueError:
+        return None
+    if not words or len(words) > 3 or not re.fullmatch(r"[a-z][a-z-]*", words[0]):
+        return None
+    from . import cli
+    root = store.find_root(payload.get("cwd") or os.getcwd())
+    t = L.locale(store.load_config(root)["language"] if root else "en")["cli"]
+    word = words[0]
+    if word in TERMINAL_ONLY:
+        text = t["chat_terminal_only"].format(word=word, bin=os.path.join(cli.PLUGIN_ROOT, "bin", "hyb"))
+        text += t["chat_update_hint"] if word == "update" else ""
+    else:
+        guess = difflib.get_close_matches(word, CHAT_COMMANDS + TERMINAL_ONLY, n=1, cutoff=0.7)
+        if not guess:
+            return None
+        text = t["chat_unknown"].format(word=word, guess=guess[0])
+    return {"_command": "hyb " + " ".join(words), "_output": text}
+
+
 def _challenge_line(rest):
     """`hyb challenge [--unit ID] [focus]` is the same request as `c: [#ID] [focus]`."""
     ref, words, it = None, [], iter(rest)
@@ -87,6 +118,13 @@ def _chat(argv, payload, env):
         return _out(None, context)
     if not cli.parses(argv):
         return None
+    if name == "promote" and root is not None:  # once decided, the agent writes the paste-ready text
+        from . import flow
+        args = cli.build_parser().parse_args(argv)
+        text, context = flow.promote(root, args.unit, args.choices)
+        if context:
+            return _out(text, context)
+        return {"_command": "hyb " + " ".join(argv), "_output": text}
     if root is not None and payload.get("prompt_id") and not store.claim_once(root, "cmd-" + payload["prompt_id"]):
         return {}
     _, text = cli.run_captured(argv, cwd)
@@ -106,6 +144,10 @@ def user_prompt_submit(payload, env=None, host="claude"):
             out = None
         if out is not None:
             return out
+    else:
+        hint = _chat_hint(prompt, payload)
+        if hint:
+            return hint
     root = store.find_root(payload.get("cwd") or os.getcwd())
     if root is None:
         if not L.looks_like_prefix(prompt):
@@ -142,9 +184,11 @@ def user_prompt_submit(payload, env=None, host="claude"):
         dedup = payload.get("dedup_key")
         if dedup:
             state = store.load_session(root, session)
-            if state.get("last_dedup") == dedup:
-                return None  # the host called again for the same prompt
-            state["last_dedup"] = dedup
+            seen_at = state.get("last_dedup_at")
+            if state.get("last_dedup") == dedup and seen_at and \
+                    store.now() - datetime.datetime.fromisoformat(seen_at) < datetime.timedelta(seconds=DEDUP_SECONDS):
+                return None  # the host called again for the same prompt; the same text later is a new prompt
+            state["last_dedup"], state["last_dedup_at"] = dedup, store.iso(store.now())
             store.write_json(store.session_path(root, session), state)
 
         lang = next((lg for _, lg, _, _ in found if lg), cfg["language"])
@@ -200,6 +244,12 @@ def _save(root, cfg, session, payload, found, request, host, lang, hold=False):
         store.append_event(root, session, {"type": "unit_not_found", "ref": missing})
         return {"systemMessage": _msg(lang, "unit_not_found", unit=missing)}, None
 
+    # A line aimed (#id) at work that is already done, expired or skipped is written afterwards:
+    # u: and m: are marked so; a prediction cannot be written after the result.
+    late = bool(ref) and (unit["status"] == "closed" or units.is_expired(unit, cfg["unit_expiry"]) or
+                          (unit.get("lines") and unit["lines"][0]["key"] == "skip"))
+    if late and "predict" in keys:
+        return {"systemMessage": L.locale(lang)["flow"]["p_after_result"].format(short=unit["id"][-4:])}, None
     prompt_id = payload.get("prompt_id")
     ts = store.iso(store.now())
     source = "unverified" if confirms else "unconfirmable"
@@ -208,6 +258,8 @@ def _save(root, cfg, session, payload, found, request, host, lang, hold=False):
     for k, lg, body, _ in found:
         rec = {"key": k, "text": body, "lang": lg, "ts": ts, "prompt_id": prompt_id,
                "source": source, "host": host}
+        if late:
+            rec["retro"] = True
         if k in INJECT_RECEIPT_KEYS and k in had:
             # A second p:/o: in the same unit is a revision; the first one stays the original.
             rec["revision"] = True

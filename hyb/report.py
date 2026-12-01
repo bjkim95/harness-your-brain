@@ -1,10 +1,11 @@
 """`hyb report`: what was recorded, and what could not be confirmed."""
 
 import datetime
+import json
 import os
 
 from . import lines as L
-from . import store, units
+from . import probe, store, units
 
 
 def _all_units(root):
@@ -170,8 +171,61 @@ def build(root, days=None, now=None, detail=False):
     relayed = sum(e["type"] == "relayed_skipped" for e in recent)
     if relayed:
         out.append(t["relayed_note"].format(n=relayed))
+    from . import flow  # report is the way in: a line to copy, nothing to remember
+    latest = flow.latest_closed(closed)
+    if latest:
+        out.append(loc["flow"]["report_promote_hint"].format(short=latest["id"][-4:]))
+    deferred = flow.candidates(root)
+    if deferred:
+        out.append(loc["flow"]["report_revisit_hint"].format(n=len(deferred)))
     errors = sum(e["type"] == "hook_error" for e in recent)
     if errors:
         out.append(t["errors_note"].format(n=errors))
     out.append(t["detail_hint"])
+    return "\n".join(out)
+
+
+def show(root, ref=None, full=False):
+    """One unit in full: your lines with their source, and each receipt's verdict and paths."""
+    cfg = store.load_config(root)
+    loc = L.locale(cfg["language"])
+    t = loc["report"]
+    if ref:
+        unit = units.find(root, ref)
+    else:
+        every = _all_units(root)
+        unit = max(every, key=lambda u: u["opened_at"]) if every else None
+    if not unit:
+        return t["show_none"].format(ref=ref or "")
+    stamp = lambda ts: ts[:16].replace("T", " ") if ts else ""
+    state = t["show_closed"].format(at=stamp(unit.get("closed_at"))) if unit["status"] == "closed" else \
+        t["show_open"].format(days=(store.now() - _ts(unit["opened_at"])).days)
+    out = ['hyb show · %s "%s"' % (unit["id"], unit.get("title", "")),
+           "%s · %s" % (t["show_opened"].format(at=stamp(unit["opened_at"])), state), ""]
+    for line in unit.get("lines", []):
+        tags = [t["show_sources"].get(line.get("source", ""), line.get("source", "")), stamp(line.get("ts"))[5:]]
+        if line.get("revision"):
+            tags.append(t["show_revised"])
+        out.append("  %s: %s   (%s)" % (SHORT.get(line["key"], line["key"]), line["text"], " · ".join(tags)))
+    path = store.hyb_dir(root, "receipts", store._safe(unit["id"]) + ".jsonl")
+    receipts = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            receipts = [json.loads(l) for l in fh if l.strip()]
+    for rec in receipts:
+        checks = rec.get("paths", [])
+        count = {k: sum(c["status"] == k for c in checks) for k in ("exists", "missing", "unchecked")}
+        out += ["", "  " + t["show_receipt"].format(at=stamp(rec.get("ts")))]
+        verdict = probe.verdict_of(rec.get("text", ""))
+        if verdict:
+            out.append("    %s: %s" % (t["verdict"], verdict))
+        if checks:
+            out.append("    " + t["show_paths"].format(**count))
+        missing = [c["path"] for c in checks if c["status"] == "missing"]
+        if missing:
+            out.append("    " + t["show_missing"].format(paths=", ".join(missing)))
+        if full:
+            out += ["", *("    " + l for l in rec.get("text", "").splitlines())]
+    if receipts and not full:
+        out += ["", t["show_full_hint"].format(unit=unit["id"])]
     return "\n".join(out)
