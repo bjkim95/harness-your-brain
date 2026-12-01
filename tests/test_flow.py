@@ -82,7 +82,8 @@ class Revisit(Base):
         self.say("s: deadline\nredraw", "s1", session="sess-b")
         self.say("s: no time\nrerun", "s2", session="sess-c")
         self.say("p: old guess\nold work", "o1", session="sess-d")
-        old = store.load_open_index(self.proj)[-1]["id"]
+        old = next(e["id"] for e in store.load_open_index(self.proj)  # by its line: same-second ids sort freely
+                   if store.load_unit(self.proj, e["id"])["lines"][0]["text"] == "old guess")
         unit = store.load_unit(self.proj, old)
         unit["opened_at"] = store.iso(store.now() - datetime.timedelta(days=30))
         store.save_unit(self.proj, unit)

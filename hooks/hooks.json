@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"$PWD\"; while [ -n \"$d\" ] && [ ! -f \"$d/.hyb/strict\" ]; do d=\"${d%/*}\"; done; [ -n \"$d\" ] || exit 0; R=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}\"; [ -n \"$R\" ] && [ -f \"$R/bin/hyb\" ] || exit 0; python3 -I \"$R/bin/hyb\" hook auto PreToolUse || exit 0",
+            "command": "IN=$(cat); d=$(printf '%s' \"$IN\" | grep -o '\"cwd\"[[:space:]]*:[[:space:]]*\"[^\"]*\"' | head -n 1 | sed 's/.*\"\\([^\"]*\\)\"$/\\1/'); [ -n \"$d\" ] || d=\"$PWD\"; while [ -n \"$d\" ] && [ ! -f \"$d/.hyb/strict\" ]; do d=\"${d%/*}\"; done; [ -n \"$d\" ] || exit 0; R=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}\"; [ -n \"$R\" ] && [ -f \"$R/bin/hyb\" ] || exit 0; printf '%s' \"$IN\" | python3 -I \"$R/bin/hyb\" hook auto PreToolUse || exit 0",
             "timeout": 10
           }
         ]

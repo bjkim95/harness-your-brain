@@ -123,6 +123,14 @@ class FastPath(TempProject):
         self.assertEqual((r.returncode, r.stdout), (0, ""))
         self.assertFalse(os.path.exists(trace))
 
+    def test_the_project_comes_from_the_payload_not_the_hooks_own_folder(self):
+        # Codex and Antigravity run plugin hooks from the plugin folder, not the project.
+        self.init()
+        self.run_cli("mode", "strict")
+        r = self.run_hook(REPO, {"cwd": self.proj, "session_id": "s", "tool_name": "Bash",
+                                 "tool_input": {"command": "python train.py"}})
+        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
+
     def test_with_the_marker_the_hook_holds_the_command(self):
         self.init()
         self.run_cli("mode", "strict")
