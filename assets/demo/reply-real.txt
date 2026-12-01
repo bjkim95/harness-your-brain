@@ -1,20 +1,19 @@
-Verdict: Final val acc is base_100ep 76.1, aug_100ep 76.8 (+0.7 points over base) and aug_200ep 79.0 (+2.9 over base, +2.2 over aug_100ep).
+Verdict: Final val acc is 76.1 for `base_100ep`, 76.8 for `aug_100ep` (+0.7 points over base) and 79.0 for `aug_200ep` (+2.9 over base, +2.2 over `aug_100ep`).
 
 Evidence:
-- [path] `runs/base_100ep/metrics.csv`: final 76.1 (epoch 100), best 76.3 (epoch 93), last-10 mean 76.1 (ran it)
-- [path] `runs/aug_100ep/metrics.csv`: final 76.8 (epoch 100), best 77.0 (epoch 96), last-10 mean 76.79 (ran it)
-- [path] `runs/aug_200ep/metrics.csv`: final 79.0 (epoch 200), best 79.2 (epoch 188), last-10 mean 78.98 (ran it)
-- [path] `runs/aug_200ep/metrics.csv`: already at 78.4 at epoch 100, versus 76.8 for aug_100ep at the same epoch (ran it)
-- command: `python3 -B compare_runs.py`, plus an inline check that epochs are contiguous (all three are) and of the last-10-epoch spread (ran it)
+- [path] `runs/base_100ep/metrics.csv`: final 76.1 at epoch 100, best 76.3 at epoch 93 (ran it)
+- [path] `runs/aug_100ep/metrics.csv`: final 76.8 at epoch 100, best 77.0 at epoch 96 (ran it)
+- [path] `runs/aug_200ep/metrics.csv`: final 79.0 at epoch 200, best 79.2 at epoch 188, and 75.4 at epoch 100 (ran it)
+- command: `python3 compare_runs.py`, plus an inline Python check that epochs are contiguous in all three files (they are) (ran it)
 
 Decided for you:
-- "Final" means the last logged epoch, not the best epoch.
-- Differences are in percentage points of val acc.
-- aug_200ep against base_100ep is not an equal-epoch comparison.
+- "Final" means the `val_acc` in the last epoch's row, not the best epoch. The gap between `aug_100ep` and `base_100ep` is 0.7 points either way.
+- The comparison at equal training length is `aug_100ep` against `base_100ep`. The `aug_200ep` gaps mix augmentation or run settings with twice the epochs.
 
 Unchecked:
-- Each condition has one run, so seed-to-seed variation is unmeasured. The last-10-epoch spread (at most 0.3) only shows jitter within a run.
-- The run folders hold only `metrics.csv`, with no config or seed. I couldn't confirm that base and aug differ only in augmentation.
-- aug_100ep and aug_200ep differ at the same epoch, so something besides run length may differ (schedule, seed or config). The +2.2 and +2.9 gaps can't be put down to longer training alone.
+- I saw one run per setting and no repeat seeds, so I don't know how large a 0.7-point gap is relative to run-to-run noise.
+- `aug_200ep` is at 75.4 at epoch 100, below `aug_100ep`'s 76.8. A schedule stretched over 200 epochs could explain this, but that is my inference. I saw no config files to confirm it, or to confirm the runs otherwise share settings.
+- There is no 200-epoch baseline in `runs/`, so these runs don't show what augmentation adds at 200 epochs.
+- I read the logged metrics only. I did not re-evaluate any model or check the validation split.
 
-hyb unit 261202-d7c2
+hyb unit 261202-b257

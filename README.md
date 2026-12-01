@@ -24,7 +24,7 @@ hyb is a small plugin for coding agents (Claude Code, Codex, Antigravity), made 
 <p align="center">
   <img src="assets/demo.gif" alt="A chat in a terminal. The user writes p: at 100 epochs each, aug beats the baseline by under 1 point, and asks to compare three runs. hyb saves the prediction. The agent replies with a receipt: verdict +0.7, evidence, decided for you (the last epoch, not the best), unchecked (one seed per run). hyb shows the line to finish with. The user writes u: one seed per run, so +0.7 may be within seed noise. hyb report shows the prediction, the verdict and the limit side by side." width="720">
   <br/>
-  <sub>Reenacted with synthetic data. hyb's lines are its real output; the agent's reply is shortened from a real Claude Code run on the same data (<a href="assets/demo/">how it is made</a>).</sub>
+  <sub>Reenacted with synthetic data. hyb's lines are its real output; the agent's reply is shortened from a real Claude Code run on the same data (<a href="assets/demo/README.md">how it is made</a>).</sub>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ Compare final val accuracy across base_100ep, aug_100ep and aug_200ep in runs/.
 - **`p:`** your **p**rediction, stated so the result can show it right or wrong
 - **`o:`** (optional) what you will do **o**therwise
 
-Above the reply you see `hyb: prediction, otherwise saved -> unit 261201-c1bf "Compare final val accuracy across base_…"`. A *unit* is one piece of work you hand over; its id lets you point at it later. The agent is asked to report in a receipt:
+Above the reply you see `hyb: prediction, otherwise saved -> unit 261201-c1bf "Compare final val accuracy across base_…"`. A *unit* is one piece of work you hand over; its id lets you point at it later. The agent is asked to report in a receipt, for example:
 
 ```text
 Verdict: final val acc base_100ep 76.1, aug_100ep 76.8 (+0.7), aug_200ep 79.0
@@ -61,7 +61,7 @@ Evidence:
 - [path] runs/base_100ep/metrics.csv, runs/aug_100ep/metrics.csv, runs/aug_200ep/metrics.csv (ran it)
 - command: python3 compare_runs.py (ran it)
 Decided for you: "final" means the last epoch, not the best epoch
-Unchecked: one run per setting, so seed-to-seed noise is unmeasured; no config files, so I could not confirm that augmentation is the only difference
+Unchecked: one run per setting, so seed-to-seed noise is unmeasured; no 200-epoch baseline, so what augmentation adds at 200 epochs is not shown; no config files, so I could not confirm the runs share their other settings
 hyb unit 261201-c1bf
 ```
 

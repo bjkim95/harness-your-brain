@@ -53,7 +53,8 @@ def make_project(root):
         with open(os.path.join(folder, "metrics.csv"), "w") as fh:
             fh.write("epoch,train_loss,val_acc\n")
             for e in range(1, epochs + 1):
-                rise = last - 30 * math.exp(-e / (epochs / 8))
+                # a cosine-like schedule: accuracy keeps climbing until the end of each run's own schedule
+                rise = last - 30 * math.exp(-e / (epochs / 8)) - 12 * (1 - e / epochs) ** 2
                 acc = best if e == peak else min(rise + 0.05 * math.sin(e), best - 0.1)
                 acc = last if e == epochs else acc
                 loss = (2.0 + FLOOR[name]) * math.exp(-e / (epochs / 5)) + FLOOR[name] + 0.01 * math.cos(e)

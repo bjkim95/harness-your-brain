@@ -160,7 +160,7 @@
     "list_title": "튜토리얼 (`hyb tutorial <이름>`. 에이전트 대화창에서는 `hyb tutorial <연구 주제>`도 됩니다):",
     "fallback": "(아직 번역되지 않아 영어로 보여 줍니다.)",
     "unknown": "그런 튜토리얼이 없습니다: {name}",
-    "sandbox_done": "연습 폴더: {path}\n거기서 세션 시작:\n  Claude Code: cd {path} && claude --plugin-dir {plugin}\n  Codex: cd {path} && codex   (hyb plugin을 설치해 둔 경우)\n  Antigravity: cd {path} && agy   (hyb plugin을 설치해 둔 경우)\n거기서 친 줄은 그 폴더에만 남습니다."
+    "sandbox_done": "연습 폴더: {path}\n거기서 세션 시작:\n  Claude Code: cd {path} && claude   (설치하지 않고 써 보려면: claude --plugin-dir {plugin})\n  Codex: cd {path} && codex   (hyb plugin을 설치해 둔 경우)\n  Antigravity: cd {path} && agy   (hyb plugin을 설치해 둔 경우)\n거기서 친 줄은 그 폴더에만 남습니다."
   },
   "install": {
     "claude": "Claude Code는 plugin으로 설치합니다: /plugin marketplace add <harness-your-brain 경로> 다음 /plugin install hyb@harness-your-brain",

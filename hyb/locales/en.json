@@ -161,7 +161,7 @@
     "list_title": "Tutorials (`hyb tutorial <name>`; in the agent chat, `hyb tutorial <your research topic>` also works):",
     "fallback": "(Not translated yet; showing English.)",
     "unknown": "No tutorial named {name}.",
-    "sandbox_done": "Practice folder: {path}\nStart a session there:\n  Claude Code: cd {path} && claude --plugin-dir {plugin}\n  Codex: cd {path} && codex   (with the hyb plugin installed)\n  Antigravity: cd {path} && agy   (with the hyb plugin installed)\nLines you type there stay in that folder."
+    "sandbox_done": "Practice folder: {path}\nStart a session there:\n  Claude Code: cd {path} && claude   (without installing: claude --plugin-dir {plugin})\n  Codex: cd {path} && codex   (with the hyb plugin installed)\n  Antigravity: cd {path} && agy   (with the hyb plugin installed)\nLines you type there stay in that folder."
   },
   "install": {
     "claude": "Claude Code uses the plugin: /plugin marketplace add <path to harness-your-brain>, then /plugin install hyb@harness-your-brain.",

@@ -24,7 +24,7 @@ hyb は、研究者のための小さなコーディングエージェント（C
 <p align="center">
   <img src="assets/demo.gif" alt="ターミナルの中の会話。ユーザーが p: at 100 epochs each, aug beats the baseline by under 1 point と書き、三つの run の比較を任せる。hyb が予測を保存する。エージェントはレシートで答える：判定 +0.7、証拠、代わりに決めたこと（best ではなく最後の epoch）、未確認（run ごとに seed が一つ）。hyb が締めくくる行を示し、ユーザーが u: one seed per run, so +0.7 may be within seed noise と書く。hyb report に予測、判定、限界が並ぶ。" width="720">
   <br/>
-  <sub>合成データで再現した画面です（英語）。hyb の行は実際の出力で、エージェントの返答は同じデータで実際に Claude Code を動かした返答を短くしたものです（<a href="assets/demo/">作り方</a>）。</sub>
+  <sub>合成データで再現した画面です（英語）。hyb の行は実際の出力で、エージェントの返答は同じデータで実際に Claude Code を動かした返答を短くしたものです（<a href="assets/demo/README.md">作り方</a>）。</sub>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ runs/ の base_100ep、aug_100ep、aug_200ep の最終 val accuracy を比べて
 - **`p:`** 予測（**p**rediction）。結果で当たり外れが分かるように
 - **`o:`**（任意）外れたら（**o**therwise）。予測が外れたら何をするか
 
-返答の上に `hyb: 予測, 外れたらを保存 → unit 261201-69e2 "runs/ の base_100ep、aug_100ep、aug_200ep …"` が表示されます。*unit* は任せた作業一つのことで、id で後からその作業を指せます。エージェントはレシートで報告するよう求められます。
+返答の上に `hyb: 予測, 外れたらを保存 → unit 261201-69e2 "runs/ の base_100ep、aug_100ep、aug_200ep …"` が表示されます。*unit* は任せた作業一つのことで、id で後からその作業を指せます。エージェントはレシートで報告するよう求められます。たとえば次のようになります。
 
 ```text
 判定：最終 val accuracy は base_100ep 76.1、aug_100ep 76.8（+0.7）、aug_200ep 79.0
@@ -61,7 +61,7 @@ runs/ の base_100ep、aug_100ep、aug_200ep の最終 val accuracy を比べて
 - [path] runs/base_100ep/metrics.csv、runs/aug_100ep/metrics.csv、runs/aug_200ep/metrics.csv（自分で実行）
 - コマンド：python3 compare_runs.py（自分で実行）
 代わりに決めたこと：「最終」は best の epoch ではなく最後の epoch とした
-未確認：設定ごとに run が一つだけなので seed 間のばらつきは不明。config ファイルがなく、augmentation 以外に違いがないかは確かめられなかった
+未確認：設定ごとに run が一つだけなので seed 間のばらつきは不明。200 epoch の baseline がないため、200 epoch で augmentation が上乗せする分は見えない。config ファイルがなく、ほかの設定が同じかは確かめられなかった
 hyb unit 261201-69e2
 ```
 

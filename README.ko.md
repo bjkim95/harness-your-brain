@@ -24,7 +24,7 @@ hyb는 연구자를 위한 작은 코딩 에이전트(Claude Code, Codex, Antigr
 <p align="center">
   <img src="assets/demo.gif" alt="터미널 속 대화. 사용자가 p: at 100 epochs each, aug beats the baseline by under 1 point를 쓰고 세 run의 비교를 맡긴다. hyb가 예측을 저장한다. 에이전트는 영수증으로 답한다: 판정 +0.7, 증거, 대신 정한 것(best가 아니라 마지막 epoch), 미확인(run마다 seed 하나). hyb가 마무리할 줄을 보여 주고, 사용자가 u: one seed per run, so +0.7 may be within seed noise를 쓴다. hyb report에 예측, 판정, 한계가 나란히 나온다." width="720">
   <br/>
-  <sub>합성 데이터로 재현한 화면입니다(영어). hyb의 줄은 실제 출력이고, 에이전트 답은 같은 데이터로 실제 Claude Code를 돌린 답을 줄인 것입니다(<a href="assets/demo/">만든 방법</a>).</sub>
+  <sub>합성 데이터로 재현한 화면입니다(영어). hyb의 줄은 실제 출력이고, 에이전트 답은 같은 데이터로 실제 Claude Code를 돌린 답을 줄인 것입니다(<a href="assets/demo/README.md">만든 방법</a>).</sub>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ runs/의 base_100ep, aug_100ep, aug_200ep에서 마지막 val accuracy를 비교
 - **`p:`** 예측(**p**rediction). 결과로 맞고 틀림이 갈리게
 - **`o:`** (선택) 아니면(**o**therwise). 예측이 틀리면 무엇을 할지
 
-답 위에 `hyb: 예측, 아니면 저장 → unit 261201-644b "runs/의 base_100ep, aug_100ep, aug_200ep…"`가 보입니다. *unit*은 내가 맡긴 일 하나이고, id로 나중에 그 일을 가리킬 수 있습니다. 에이전트는 영수증으로 보고하라는 요청을 받습니다.
+답 위에 `hyb: 예측, 아니면 저장 → unit 261201-644b "runs/의 base_100ep, aug_100ep, aug_200ep…"`가 보입니다. *unit*은 내가 맡긴 일 하나이고, id로 나중에 그 일을 가리킬 수 있습니다. 에이전트는 영수증으로 보고하라는 요청을 받습니다. 예를 들면 이렇습니다.
 
 ```text
 판정: 마지막 val accuracy는 base_100ep 76.1, aug_100ep 76.8 (+0.7), aug_200ep 79.0
@@ -61,7 +61,7 @@ runs/의 base_100ep, aug_100ep, aug_200ep에서 마지막 val accuracy를 비교
 - [path] runs/base_100ep/metrics.csv, runs/aug_100ep/metrics.csv, runs/aug_200ep/metrics.csv (직접 실행)
 - 명령: python3 compare_runs.py (직접 실행)
 대신 정한 것: "마지막"은 best epoch가 아니라 마지막 epoch로 봄
-미확인: 설정마다 run이 하나뿐이라 seed 간 흔들림은 모름. config 파일이 없어 augmentation 말고 다른 차이가 없는지 확인하지 못함
+미확인: 설정마다 run이 하나뿐이라 seed 간 흔들림은 모름. 200 epoch baseline이 없어 200 epoch에서 augmentation이 더하는 몫은 보이지 않음. config 파일이 없어 다른 설정이 같은지 확인하지 못함
 hyb unit 261201-644b
 ```
 

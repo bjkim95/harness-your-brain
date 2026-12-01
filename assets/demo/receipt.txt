@@ -3,5 +3,5 @@ Evidence:
 - [path] runs/aug_100ep/metrics.csv (ran it)
 - command: python3 compare_runs.py (ran it)
 Decided for you: "final" means the last epoch, not the best epoch
-Unchecked: one run per setting, so seed-to-seed noise is unmeasured
+Unchecked: seed noise (one run each); no 200-epoch baseline or configs
 hyb unit UNIT

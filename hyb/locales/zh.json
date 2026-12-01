@@ -164,7 +164,7 @@
     "list_title": "教程（`hyb tutorial <名称>`；在智能体对话框中也可以用 `hyb tutorial <研究主题>`）：",
     "fallback": "（尚未翻译，显示英文。）",
     "unknown": "没有名为 {name} 的教程。",
-    "sandbox_done": "练习文件夹：{path}\n在那里开始会话：\n  Claude Code：cd {path} && claude --plugin-dir {plugin}\n  Codex：cd {path} && codex   （已安装 hyb 插件时）\n  Antigravity：cd {path} && agy   （已安装 hyb 插件时）\n在那里输入的行只保存在该文件夹中。"
+    "sandbox_done": "练习文件夹：{path}\n在那里开始会话：\n  Claude Code：cd {path} && claude   （不安装就试用：claude --plugin-dir {plugin}）\n  Codex：cd {path} && codex   （已安装 hyb 插件时）\n  Antigravity：cd {path} && agy   （已安装 hyb 插件时）\n在那里输入的行只保存在该文件夹中。"
   },
   "install": {
     "claude": "Claude Code 通过插件安装：/plugin marketplace add <harness-your-brain 路径>，然后 /plugin install hyb@harness-your-brain。",

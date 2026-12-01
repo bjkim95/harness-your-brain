@@ -24,7 +24,7 @@ hyb 是一个为研究者做的小型编码智能体（Claude Code、Codex、Ant
 <p align="center">
   <img src="assets/demo.gif" alt="终端里的一段对话。用户写下 p: at 100 epochs each, aug beats the baseline by under 1 point，并让智能体比较三次运行。hyb 保存预测。智能体用回执回答：结论 +0.7、证据、替你做的决定（最后一个 epoch，而不是最好的）、未检查（每次运行只有一个 seed）。hyb 给出收尾用的那一行，用户写下 u: one seed per run, so +0.7 may be within seed noise。hyb report 把预测、结论和局限并排显示。" width="720">
   <br/>
-  <sub>用合成数据重现的画面（英文）。hyb 的行是它的真实输出；智能体的回答是在同一份数据上真实运行 Claude Code 后缩短的（<a href="assets/demo/">制作方法</a>）。</sub>
+  <sub>用合成数据重现的画面（英文）。hyb 的行是它的真实输出；智能体的回答是在同一份数据上真实运行 Claude Code 后缩短的（<a href="assets/demo/README.md">制作方法</a>）。</sub>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ o: 如果仍高出 1 个点或更多，就归功于增强，以后只在 100 个
 - **`p:`** 预测（**p**rediction），写成结果能判断对错的样子
 - **`o:`**（可选）否则（**o**therwise），预测不成立时你会做什么
 
-回复上方会显示 `hyb: 已保存预测, 否则 → unit 261201-aa72 "比较 runs/ 中 base_100ep、aug_100ep、aug_200…"`。*unit* 是你交出的一项工作，之后可以用它的 id 指向它。智能体会被要求用回执来报告：
+回复上方会显示 `hyb: 已保存预测, 否则 → unit 261201-aa72 "比较 runs/ 中 base_100ep、aug_100ep、aug_200…"`。*unit* 是你交出的一项工作，之后可以用它的 id 指向它。智能体会被要求用回执来报告，例如：
 
 ```text
 结论：最后的 val accuracy 为 base_100ep 76.1、aug_100ep 76.8（+0.7）、aug_200ep 79.0
@@ -61,7 +61,7 @@ o: 如果仍高出 1 个点或更多，就归功于增强，以后只在 100 个
 - [path] runs/base_100ep/metrics.csv、runs/aug_100ep/metrics.csv、runs/aug_200ep/metrics.csv（亲自执行）
 - 命令：python3 compare_runs.py（亲自执行）
 替你做的决定：“最后”指最后一个 epoch，而不是最好的 epoch
-未检查：每种设置只有一次运行，seed 之间的波动未知；没有 config 文件，无法确认除增强之外没有别的差异
+未检查：每种设置只有一次运行，seed 之间的波动未知；没有 200 个 epoch 的基线，看不出增强在 200 个 epoch 时的贡献；没有 config 文件，无法确认其他设置相同
 hyb unit 261201-aa72
 ```
 
