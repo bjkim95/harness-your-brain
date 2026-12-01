@@ -181,7 +181,7 @@ A message that only starts with `hyb` (a question about it, say) goes to the age
 | Antigravity | `agy plugin install <path to this repository>` | Tested (Antigravity CLI 1.5.20). Antigravity has no channel for messages to you, so the agent shows hyb's output for it |
 | Gemini CLI | `hyb install gemini --write` | Not tested yet |
 
-Use one install route per agent. Commands typed in the chat work in all three tested agents. Checking where a line came from, and the receipt record, work only in Claude Code; elsewhere, lines are marked as coming from a host that gives no source information.
+Use one install route per agent. To update: in Claude Code, `/hyb:update`; in Codex, `codex plugin marketplace upgrade harness-your-brain`, then `codex plugin add hyb@harness-your-brain`; in Antigravity, pull this repository and run `agy plugin install` again. Commands typed in the chat work in all three tested agents. Checking where a line came from, and the receipt record, work only in Claude Code; elsewhere, lines are marked as coming from a host that gives no source information.
 
 ## Your data
 

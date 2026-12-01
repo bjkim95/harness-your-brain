@@ -184,7 +184,7 @@ papers/smith2024.pdf에서 Table 2의 평가 방식을 확인해 줘
 | Antigravity | `agy plugin install <이 저장소 경로>` | 시험함(Antigravity CLI 1.5.20). 사용자에게 보이는 메시지 통로가 없어서 hyb의 출력은 에이전트가 대신 보여 준다 |
 | Gemini CLI | `hyb install gemini --write` | 아직 시험 안 함 |
 
-에이전트마다 설치 방법은 하나만 쓰세요. 대화창 명령은 시험한 세 에이전트 모두에서 됩니다. 줄이 어디서 왔는지 확인하는 것과 영수증 기록은 Claude Code에서만 됩니다. 다른 곳에서는 "출처 정보를 주지 않는 호스트"로 표시됩니다.
+에이전트마다 설치 방법은 하나만 쓰세요. 갱신은 Claude Code에서 `/hyb:update`, Codex에서 `codex plugin marketplace upgrade harness-your-brain` 후 `codex plugin add hyb@harness-your-brain`, Antigravity에서는 이 저장소를 pull한 뒤 `agy plugin install`을 다시 실행합니다. 대화창 명령은 시험한 세 에이전트 모두에서 됩니다. 줄이 어디서 왔는지 확인하는 것과 영수증 기록은 Claude Code에서만 됩니다. 다른 곳에서는 "출처 정보를 주지 않는 호스트"로 표시됩니다.
 
 ## 데이터
 

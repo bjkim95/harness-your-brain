@@ -73,7 +73,7 @@
     "update_no_claude": "PATH に Claude Code（`claude`）がないため、何も更新していません。",
     "update_failed": "この手順が失敗したため（終了コード {code}）、次の手順は実行していません。",
     "update_done": "プラグインが更新された場合は、エージェントのセッションを再起動すると新しいバージョンが使われます。すでに動いているセッションは古いバージョンのままです。",
-    "update_others": "Codex と Antigravity はこのコマンドでは更新しません（まだ試していません）。手動で行う場合：\n  codex plugin marketplace upgrade {market}   （Git マーケットプレイスのみ）\n  codex plugin add hyb@{market}\n  agy plugin install <hyb フォルダ>"
+    "update_others": "Codex と Antigravity はこのコマンドでは更新しません。更新するには：\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb フォルダ>   （先に pull）"
   },
   "help": {
     "title": "hyb：自分で書く行（プロンプトの先頭に、一行に一つ）",

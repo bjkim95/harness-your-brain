@@ -73,7 +73,7 @@
     "update_no_claude": "PATH에 Claude Code(`claude`)가 없어 아무것도 갱신하지 않았습니다.",
     "update_failed": "이 단계가 실패해(종료 코드 {code}) 다음 단계는 실행하지 않았습니다.",
     "update_done": "갱신됐다면 에이전트 세션을 재시작해야 새 버전이 쓰입니다. 이미 떠 있는 세션은 이전 버전으로 계속 돕니다.",
-    "update_others": "Codex와 Antigravity는 이 명령으로 갱신하지 않습니다(아직 시험하지 않음). 직접 하려면:\n  codex plugin marketplace upgrade {market}   (Git 마켓플레이스만)\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 폴더>"
+    "update_others": "Codex와 Antigravity는 이 명령으로 갱신하지 않습니다. 갱신하려면:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 폴더>   (먼저 pull)"
   },
   "help": {
     "title": "hyb: 사람이 직접 쓰는 줄 (프롬프트 맨 위에, 한 줄에 하나)",

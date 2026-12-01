@@ -181,7 +181,7 @@ hyb がしないこと：
 | Antigravity | `agy plugin install <このリポジトリのパス>` | 確認済み（Antigravity CLI 1.5.20）。ユーザーに見せるメッセージの経路がないため、hyb の出力はエージェントが代わりに表示する |
 | Gemini CLI | `hyb install gemini --write` | まだ試していない |
 
-エージェントごとにインストール方法は一つだけにしてください。対話欄のコマンドは、確認した三つのエージェントすべてで動きます。行の出所の確認とレシートの記録は Claude Code でのみ動きます。それ以外では、行は出所情報を渡さないホストからのものとして記録されます。
+エージェントごとにインストール方法は一つだけにしてください。更新は、Claude Code では `/hyb:update`、Codex では `codex plugin marketplace upgrade harness-your-brain` の後に `codex plugin add hyb@harness-your-brain`、Antigravity ではこのリポジトリを pull してから `agy plugin install` をもう一度実行します。対話欄のコマンドは、確認した三つのエージェントすべてで動きます。行の出所の確認とレシートの記録は Claude Code でのみ動きます。それ以外では、行は出所情報を渡さないホストからのものとして記録されます。
 
 ## データ
 
