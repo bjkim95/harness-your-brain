@@ -55,6 +55,16 @@ class Strict(TempProject):
             self.assertIn("사용자만", reason(tool(self.proj, cmd)), cmd)
         self.assertIn("사용자만", reason(tool(self.proj, file_path=os.path.join(self.proj, ".hyb", "config.json"))))
 
+    def test_reading_or_leaving_out_hyb_records_is_not_loosening(self):
+        # Codex follows the receipt layout ("leave .hyb/ out") and searched with -g '!.hyb/**': it was held.
+        for cmd in ("rg --files --hidden -g 'results.csv' -g '!.hyb/**' -g '!.git/**'",
+                    "grep -r loss . --exclude-dir=.hyb", "find . -not -path './.hyb/*' -name '*.csv'",
+                    "cat .hyb/config.json", "ls -la .hyb"):
+            self.assertIsNone(tool(self.proj, cmd), cmd)
+        for cmd in ("echo '{}' > .hyb/config.json", "mv .hyb /tmp/x", "cp /tmp/c.json .hyb/config.json",
+                    "python3 -c \"open('.hyb/strict','w')\"", "rg -g '!.hyb/**' x && rm -rf .hyb"):
+            self.assertIn("사용자만", reason(tool(self.proj, cmd)), cmd)
+
     def test_the_ask_is_firmer_in_strict(self):
         text = self.say("compare lr 1e-4 and 3e-4")["hookSpecificOutput"]["additionalContext"]
         self.assertIn("그냥 진행해", text)  # "go ahead" alone is not enough

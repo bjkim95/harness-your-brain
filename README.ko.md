@@ -195,7 +195,7 @@ papers/smith2024.pdf에서 Table 2의 평가 방식을 확인해 줘
 | :--- | :--- | :--- | :--- |
 | 설치 | plugin(위) | `codex plugin marketplace add bjkim95/harness-your-brain` 후 `codex plugin add hyb@harness-your-brain`. 처음 띄울 때 "Hooks need review"에서 hyb hook을 신뢰해야 동작 | `agy plugin install <이 저장소 경로>` |
 | 줄 저장 · 대화창 명령 · 넛지 | 됨 | 됨. hyb의 안내는 `↳ Hook · hyb: …`로 보임 | 됨. 사용자에게 바로 보이는 통로가 없어 에이전트가 답 첫 줄로 대신 전함 |
-| 영수증 기록 | 됨 | 됨(입력 형식을 흉내 내 시험, 실제 세션 확인 전) | 됨(답이 끝날 때 대화 기록 파일에서 읽음) |
+| 영수증 기록 | 됨 | 됨. 영수증 뒤 안내도 `↳ Hook · hyb: …`로 보임 | 됨(답이 끝날 때 대화 기록 파일에서 읽음) |
 | strict 명령 멈춤 | 됨 | 됨 | 됨 |
 | 줄 출처 확인 | 됨 | 안 됨("출처 정보를 주지 않는 호스트"로 표시) | 안 됨(같음) |
 | 시험한 버전 | 2.1 | 0.170 | 1.5.21 |

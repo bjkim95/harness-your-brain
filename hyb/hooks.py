@@ -493,6 +493,17 @@ def _nudge(cfg):
 
 # hyb's own controls and records: in strict mode only the user changes them
 HYB_CONTROL = re.compile(r"\bhyb\b[^\n;&|]*\b(mode|off|on|resume|idle|undo)\b")
+# Leaving .hyb/ out of a search is what the receipt layout asks for (`rg -g '!.hyb/**'`): not a change.
+HYB_EXCLUDED = re.compile(r"""(['"]?!['"]?\.?/?\.hyb\S*|--exclude(-dir)?[= ]\S*\.hyb\S*|-not\s+-path\s+\S*\.hyb\S*|"""
+                          r""":\(exclude\)\S*\.hyb\S*|:!\S*\.hyb\S*|-prune)""")
+HYB_WRITE = re.compile(r"(^|[\s;&|(`])(rm|rmdir|mv|cp|tee|touch|chmod|chown|truncate|dd|ln|unlink|rsync|install|"
+                       r"sed\s+-i|perl\s+-p?i|git\s+(rm|checkout|restore|clean|mv))\b|>|python\d?(\.\d+)?\s+-c")
+
+
+def _changes_hyb(command):
+    """Could this shell command change .hyb/? Reading or excluding it is fine; writing is the user's."""
+    rest = HYB_EXCLUDED.sub(" ", command)
+    return bool(re.search(r"\.hyb\b", rest)) and bool(HYB_WRITE.search(rest))
 
 
 def _has_line(root, cfg, session):
@@ -522,7 +533,7 @@ def pre_tool_use(payload):
         command = " ".join(str(c) for c in command)
     if not isinstance(command, str) or not command.strip():
         return None
-    if HYB_CONTROL.search(command) or ".hyb/" in command or re.search(r"\.hyb\b", command):
+    if HYB_CONTROL.search(command) or _changes_hyb(command):
         return {"deny": _msg(lang, "strict_protect")}
     session = payload.get("session_id") or "nosession"
     if any(re.search(p, command) for p in cfg["strict_commands"]) and not _has_line(root, cfg, session):

@@ -195,7 +195,7 @@ A message that only starts with `hyb` (a question about it, say) goes to the age
 | :--- | :--- | :--- | :--- |
 | Install | Plugin (above) | `codex plugin marketplace add bjkim95/harness-your-brain`, then `codex plugin add hyb@harness-your-brain`. On the first start, trust the hyb hooks at "Hooks need review", or nothing runs | `agy plugin install <path to this repository>` |
 | Lines, chat commands, nudge | Yes | Yes. hyb's notes appear as `↳ Hook · hyb: …` | Yes. With no channel to you, the agent passes hyb's notes on as the first line of its reply |
-| Receipt record | Yes | Yes (tested with simulated payloads, not yet in a live session) | Yes (read from the transcript when the reply ends) |
+| Receipt record | Yes | Yes. The note after a receipt appears as `↳ Hook · hyb: …` too | Yes (read from the transcript when the reply ends) |
 | strict holds commands | Yes | Yes | Yes |
 | Where a line came from | Checked | Not available (marked as a host that gives no source information) | Not available (same) |
 | Tested version | 2.1 | 0.170 | 1.5.21 |
