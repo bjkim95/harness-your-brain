@@ -43,14 +43,17 @@
     "challenge_focus": "角度：{focus}\n",
     "challenge_saved": "hyb: 已对 unit {unit} 请求反驳。读后若要修改：`p: #{short} ...` 或 `o: ...`",
     "no_challenge_target": "hyb: 没有含 p:/o: 的打开 unit 可供反驳。请先写 `p:`，或用 `c: #id` 指定。",
-    "paused": "hyb: 此项目处于暂停状态，未保存这些行。运行 `hyb resume` 继续。",
+    "paused": "hyb: 此项目中 hyb 已关闭，所以这些行没有保存。用 `hyb on` 重新开启。",
     "empty_line": "hyb: {labels} 后面同一行没有内容，所以没有保存。请紧接着冒号写在同一行（例如 `p: …`）。",
     "inject_closing": "hyb: 用户只是写下这个结果未检查的地方来关闭 unit {unit}。不要开始新的工作，也不要评论这条备注，只回一行。",
     "challenge_hold": "hyb: 用户在同一条消息里连同任务一起要求反驳。请先给出反驳，在用户回复之前不要开始任务。",
     "inject_reminder": "hyb: unit {unit}（用户的预测）仍未关闭。报告这项工作完成时，请使用之前给出的回执格式（结论 / 证据 / 替你做的决定 / 未检查），最后一行写 `hyb unit {unit}`。如果这条消息与此无关，请忽略这条提示。",
-    "inject_nudge": "hyb: 这条消息没有预测行。仅当它交给你一项结果需要用户判断的新工作（运行实验、分析数据、比较方法、核对论断或来源、证明步骤），并且你在本次对话中还没就这项工作问过时：先不要开始。用一行以 `hyb:` 开头的话问用户是否先写一个 `p:`（写成能被结果判定对错的预期），并说明也可以回答 `s: <原因>` 或直接让你继续。不要提议预期可能是什么，哪怕作为例子也不行：那一行是用户自己的。如果是同一流程中的后续请求、简单修改、提问或搜索，不要问，也不要提到这条提示，直接做。",
+    "inject_nudge": "hyb: 这条消息没有预测行。仅当它交给你一项结果需要用户判断的新工作（运行实验、分析数据、比较方法、核对论断或来源、证明步骤），并且你在本次对话中还没就这项工作问过时：先不要开始。用一行以 `hyb:` 开头的话问用户是否先写下预期，并给出可以照抄的格式，让用户不必记：`p: (预期)`，跳过则 `s: (原因)`；也可以直接让你继续。不要提议预期可能是什么，哪怕作为例子也不行：那一行是用户自己的。如果是同一流程中的后续请求、简单修改、提问或搜索，不要问，也不要提到这条提示，直接做。",
     "notice_open": "hyb: 未关闭的工作 {n} 项 · 最早的是 {unit} \"{title}\"（{days} 天前）· 用 u: 关闭，用 hyb report 查看全部",
-    "notice_quiet": "hyb: 你在这个项目中最后一次写行是 {days} 天前。交出需要你判断的工作时，请先写 p:。要在这里暂停 hyb：hyb idle stop \"原因\"。"
+    "notice_quiet": "hyb: 你在这个项目中最后一次写行是 {days} 天前。交出需要你判断的工作时，请先写 p:。要在这里暂停 hyb：hyb idle stop \"原因\"。",
+    "inject_nudge_strict": "hyb（strict 模式）：这条消息没有预测行。如果它交给你结果需要用户判断的工作（运行实验、分析数据、比较方法、核对论断或来源、证明步骤），在用户写下一行之前不要开始；在 strict 模式下，仅仅一句“继续”是不够的。用一行以 `hyb:` 开头的话提出请求，并给出可以照抄的格式：`p: (预期)`，跳过则 `s: (原因)`。不要提议预期可能是什么，哪怕作为例子也不行。简单修改、提问和搜索直接做，不用问。",
+    "strict_block": "hyb strict：这个命令会运行实验或分析，而用户还没有为这项工作写下一行。不要尝试用别的方法运行。用一行以 `hyb:` 开头的话告诉用户：“运行之前，请用一行写下你的预期：`p: (预期)`。要跳过：`s: (原因)`。”等用户用那一行回复后再运行。",
+    "strict_protect": "hyb strict：只有用户可以更改 hyb 的模式或 .hyb/ 记录。不要尝试别的方法；如需更改，由用户在对话框中输入 hyb 命令。"
   },
   "report": {
     "title": "hyb report",
@@ -65,7 +68,7 @@
     "expired_list": "无结论过期：",
     "age": "{days}天",
     "last_line": "你的最后一行：{days} 天前",
-    "paused": "自 {since} 起暂停",
+    "paused": "自 {since} 起关闭。用 `hyb on` 重新开启。",
     "receipts": "回执（自开始）：unit {units} 个，回复 {replies} 条 · 路径 存在 {exists} / 不存在 {missing} / 无法检查 {unchecked}",
     "receipt_missing": "智能体停止时不存在的路径（请自己打开确认；只有你确认的才算遗漏）：",
     "header": "hyb report · {name} · 最近 {days} 天（自 {since} 起使用）",
@@ -95,9 +98,7 @@
     "init_exists": "{path} 已存在（since {since}）。",
     "no_hyb": "从 {cwd} 向上未找到 .hyb/。请先运行 `hyb init`。",
     "recorded": "已保存{label} → unit {unit}{closed}",
-    "idle_stop_done": "已记录，并在此项目中暂停了 hyb。用 `hyb resume` 重新开启。",
     "idle_slipped_done": "已记录。更严格的模式尚未完成；目前请在下个任务第一行写 p:。",
-    "resumed": "已在此项目中重新开启 hyb。",
     "challenge_cli": "请把以下内容粘贴给你的智能体：",
     "update_running": "→ {cmd}",
     "update_no_claude": "PATH 中没有 Claude Code（`claude`），因此没有更新任何内容。",
@@ -105,7 +106,9 @@
     "update_done": "如果插件已更新，请重启智能体会话以使用新版本。已经在运行的会话会继续使用旧版本。",
     "update_others": "此命令不会更新 Codex 和 Antigravity。要更新它们：\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 文件夹>   （先 pull）",
     "lang_changed": "此项目的语言已改为中文。",
-    "mode_now": "模式：{mode}。nudge 表示在需要判断的工作之前智能体会询问 p:；quiet 表示不询问。"
+    "mode_now": "模式：{mode}。quiet 不询问；nudge 在需要判断的工作之前智能体会询问你的预期；strict 在此之上，实验命令要等你写下一行。",
+    "off_done": "已在此项目中关闭 hyb（之前的模式是 {mode}）。在 `hyb on` 之前不会保存或添加任何内容。",
+    "on_done": "已在此项目中重新开启 hyb：模式 {mode}。\n其他模式：hyb mode quiet（不询问）· hyb mode nudge（在需要判断的工作之前询问）· hyb mode strict（在你写下一行之前，实验命令也会等待）"
   },
   "help": {
     "title": "hyb：你自己写的行（写在提示的最上面，每行一个）",
@@ -123,7 +126,7 @@
       "o: 如果重叠不到 5%，就改为比较 v1 和 v2 的预处理差异",
       "统计 data/v2/ 中同时出现在 train 里的 val user_id 数量，并去掉这些 ID 后重新计算 val 准确率"
     ],
-    "commands": "命令（在智能体对话框或终端中输入）：hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb mode · hyb idle · hyb resume。仅限终端：hyb update · hyb install <主机> · hyb p|o|m|u|s \"...\"",
+    "commands": "命令（在智能体对话框或终端中输入）：hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb mode · hyb off · hyb on · hyb idle。仅限终端：hyb update · hyb install <主机> · hyb p|o|m|u|s \"...\"",
     "coming": "即将推出：promote:、revisit:",
     "challenge": "c:  反驳：  请求对你的 p:/o: 的反方论证（可与它们写在同一条消息中）"
   },

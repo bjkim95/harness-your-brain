@@ -196,16 +196,41 @@ def cmd_challenge(args):
     return 0
 
 
+def _switch(root, cfg, off, event):
+    cfg["paused"] = store.iso(store.now()) if off else None
+    store.save_config(root, cfg)
+    store.append_event(root, "cli", event)
+    t = L.locale(cfg["language"])["cli"]
+    print(t["off_done" if off else "on_done"].format(mode=cfg["mode"]))
+
+
+def cmd_off(args):
+    """Turn hyb off in this project. The mode is kept, so `hyb on` comes back to it."""
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    _switch(root, store.load_config(root), True, {"type": "off", "reason": " ".join(args.reason)})
+    return 0
+
+
+def cmd_on(args):
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    _switch(root, store.load_config(root), False, {"type": "on"})
+    return 0
+
+
 def cmd_idle(args):
     root = _root_or_fail()
     if root is None:
         return 1
     cfg = store.load_config(root)
     reason = " ".join(args.reason)
+    if args.answer == "stop":  # the same as `hyb off "reason"`
+        _switch(root, cfg, True, {"type": "idle_stop", "reason": reason})
+        return 0
     store.append_event(root, "cli", {"type": "idle_" + args.answer, "reason": reason})
-    if args.answer == "stop":
-        cfg["paused"] = store.iso(store.now())
-        store.save_config(root, cfg)
     print(L.locale(cfg["language"])["cli"]["idle_%s_done" % args.answer])
     return 0
 
@@ -220,18 +245,6 @@ def cmd_mode(args):
         store.save_config(root, cfg)
         store.append_event(root, "cli", {"type": "mode", "mode": args.mode})
     print(L.locale(cfg["language"])["cli"]["mode_now"].format(mode=cfg["mode"]))
-    return 0
-
-
-def cmd_resume(args):
-    root = _root_or_fail()
-    if root is None:
-        return 1
-    cfg = store.load_config(root)
-    cfg["paused"] = None
-    store.save_config(root, cfg)
-    store.append_event(root, "cli", {"type": "resumed"})
-    print(L.locale(cfg["language"])["cli"]["resumed"])
     return 0
 
 
@@ -331,11 +344,16 @@ def build_parser():
     p.set_defaults(fn=cmd_idle)
 
     p = sub.add_parser("mode", help="nudge (the agent asks for a p: before work you will judge) or quiet")
-    p.add_argument("mode", nargs="?", choices=["nudge", "quiet"])
+    p.add_argument("mode", nargs="?", choices=["quiet", "nudge", "strict"])
     p.set_defaults(fn=cmd_mode)
 
-    p = sub.add_parser("resume", help="turn hyb back on in this project")
-    p.set_defaults(fn=cmd_resume)
+    p = sub.add_parser("off", help="turn hyb off in this project (it keeps the mode for `hyb on`)")
+    p.add_argument("reason", nargs="*")
+    p.set_defaults(fn=cmd_off)
+
+    for name in ("on", "resume"):
+        p = sub.add_parser(name, help="turn hyb back on in this project, in the mode it had")
+        p.set_defaults(fn=cmd_on)
 
     p = sub.add_parser("update", help="update the Claude Code plugin (runs Claude Code's own updater)")
     p.add_argument("--lang", default=None, choices=L.LANGS)

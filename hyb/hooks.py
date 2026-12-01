@@ -3,6 +3,7 @@ return the output dict to print (or None). They never raise and never block."""
 
 import datetime
 import os
+import re
 import shlex
 
 from . import hosts
@@ -12,7 +13,7 @@ from . import probe, provenance, store, units
 INJECT_RECEIPT_KEYS = ("predict", "otherwise")
 # `hyb <command>` typed as the whole message runs here, so it works the same in every agent.
 # update and install are left out: they take longer than a hook may run.
-CHAT_COMMANDS = ("init", "report", "help", "tutorial", "challenge", "mode", "idle", "resume")
+CHAT_COMMANDS = ("init", "report", "help", "tutorial", "challenge", "mode", "off", "on", "idle", "resume")
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
 
@@ -317,10 +318,54 @@ def _daily_notice(root, cfg, session, writing=False):
 
 
 def _nudge(cfg):
-    """In nudge mode, ask the agent to ask for a p: before work the user will judge (it decides which)."""
-    if cfg.get("mode") != "nudge":
+    """Ask the agent to ask for a line before work the user will judge (it decides which). In strict mode
+    "go ahead" is not enough, and the tool hook below holds the experiment command itself."""
+    name = {"nudge": "inject_nudge", "strict": "inject_nudge_strict"}.get(cfg.get("mode"))
+    return _out(None, _msg(cfg["language"], name)) if name else None
+
+
+# hyb's own controls and records: in strict mode only the user changes them
+HYB_CONTROL = re.compile(r"\bhyb\b[^\n;&|]*\b(mode|off|on|resume|idle)\b")
+
+
+def _has_line(root, cfg, session):
+    """Has the user written a p: or s: for the work now open in this session?"""
+    limit = datetime.timedelta(days=cfg["unit_expiry"])
+    for entry in store.load_open_index(root):
+        if entry.get("session") != session or store.now() - datetime.datetime.fromisoformat(entry["opened_at"]) > limit:
+            continue
+        unit = store.load_unit(root, entry["id"]) or {}
+        if any(l["key"] in ("predict", "skip") for l in unit.get("lines", [])):
+            return True
+    return False
+
+
+def pre_tool_use(payload):
+    """strict mode: hold an experiment command until the user has written a line, and keep hyb's own
+    controls and records out of the agent's hands. Other modes: nothing."""
+    root = store.find_root(payload.get("cwd") or os.getcwd())
+    if root is None:
         return None
-    return _out(None, _msg(cfg["language"], "inject_nudge"))
+    cfg = store.load_config(root)
+    if cfg.get("mode") != "strict" or cfg.get("paused"):
+        return None
+    lang = cfg["language"]
+    tool_input = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+    path = tool_input.get("file_path") or tool_input.get("notebook_path") or tool_input.get("path") or ""
+    if isinstance(path, str) and path and os.path.abspath(os.path.join(root, path)).startswith(store.hyb_dir(root)):
+        return {"deny": _msg(lang, "strict_protect")}
+    command = tool_input.get("command") or tool_input.get("cmd") or ""
+    if isinstance(command, list):
+        command = " ".join(str(c) for c in command)
+    if not isinstance(command, str) or not command.strip():
+        return None
+    if HYB_CONTROL.search(command) or ".hyb/" in command or re.search(r"\.hyb\b", command):
+        return {"deny": _msg(lang, "strict_protect")}
+    session = payload.get("session_id") or "nosession"
+    if any(re.search(p, command) for p in cfg["strict_commands"]) and not _has_line(root, cfg, session):
+        store.append_event(root, session, {"type": "strict_held", "command": command[:200]})
+        return {"deny": _msg(lang, "strict_block")}
+    return None
 
 
 def stop(payload):
@@ -381,6 +426,8 @@ def handle(host, event, raw):
                 out = user_prompt_submit(payload, host=host)
             elif kind == "stop":
                 out = stop(payload)
+            elif kind == "tool":
+                out = pre_tool_use(payload)
     except Exception:
         out = None
     if host not in hosts.HOSTS:

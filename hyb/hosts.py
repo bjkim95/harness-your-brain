@@ -13,9 +13,9 @@ import hashlib
 
 HOSTS = {
     # verified against Claude Code 2.1.332 in sessions
-    "claude": {"prompt": "UserPromptSubmit", "stop": "Stop", "confirms_source": True},
+    "claude": {"prompt": "UserPromptSubmit", "stop": "Stop", "tool": "PreToolUse", "confirms_source": True},
     # codex-rs/hooks schema (source, 2026-04); verified in a live Codex CLI 0.170 session (plugin install)
-    "codex": {"prompt": "UserPromptSubmit", "stop": None, "confirms_source": False},
+    "codex": {"prompt": "UserPromptSubmit", "stop": None, "tool": "PreToolUse", "confirms_source": False},
     # geminicli.com hooks reference (2026-04); Gemini CLI was replaced by Antigravity CLI on 2026-06-18
     "gemini": {"prompt": "BeforeAgent", "stop": None, "confirms_source": False},
     # antigravity.google/docs/hooks: no prompt-submit event; PreInvocation fires before every model call.
@@ -43,6 +43,8 @@ def kind_of(host, event):
         return "prompt"
     if spec["stop"] and event == spec["stop"]:
         return "stop"
+    if spec.get("tool") and event == spec["tool"]:
+        return "tool"
     return None
 
 
@@ -74,6 +76,11 @@ RELAY_NO_CHANNEL = ("hyb: the user typed `{cmd}` to run a hyb command, and hyb r
 
 def render(host, kind, out):
     """hyb output -> what this host accepts on stdout (None = print nothing)."""
+    if kind == "tool":
+        if not out or "deny" not in out:
+            return None
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                       "permissionDecisionReason": out["deny"]}}
     if out and "_output" in out:  # a typed `hyb <command>`. Not a blocked prompt: Claude shows a block
         # as "operation blocked by hook" and puts the command back in the input box (checked 2026-12-01).
         text, cmd = out["_output"] or "(no output)", out["_command"]

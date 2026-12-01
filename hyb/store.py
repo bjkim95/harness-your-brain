@@ -20,7 +20,17 @@ DEFAULTS = {
     "prompt_source": "single",
     "review_window": 7,     # days shown by `hyb report`
     "idle_check": 3,        # days without a line before the daily notice says so
-    "mode": "nudge",        # nudge: the agent asks for a p: before work you will judge; quiet: it does not
+    "mode": "nudge",        # quiet | nudge (ask for a p: before work you will judge) | strict (and hold commands)
+    # strict mode holds a shell command matching one of these until the user has written a p: or s: line
+    "strict_commands": [
+        r"(^|[\s;&|(])(python3?|uv run( python3?)?|torchrun|accelerate launch|deepspeed)\s+(-\S+\s+)*\S+\.py\b",
+        r"(^|[\s;&|(])python3?\s+-m\s+(?!pip\b|pytest\b|venv\b|json\.tool\b|http\.server\b)\S+",
+        r"(^|[\s;&|(])(bash|sh|zsh)\s+\S+\.sh\b",
+        r"(^|[\s;&|(])\./\S+\.(sh|py)\b",
+        r"(^|[\s;&|(])(sbatch|bundle-sbatch|srun)\b",
+        r"(^|[\s;&|(])(jupyter\s+(nbconvert|execute)|papermill)\b",
+        r"(^|[\s;&|(])(Rscript|julia)\s+\S+",
+    ],
     "paused": None,         # set by `hyb idle stop`, cleared by `hyb resume`
 }
 MAX_PENDING = 50
@@ -115,6 +125,19 @@ def load_config(root):
 
 def save_config(root, cfg):
     write_json(hyb_dir(root, "config.json"), cfg)
+    sync_strict_marker(root, cfg)
+
+
+def sync_strict_marker(root, cfg):
+    """`.hyb/strict` exists only while strict mode is on. The tool hook checks for it with a few stats and
+    no Python, so projects not in strict mode pay nothing on each tool call."""
+    path = hyb_dir(root, "strict")
+    if cfg.get("mode") == "strict" and not cfg.get("paused"):
+        if not os.path.exists(path):
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("strict mode is on; this file only lets the tool hook skip Python elsewhere\n")
+    elif os.path.exists(path):
+        os.remove(path)
 
 
 def touch_last_line(root):
