@@ -13,7 +13,9 @@
   <br/>
   <a href="https://x.com/addyosmani">Addy Osmani</a> の X 記事 <a href="https://x.com/addyosmani/article/2117512471930167377"><em>Critical thinking when agents do the work</em></a> をもとに作りました。
   <br/><br/>
-  <sub>研究者のための小さなコーディングエージェント用プラグインです。エージェントが動く前に一行、結果を読んだ後に一行を自分で書くと、hyb がそのまま残し、エージェントには確かめられる形で報告するよう求めます。</sub>
+  <sub>研究者のための小さなコーディングエージェント用プラグインです。エージェントが動く前に一行、結果を読んだ後に一行を自分で書きます。</sub>
+  <br/>
+  <sub>hyb はそれをそのまま残し、エージェントには確かめられる形で報告するよう求めます。</sub>
 </p>
 
 <p align="center">

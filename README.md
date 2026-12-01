@@ -13,7 +13,9 @@
   <br/>
   Based on <a href="https://x.com/addyosmani/article/2117512471930167377"><em>Critical thinking when agents do the work</em></a>, an X article by <a href="https://x.com/addyosmani">Addy Osmani</a>.
   <br/><br/>
-  <sub>A small plugin for coding agents, made for researchers. You write one line before the agent runs and one after; hyb keeps them, word for word, and asks the agent for a report you can check.</sub>
+  <sub>A small plugin for coding agents, made for researchers. You write one line before the agent runs and one after.</sub>
+  <br/>
+  <sub>hyb keeps them, word for word, and asks the agent for a report you can check.</sub>
 </p>
 
 <p align="center">

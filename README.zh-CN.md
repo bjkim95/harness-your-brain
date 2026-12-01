@@ -13,7 +13,9 @@
   <br/>
   基于 <a href="https://x.com/addyosmani">Addy Osmani</a> 的 X 文章 <a href="https://x.com/addyosmani/article/2117512471930167377"><em>Critical thinking when agents do the work</em></a>。
   <br/><br/>
-  <sub>一个为研究者做的小型编码智能体插件。智能体开始之前你写一行，读完结果之后再写一行；hyb 原样保存这些行，并要求智能体给出你能核对的报告。</sub>
+  <sub>一个为研究者做的小型编码智能体插件。智能体开始之前你写一行，读完结果之后再写一行。</sub>
+  <br/>
+  <sub>hyb 原样保存这些行，并要求智能体给出你能核对的报告。</sub>
 </p>
 
 <p align="center">

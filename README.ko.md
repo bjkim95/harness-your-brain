@@ -13,7 +13,9 @@
   <br/>
   <a href="https://x.com/addyosmani">Addy Osmani</a>의 X 글 <a href="https://x.com/addyosmani/article/2117512471930167377"><em>Critical thinking when agents do the work</em></a>를 바탕으로 만들었습니다.
   <br/><br/>
-  <sub>연구자를 위한 작은 코딩 에이전트 plugin입니다. 에이전트가 돌기 전에 한 줄, 결과를 읽은 뒤에 한 줄을 직접 쓰면 hyb가 그대로 남기고, 에이전트에게는 확인할 수 있는 형태로 보고하라고 요청합니다.</sub>
+  <sub>연구자를 위한 작은 코딩 에이전트 plugin입니다. 에이전트가 돌기 전에 한 줄, 결과를 읽은 뒤에 한 줄을 직접 씁니다.</sub>
+  <br/>
+  <sub>hyb는 그 줄을 그대로 남기고, 에이전트에게는 확인할 수 있는 형태로 보고하라고 요청합니다.</sub>
 </p>
 
 <p align="center">
