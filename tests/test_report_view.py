@@ -30,14 +30,14 @@ class Default(TempProject):
                     "last_assistant_message": "1) **판정:** 13%% 겹침\n증거:\n- [path] x.csv (직접 실행)\nhyb unit %s" % uid})
         self.say("u: one val split only", "b")
         out = report.build(self.proj)
-        block = out[out.index("닫은 일"):]
+        block = out[out.index("마무리한 일"):]
         for piece in ("p: overlap above 5%", "판정: 13% 겹침", "u: one val split only"):
             self.assertIn(piece, block)
 
     def test_nothing_to_report_is_not_spelled_out_as_zeros(self):
         self.say("p: x\ny", "a")
         out = report.build(self.proj)
-        for quiet in ("hook 오류", "전달된 메시지", "닫은 일", "건너뜀\n"):
+        for quiet in ("hook 오류", "전달된 메시지", "마무리한 일", "건너뜀\n"):
             self.assertNotIn(quiet, out)
 
     def test_a_skip_is_listed_apart_from_open_predictions(self):

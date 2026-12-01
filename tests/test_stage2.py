@@ -134,8 +134,8 @@ class DailyNotice(TempProject):
 
     def test_open_work_is_named_to_each_session_on_its_first_message_of_the_day(self):
         self.say("p: 예측\n작업 A")
-        self.assertIn("열린 일 1개", self.say("다른 pane에서", "pid-2", session="sess-b"))
-        self.assertNotIn("열린 일", self.say("또", "pid-3", session="sess-b"))
+        self.assertIn("결과를 기다리는 일 1개", self.say("다른 pane에서", "pid-2", session="sess-b"))
+        self.assertNotIn("결과를 기다리는 일", self.say("또", "pid-3", session="sess-b"))
 
     def test_stop_pauses_and_resume_restores(self):
         r = self.run_cli("idle", "stop", "논문", "마감")

@@ -41,7 +41,7 @@ class TerminalLines(TempProject):
         self.assertEqual(self.run_cli("p", "수렴할", "것").returncode, 0)
         r = self.run_cli("u", "seed", "하나만")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("닫힘", r.stdout)
+        self.assertIn("마무리", r.stdout)
         unit = [u for u in report._all_units(self.proj)][0]
         self.assertEqual([(l["key"], l["source"]) for l in unit["lines"]],
                          [("predict", "cli"), ("unchecked", "cli")])
@@ -60,7 +60,7 @@ class Report(TempProject):
     def test_nothing_recorded_reads_not_tracking_not_zero(self):
         # "0 open units" would read like an all-clear; it is really "nothing to see".
         out = report.build(self.proj)
-        self.assertIn("추적 안 함", out)
+        self.assertIn("아직 기록된 일이 없습니다", out)
         self.assertNotIn("열림 0", out)
 
     def test_counts_sources_separately(self):
@@ -77,7 +77,7 @@ class Report(TempProject):
         hooks.user_prompt_submit(self.payload("p: x\ny"))
         later = store.now() + datetime.timedelta(days=30)
         out = report.build(self.proj, now=later)
-        self.assertIn("u: 없이 14일이 지나 닫힘: 1개", out)
+        self.assertIn("u: 없이 14일이 지남: 1개", out)
 
 
 if __name__ == "__main__":

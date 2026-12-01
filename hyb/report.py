@@ -197,7 +197,7 @@ def show(root, ref=None, full=False):
         every = _all_units(root)
         unit = max(every, key=lambda u: u["opened_at"]) if every else None
     if not unit:
-        return t["show_none"].format(ref=ref or "")
+        return t["show_none"].format(ref=ref) if ref else t["show_empty"]
     stamp = lambda ts: ts[:16].replace("T", " ") if ts else ""
     state = t["show_closed"].format(at=stamp(unit.get("closed_at"))) if unit["status"] == "closed" else \
         t["show_open"].format(days=(store.now() - _ts(unit["opened_at"])).days)
