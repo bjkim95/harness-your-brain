@@ -13,7 +13,7 @@ Situation: you want a short run with a different learning-rate schedule. (Every 
    The agent answers only what is wrong or missing.
 
 3. When the result arrives
-   Read the evidence (log paths, commands run) before the summary. Look under "decisions made for you" for things you never decided.
+   Read the evidence (log paths, commands run) before the summary. Look under "Decided for you" for things you never decided.
    u: only one seed was run                          <- a limit of this result you accept; this line closes the unit
 
 4. In a hurry
@@ -33,7 +33,7 @@ Situation: you want related work found and summarised. (Every line here is an ex
    The agent points out only what is wrong.
 
 3. When the result arrives
-   Check each claim's source: read the original / abstract or summary only / from memory. Do not reuse a citation marked "from memory".
+   Check each claim's source: read the original / abstract only / from memory. Do not reuse a citation marked "from memory".
    u: only two papers had their numbers checked in the original
 
 ## analysis — Handing over analysis code
@@ -46,7 +46,7 @@ Situation: statistics and figures for experiment data. (Every line here is an ex
             analyse and plot the reaction times of the two conditions
 
 2. When the result arrives
-   Always read "decisions made for you": which data was excluded and which test was chosen. In a notebook, the cell and its execution count are the evidence.
+   Always read "Decided for you": which data was excluded and which test was chosen. In a notebook, the cell and its execution count are the evidence.
    u: did not check whether the result holds under a different exclusion rule
 
 ## proof — Handing over a proof draft
