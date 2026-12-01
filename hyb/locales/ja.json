@@ -40,7 +40,11 @@
     "challenge_saved": "hyb: unit {unit} に反論を依頼。読んで直すなら `p: #{short} ...` または `o: ...`",
     "no_challenge_target": "hyb: 反論する p:/o: を含むオープンの unit がありません。先に `p:` を書くか、`c: #id` で指定してください。",
     "idle_question": "hyb: ここで最後に行を書いてから {days} 日経ちました。意図した中断ですか、それとも滑り落ちましたか？中断なら `hyb idle stop \"理由\"`（一時停止）、滑り落ちたなら `hyb idle slipped \"理由\"`（記録）を実行してください。再開するには次の作業の一行目に p: を書くだけです。",
-    "paused": "hyb: このプロジェクトでは一時停止中のため保存しませんでした。再開は `hyb resume`。"
+    "paused": "hyb: このプロジェクトでは一時停止中のため保存しませんでした。再開は `hyb resume`。",
+    "empty_line": "hyb: {labels} の後ろの同じ行に内容がないため、保存しませんでした。コロンのすぐ後に続けて書いてください（例：`p: …`）。",
+    "inject_closing": "hyb: ユーザーは今回の結果で確認していない点を書いて unit {unit} を閉じただけです。新しい作業を始めず、そのメモについて論評もせず、一行だけ返してください。",
+    "challenge_hold": "hyb: ユーザーは同じメッセージで作業と一緒に反論を求めました。まず反論し、ユーザーが答えるまでは作業を始めないでください。",
+    "inject_reminder": "hyb: unit {unit}（ユーザーの予測）はまだ開いています。その作業の完了を報告するときは、先に示したレシートの形（判定 / 証拠 / 代わりに決めたこと / 未確認）を使い、最後の行に `hyb unit {unit}` と書いてください。このメッセージが別の件なら、この案内は無視してください。"
   },
   "report": {
     "title": "hyb report",
@@ -81,7 +85,7 @@
     }
   },
   "cli": {
-    "init_done": "{path} を作成しました（since {since}）。専用の .gitignore があり、何もコミットされません。",
+    "init_done": "{path} を作成しました（since {since}）。専用の .gitignore があり、何もコミットされません。\n次は：次の作業の最初の行に `p:` を書くか、対話欄に `hyb tutorial <研究テーマ>` と入力してみてください。",
     "init_exists": "{path} はすでにあります（since {since}）。",
     "no_hyb": "{cwd} から上に .hyb/ が見つかりません。先に `hyb init` を実行してください。",
     "recorded": "{label}を保存 → unit {unit}{closed}",
@@ -93,7 +97,8 @@
     "update_no_claude": "PATH に Claude Code（`claude`）がないため、何も更新していません。",
     "update_failed": "この手順が失敗したため（終了コード {code}）、次の手順は実行していません。",
     "update_done": "プラグインが更新された場合は、エージェントのセッションを再起動すると新しいバージョンが使われます。すでに動いているセッションは古いバージョンのままです。",
-    "update_others": "Codex と Antigravity はこのコマンドでは更新しません。更新するには：\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb フォルダ>   （先に pull）"
+    "update_others": "Codex と Antigravity はこのコマンドでは更新しません。更新するには：\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb フォルダ>   （先に pull）",
+    "lang_changed": "このプロジェクトの言語を日本語にしました。"
   },
   "help": {
     "title": "hyb：自分で書く行（プロンプトの先頭に、一行に一つ）",

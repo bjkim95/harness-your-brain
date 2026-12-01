@@ -41,7 +41,11 @@
     "challenge_saved": "hyb: challenge requested for unit {unit}. To revise after reading it: `p: #{short} ...` or `o: ...`",
     "no_challenge_target": "hyb: no open unit with p: or o: to challenge. Write `p:` first, or name one with `c: #id`.",
     "idle_question": "hyb: {days} days since your last line here. Was that a deliberate stop or a slide? Run `hyb idle stop \"reason\"` to pause hyb, or `hyb idle slipped \"reason\"` to note it. To pick it back up, just start your next task with p:.",
-    "paused": "hyb: paused in this project, so these lines were not saved. Run `hyb resume` to continue."
+    "paused": "hyb: paused in this project, so these lines were not saved. Run `hyb resume` to continue.",
+    "empty_line": "hyb: {labels} had nothing on the same line, so it was not saved. Write it right after the colon, e.g. `p: …`.",
+    "inject_closing": "hyb: the user only closed unit {unit} with a note on what this result leaves unchecked. Do not start new work and do not comment on the note; reply with one short line.",
+    "challenge_hold": "hyb: the user asked for a challenge in the same message as the task. Give the challenge first, and do not start the task until the user replies.",
+    "inject_reminder": "hyb: unit {unit} (the user's prediction) is still open. When you report that work as done, use the receipt layout hyb gave earlier (Verdict / Evidence / Decided for you / Unchecked) and end with the line `hyb unit {unit}`. If this message is about something else, ignore this note."
   },
   "report": {
     "title": "hyb report",
@@ -82,7 +86,7 @@
     }
   },
   "cli": {
-    "init_done": "Created {path} (since {since}). It has its own .gitignore, so nothing here is committed.",
+    "init_done": "Created {path} (since {since}). It has its own .gitignore, so nothing here is committed.\nNext: put `p:` on the first line of your next task, or type `hyb tutorial <your research topic>` in the chat.",
     "init_exists": "{path} already exists (since {since}).",
     "no_hyb": "No .hyb/ found from {cwd} upward. Run `hyb init` first.",
     "recorded": "Saved {label} -> unit {unit}{closed}",
@@ -94,7 +98,8 @@
     "update_no_claude": "Claude Code (`claude`) is not on PATH, so nothing was updated.",
     "update_failed": "That step failed (exit {code}); the next one was not run.",
     "update_done": "If the plugin was updated, restart your agent sessions to use it. Sessions that are already running keep the old version.",
-    "update_others": "Codex and Antigravity are not updated by this command. To update them:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <the hyb folder>   (pull it first)"
+    "update_others": "Codex and Antigravity are not updated by this command. To update them:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <the hyb folder>   (pull it first)",
+    "lang_changed": "Language for this project is now English."
   },
   "help": {
     "title": "hyb: your own lines (at the top of a prompt, one per line)",

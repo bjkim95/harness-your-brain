@@ -40,7 +40,11 @@
     "challenge_saved": "hyb: unit {unit}에 반론 요청. 읽고 고치려면 `p: #{short} ...` 또는 `o: ...`",
     "no_challenge_target": "hyb: 반론할 p:/o:가 있는 열린 unit이 없습니다. 먼저 `p:`를 쓰거나 `c: #id`로 지정하세요.",
     "idle_question": "hyb: 여기서 마지막으로 줄을 쓴 지 {days}일이 지났습니다. 의도한 중단인가요, 미끄러진 건가요? 중단이면 `hyb idle stop \"이유\"`(일시 중지), 미끄러짐이면 `hyb idle slipped \"이유\"`(기록)를 실행하세요. 다시 쓰려면 다음 일 첫 줄에 p:를 쓰면 됩니다.",
-    "paused": "hyb: 이 프로젝트에서 일시 중지 상태라 기록하지 않았습니다. 다시 쓰려면 `hyb resume`."
+    "paused": "hyb: 이 프로젝트에서 일시 중지 상태라 기록하지 않았습니다. 다시 쓰려면 `hyb resume`.",
+    "empty_line": "hyb: {labels} 뒤 같은 줄에 내용이 없어 저장하지 않았습니다. 콜론 바로 뒤에 이어 써 주세요(예: `p: …`).",
+    "inject_closing": "hyb: 사용자는 이번 결과가 확인하지 않은 점을 적어 unit {unit}을 닫기만 했습니다. 새 작업을 시작하지 말고 그 메모를 평하지도 말고, 한 줄로만 답하세요.",
+    "challenge_hold": "hyb: 사용자가 같은 메시지에서 작업과 함께 반론을 요청했습니다. 반론을 먼저 하고, 사용자가 답하기 전에는 작업을 시작하지 마세요.",
+    "inject_reminder": "hyb: unit {unit}(사용자의 예측)이 아직 열려 있습니다. 그 일을 끝냈다고 보고할 때는 앞서 받은 영수증 틀(판정 / 증거 / 대신 정한 것 / 미확인)을 쓰고 마지막 줄에 `hyb unit {unit}`을 적어 주세요. 이 메시지가 다른 일에 관한 것이면 이 안내는 무시하세요."
   },
   "report": {
     "title": "hyb report",
@@ -81,7 +85,7 @@
     }
   },
   "cli": {
-    "init_done": "{path}를 만들었습니다(since {since}). 안에 자체 .gitignore가 있어 아무것도 commit되지 않습니다.",
+    "init_done": "{path}를 만들었습니다(since {since}). 안에 자체 .gitignore가 있어 아무것도 commit되지 않습니다.\n다음: 다음 작업 첫 줄에 `p:`를 써 보거나, 대화창에 `hyb tutorial <연구 주제>`를 쳐 보세요.",
     "init_exists": "{path}가 이미 있습니다(since {since}).",
     "no_hyb": "{cwd}에서 위로 올라가며 .hyb/를 찾지 못했습니다. 먼저 `hyb init`을 실행하세요.",
     "recorded": "{label} 저장 → unit {unit}{closed}",
@@ -93,7 +97,8 @@
     "update_no_claude": "PATH에 Claude Code(`claude`)가 없어 아무것도 갱신하지 않았습니다.",
     "update_failed": "이 단계가 실패해(종료 코드 {code}) 다음 단계는 실행하지 않았습니다.",
     "update_done": "갱신됐다면 에이전트 세션을 재시작해야 새 버전이 쓰입니다. 이미 떠 있는 세션은 이전 버전으로 계속 돕니다.",
-    "update_others": "Codex와 Antigravity는 이 명령으로 갱신하지 않습니다. 갱신하려면:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 폴더>   (먼저 pull)"
+    "update_others": "Codex와 Antigravity는 이 명령으로 갱신하지 않습니다. 갱신하려면:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 폴더>   (먼저 pull)",
+    "lang_changed": "이 프로젝트의 언어를 한국어로 바꿨습니다."
   },
   "help": {
     "title": "hyb: 사람이 직접 쓰는 줄 (프롬프트 맨 위에, 한 줄에 하나)",

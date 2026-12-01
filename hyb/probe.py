@@ -111,6 +111,10 @@ def record_receipt(root, session, payload):
             item["errno"] = err
         checks.append(item)
     ts = store.iso(store.now())
+    unit = store.load_unit(root, unit_id)
+    if unit and not unit.get("receipt_at"):  # stops the receipt reminders for this unit
+        unit["receipt_at"] = ts
+        store.save_unit(root, unit)
     store.append_receipt(root, unit_id, {"ts": ts, "session": session, "digest": digest,
                                          "text": text, "paths": checks})
     counts = {s: sum(c["status"] == s for c in checks) for s in ("exists", "missing", "unchecked")}

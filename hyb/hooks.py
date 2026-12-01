@@ -14,6 +14,7 @@ INJECT_RECEIPT_KEYS = ("predict", "otherwise")
 # update and install are left out: they take longer than a hook may run.
 CHAT_COMMANDS = ("init", "report", "help", "tutorial", "challenge", "idle", "resume")
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
+MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
 
 
 def _msg(lang, name, **kw):
@@ -133,7 +134,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
         if cfg.get("paused"):
             return {"systemMessage": _msg(cfg["language"], "paused")} if found else None
         if not found:
-            return _idle_question(root, cfg, session)
+            return _merge(_reminder(root, cfg, session), _idle_question(root, cfg, session))
         if payload.get("prompt_id") and not store.claim_once(root, payload["prompt_id"]):
             return None  # the same prompt reached hyb twice (e.g. installed two ways)
         dedup = payload.get("dedup_key")
@@ -147,14 +148,35 @@ def user_prompt_submit(payload, env=None, host="claude"):
         lang = next((lg for _, lg, _, _ in found if lg), cfg["language"])
         records = [f for f in found if f[0] in L.KEYS]
         procedures = [f for f in found if f[0] in L.PROCEDURES]
-        saved, unit = (None, None)
-        if records:
-            saved, unit = _save(root, cfg, session, payload, records, request, host, lang)
+        empty = [f for f in records if not f[2].strip()]
+        records = [f for f in records if f[2].strip()]
+        notes = []
+        if empty:  # "p:" alone on its line: the words went to the next line, which is not part of it
+            loc = L.locale(lang)
+            notes.append({"systemMessage": _msg(lang, "empty_line", labels=", ".join(
+                dict.fromkeys(loc["labels"][k] for k, _, _, _ in empty)))})
+        hold = bool(procedures) and any(f[0] in INJECT_RECEIPT_KEYS for f in records)
+        # u: closes the unit that was open before this message; a p: or s: next to it opens the next one.
+        closers = [f for f in records if f[0] == "unchecked" and not f[3]]
+        rest = [f for f in records if f not in closers]
+        opens = any(f[0] in units.OPENS_NEW for f in rest)
+        batches = [closers, rest] if closers and opens else [records]
+        saved, unit = [], None
+        for batch in batches:
+            if not batch:
+                continue
+            out, unit = _save(root, cfg, session, payload, batch, request, host, lang, hold=hold)
             if unit is None:
-                return saved  # e.g. unknown unit reference: nothing else happens
-        store.touch_last_line(root)
+                return _merge(*notes, out)  # e.g. unknown unit reference: nothing else happens
+            saved.append(out)
+        if records:
+            store.touch_last_line(root)
+        if closers and not opens and not request.strip() and not procedures:
+            notes.append(_out(None, _msg(lang, "inject_closing", unit=unit["id"])))
+        if hold:
+            notes.append(_out(None, _msg(lang, "challenge_hold")))
         challenged = _challenge(root, session, procedures, unit, lang) if procedures else None
-        return _merge(saved, challenged)
+        return _merge(*saved, challenged, *notes)
     except Exception as exc:  # fail open, but say so
         try:
             store.append_event(root, session, {"type": "hook_error", "event": "UserPromptSubmit",
@@ -166,7 +188,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
         return None
 
 
-def _save(root, cfg, session, payload, found, request, host, lang):
+def _save(root, cfg, session, payload, found, request, host, lang, hold=False):
     """Save record lines. Returns (output, unit); unit is None when nothing was saved."""
     confirms = hosts.HOSTS.get(host, {}).get("confirms_source", False)
     keys = [k for k, _, _, _ in found]
@@ -197,7 +219,9 @@ def _save(root, cfg, session, payload, found, request, host, lang):
             offset = os.path.getsize(transcript) if transcript else 0
         except OSError:
             offset = 0
-        store.add_pending(root, session, prompt_id, {"unit": unit["id"], "transcript_path": transcript,
+        before = store.load_session(root, session).get("pending", {}).get(prompt_id) or {}
+        ids = before.get("units") or ([before["unit"]] if before.get("unit") else [])
+        store.add_pending(root, session, prompt_id, {"units": ids + [unit["id"]], "transcript_path": transcript,
                                                      "offset": offset, "ts": ts, "attempts": 0})
     store.append_event(root, session, {"type": "lines_saved", "unit": unit["id"],
                                        "prompt_id": prompt_id, "keys": keys, "closed": closed})
@@ -207,7 +231,7 @@ def _save(root, cfg, session, payload, found, request, host, lang):
     message = _msg(lang, "saved", labels=labels, unit=unit["id"], title=unit["title"]) + (
         loc["messages"]["closed"] if closed else "")
     inject = []
-    if any(k in INJECT_RECEIPT_KEYS for k in keys):
+    if any(k in INJECT_RECEIPT_KEYS for k in keys) and not hold:  # with c:, the challenge comes first
         inject.append(_msg(lang, "inject_receipt", unit=unit["id"]))
         inject.append(_msg(lang, "inject_factcheck"))
     if "understanding" in keys:
@@ -246,6 +270,22 @@ def _challenge(root, session, procedures, unit, lang):
     focus = next((b for _, _, b, _ in procedures if b), "")
     out, _ = challenge_request(root, session, ref, focus, unit, lang)
     return out
+
+
+def _reminder(root, cfg, session):
+    """Repeat the receipt layout on later turns while this session's prediction is still open,
+    until a receipt for it is seen (Claude) or MAX_REMINDERS turns have passed (any host)."""
+    mine = [e for e in store.load_open_index(root) if e.get("session") == session]
+    if not mine:
+        return None
+    unit = store.load_unit(root, max(mine, key=lambda e: e["opened_at"])["id"])
+    if not unit or unit.get("receipt_at") or unit.get("reminders", 0) >= MAX_REMINDERS or \
+            units.is_expired(unit, cfg["unit_expiry"]) or \
+            not any(l["key"] in INJECT_RECEIPT_KEYS for l in unit.get("lines", [])):
+        return None
+    unit["reminders"] = unit.get("reminders", 0) + 1
+    store.save_unit(root, unit)
+    return _out(None, _msg(cfg["language"], "inject_reminder", unit=unit["id"]))
 
 
 def _idle_question(root, cfg, session):
@@ -297,9 +337,11 @@ def stop(payload):
                 store.add_pending(root, session, prompt_id, info)
                 continue
             source = provenance.source_from_origin(origin)
-            units.set_source(root, info["unit"], prompt_id, source)
+            ids = info.get("units") or [info["unit"]]
+            for uid in ids:
+                units.set_source(root, uid, prompt_id, source)
             store.append_event(root, session, {"type": "source_" + source, "prompt_id": prompt_id,
-                                               "unit": info["unit"],
+                                               "unit": ids[-1], "units": ids,
                                                "origin_kind": (origin or {}).get("kind")})
             done.append(prompt_id)
         if done:

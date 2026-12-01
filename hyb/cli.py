@@ -57,9 +57,13 @@ def cmd_hook(args):
 
 def cmd_init(args):
     root = _project_root(os.getcwd())
-    cfg, created = store.init(root, handle=args.handle, language=args.lang)
+    cfg, created = store.init(root, handle=args.handle, language=args.lang or "en")
     msg = L.locale(cfg["language"])["cli"]["init_done" if created else "init_exists"]
     print(msg.format(path=store.hyb_dir(root), since=cfg["since"]))
+    if not created and args.lang and args.lang != cfg["language"]:  # `hyb init --lang ko` again switches
+        cfg["language"] = args.lang
+        store.save_config(root, cfg)
+        print(L.locale(args.lang)["cli"]["lang_changed"])
     return 0
 
 
@@ -276,9 +280,9 @@ def build_parser():
     p.add_argument("event")
     p.set_defaults(fn=cmd_hook)
 
-    p = sub.add_parser("init", help="start using hyb in this project")
+    p = sub.add_parser("init", help="start using hyb in this project (again with --lang to switch language)")
     p.add_argument("--handle", default="")
-    p.add_argument("--lang", default="en", choices=L.LANGS)
+    p.add_argument("--lang", default=None, choices=L.LANGS)
     p.set_defaults(fn=cmd_init)
 
     for short in L.SHORTCUTS:

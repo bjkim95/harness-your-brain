@@ -67,6 +67,8 @@ Restart Claude Code, open your project, and type this in the chat:
 hyb init
 ```
 
+hyb's own messages are in English. `hyb init --lang ko` (or `zh`, `ja`) puts them in that language; run it again later to switch.
+
 **2. Before handing work over, write your prediction.** Say v2 of your model scored suspiciously higher than v1:
 
 ```text
@@ -134,6 +136,9 @@ Write them at the top of a message, one per line.
 - `p:` and `s:` open a unit. `o:`, `m:` and `u:` attach to the open one. `#id` after the colon names a unit explicitly, for example `u: #a3f2 …`. Open units expire after 14 days.
 - The long forms also work in Korean, Chinese and Japanese (`예측:`, `预测：`, `予測：` and so on). Type `hyb help --lang ko|zh|ja` to see them.
 - `c: p` or `c: o` challenges just that line, and `c: <angle>` asks from that angle. If you revise a line after a challenge, the first version stays as the original.
+- A `u:` and a new `p:` can share a message: the `u:` closes the work you just read, and the `p:` opens the next.
+- You do not need a line on every message. Plain edits and questions need none. Write `p:` when you hand over work whose result you will judge, and `s:` when you skip that on purpose.
+- Lines are read only at the very top of a message. If a message has to start with something like `p: 0.05 or lower` (a p-value, not a prediction), put a word in front of it, or set `"short_aliases": false` in `.hyb/config.json` and use the long forms. The saved line is shown above the reply, so a slip is easy to spot.
 
 ## What hyb does
 
@@ -144,6 +149,7 @@ Write them at the top of a message, one per line.
   - point out only factual problems in your `p:`/`o:`
   - do not offer its own prediction first
   - do not pass your prediction lines to other agents
+  - while your prediction is still open, use that layout on later turns too (until a receipt arrives, at most three turns)
 - **Notes receipts.** When a reply ends with `hyb unit <id>`, hyb keeps the reply's text and checks whether each path it names exists at that moment. This is a record only. `hyb report` lists the paths that were missing so you can open them yourself.
 - **Asks after a quiet stretch.** After 14 days without a line it asks once per session whether that was deliberate. Answer with `hyb idle stop "reason"` (pauses hyb in this project; `hyb resume` turns it back on) or `hyb idle slipped "reason"`, or just write a `p:` again.
 

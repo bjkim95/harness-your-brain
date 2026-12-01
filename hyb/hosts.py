@@ -66,6 +66,7 @@ def normalize(host, raw):
 
 RELAY_SHOWN = ("hyb: the user typed `{cmd}` to run a hyb command. hyb ran it and already showed the output "
                "below to the user. Do not repeat it and do not run anything; reply with one short line.\n\n{text}")
+RELAY_NOTICE = "hyb: begin your reply with this line, as it is, so the user sees it: {text}"
 RELAY_NO_CHANNEL = ("hyb: the user typed `{cmd}` to run a hyb command, and hyb ran it. This agent has no other way "
                     "to show hyb's output, so show the output below to the user exactly as it is, in a code block, "
                     "and do nothing else.\n\n{text}")
@@ -81,8 +82,12 @@ def render(host, kind, out):
         return {"systemMessage": text, "hookSpecificOutput": {
             "hookEventName": HOSTS[host]["prompt"], "additionalContext": RELAY_SHOWN.format(cmd=cmd, text=text)}}
     if host == "antigravity":
-        # No user-only message channel: errorMessage would show as an error. Instructions go in injectSteps.
+        # No user-only message channel: errorMessage would show as an error. Instructions go in injectSteps,
+        # and hyb's notice to the user is passed on through the agent's reply.
         context = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
+        notice = (out or {}).get("systemMessage")
+        if notice:
+            context = RELAY_NOTICE.format(text=notice) + ("\n\n" + context if context else "")
         return {"injectSteps": [{"systemMessage": {"systemMessage": context}}]} if context else {}
     if not out:
         return None
