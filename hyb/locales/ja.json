@@ -117,7 +117,7 @@
     "update_no_claude": "PATH に Claude Code（`claude`）がないため、何も更新していません。",
     "update_failed": "この手順が失敗したため（終了コード {code}）、次の手順は実行していません。",
     "update_done": "プラグインが更新された場合は、エージェントのセッションを再起動すると新しいバージョンが使われます。すでに動いているセッションは古いバージョンのままです。",
-    "update_others": "Codex と Antigravity はこのコマンドでは更新しません。更新するには：\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb フォルダ>   （先に pull）",
+    "update_others": "Codex と Antigravity はこのコマンドでは更新しません。更新するには：\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb フォルダ>   （先に pull）\nその後 Codex が \"Hooks need review\" と表示したら、hyb の hook を信頼してください。それまで Codex では hyb は何もしません。",
     "lang_changed": "このプロジェクトの言語を日本語にしました。",
     "mode_now": "モード：{mode}。quiet は尋ねず、nudge は判断が要る作業の前にエージェントが予想を尋ね、strict はさらに行を書くまで実験コマンドを待たせます。",
     "off_done": "このプロジェクトで hyb をオフにしました（モードは {mode} でした）。`hyb on` まで何も保存・追加しません。",

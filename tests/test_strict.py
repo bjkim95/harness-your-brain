@@ -124,7 +124,7 @@ class FastPath(TempProject):
         self.assertFalse(os.path.exists(trace))
 
     def test_the_project_comes_from_the_payload_not_the_hooks_own_folder(self):
-        # Codex and Antigravity run plugin hooks from the plugin folder, not the project.
+        # The hook's own working folder need not be the project; the payload's cwd is.
         self.init()
         self.run_cli("mode", "strict")
         r = self.run_hook(REPO, {"cwd": self.proj, "session_id": "s", "tool_name": "Bash",

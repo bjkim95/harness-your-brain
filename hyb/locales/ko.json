@@ -117,7 +117,7 @@
     "update_no_claude": "PATH에 Claude Code(`claude`)가 없어 아무것도 갱신하지 않았습니다.",
     "update_failed": "이 단계가 실패해(종료 코드 {code}) 다음 단계는 실행하지 않았습니다.",
     "update_done": "갱신됐다면 에이전트 세션을 재시작해야 새 버전이 쓰입니다. 이미 떠 있는 세션은 이전 버전으로 계속 돕니다.",
-    "update_others": "Codex와 Antigravity는 이 명령으로 갱신하지 않습니다. 갱신하려면:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 폴더>   (먼저 pull)",
+    "update_others": "Codex와 Antigravity는 이 명령으로 갱신하지 않습니다. 갱신하려면:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 폴더>   (먼저 pull)\nCodex가 이후 \"Hooks need review\"를 띄우면 hyb hook을 신뢰해 주세요. 그 전까지 Codex에서 hyb는 아무것도 하지 않습니다.",
     "lang_changed": "이 프로젝트의 언어를 한국어로 바꿨습니다.",
     "mode_now": "모드: {mode}. quiet는 묻지 않고, nudge는 판단이 걸린 일 전에 에이전트가 예상을 물어보며, strict는 거기에 더해 줄을 쓰기 전에는 실험 명령이 기다립니다.",
     "off_done": "이 프로젝트에서 hyb를 껐습니다(모드는 {mode}이었습니다). `hyb on` 전까지는 아무것도 기록하거나 넣지 않습니다.",

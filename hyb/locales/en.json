@@ -118,7 +118,7 @@
     "update_no_claude": "Claude Code (`claude`) is not on PATH, so nothing was updated.",
     "update_failed": "That step failed (exit {code}); the next one was not run.",
     "update_done": "If the plugin was updated, restart your agent sessions to use it. Sessions that are already running keep the old version.",
-    "update_others": "Codex and Antigravity are not updated by this command. To update them:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <the hyb folder>   (pull it first)",
+    "update_others": "Codex and Antigravity are not updated by this command. To update them:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <the hyb folder>   (pull it first)\nCodex may then say \"Hooks need review\": trust the hyb hooks. Until you do, hyb does nothing in Codex.",
     "lang_changed": "Language for this project is now English.",
     "mode_now": "Mode: {mode}. quiet = no asks; nudge = the agent asks for your expectation before work you will judge; strict = the same, and experiment commands wait until you write a line.",
     "off_done": "hyb is off in this project (mode was {mode}). Nothing is saved or added until `hyb on`.",

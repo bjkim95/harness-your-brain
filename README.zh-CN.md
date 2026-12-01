@@ -197,7 +197,7 @@ hyb **不会**：
 | Antigravity | `agy plugin install <本仓库路径>` | 已测试（Antigravity CLI 1.5.20）。Antigravity 没有向你显示消息的通道，所以由智能体代为显示 hyb 的输出 |
 | Gemini CLI | `hyb install gemini --write` | 尚未测试 |
 
-每个智能体只用一种安装方式。更新方法：Claude Code 中用 `/hyb:update`；Codex 中先运行 `codex plugin marketplace upgrade harness-your-brain`，再运行 `codex plugin add hyb@harness-your-brain`；Antigravity 中先 pull 本仓库，再重新运行 `agy plugin install`。对话框中的命令在三个已测试的智能体中都可用。核对行的来源和记录回执只在 Claude Code 中可用；在其他地方，行会被标记为来自不提供来源信息的宿主。
+每个智能体只用一种安装方式。更新方法：Claude Code 中用 `/hyb:update`；Codex 中先运行 `codex plugin marketplace upgrade harness-your-brain`，再运行 `codex plugin add hyb@harness-your-brain`（之后 Codex 提示 "Hooks need review" 时请信任 hyb 的 hook，在此之前 hyb 在 Codex 中不起作用）；Antigravity 中先 pull 本仓库，再重新运行 `agy plugin install`。对话框中的命令在三个已测试的智能体中都可用。核对行的来源和记录回执只在 Claude Code 中可用；在其他地方，行会被标记为来自不提供来源信息的宿主。
 
 ## 你的数据
 
