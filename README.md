@@ -92,7 +92,7 @@ hyb unit 261201-c1bf
 
 The verdict states only the result. Comparing it with your prediction is your part.
 
-**3. After reading it, finish it with `u:`**: one limit of this result you accept, in your own words. It may come from the agent's Unchecked list or not; what matters is which limit you carry forward. When a receipt arrives, hyb shows the line to write (`u: #644b …`):
+**3. After reading it, finish it with `u:`**: one limit of this result you accept, in your own words. It may come from the agent's Unchecked list or not; what matters is which limit you carry forward. When a receipt arrives, hyb shows the line to write (`u: #c1bf …`):
 
 ```text
 u: 0.79 comes from a single val split; whether it holds on another split is unknown
