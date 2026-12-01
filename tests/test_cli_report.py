@@ -9,6 +9,8 @@ from tests.helpers import TempProject
 class Init(TempProject):
     def test_init_keeps_hyb_out_of_commits_without_touching_project_gitignore(self):
         os.makedirs(os.path.join(self.proj, ".git"))
+        with open(os.path.join(self.proj, ".git", "HEAD"), "w") as fh:
+            fh.write("ref: refs/heads/main\n")  # a real repository, not just an empty .git folder
         gitignore = os.path.join(self.proj, ".gitignore")
         with open(gitignore, "w") as fh:
             fh.write("build/\n")

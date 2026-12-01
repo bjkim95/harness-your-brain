@@ -30,7 +30,10 @@ def _project_root(cwd):
     path = os.path.abspath(cwd)
     probe = path
     while True:
-        if os.path.exists(os.path.join(probe, ".git")):
+        git = os.path.join(probe, ".git")
+        # A real repository has .git/HEAD (or a .git file in a worktree); a stray empty .git folder,
+        # such as one someone left in /tmp, must not pull .hyb/ up there.
+        if os.path.isfile(git) or os.path.isfile(os.path.join(git, "HEAD")):
             return probe
         parent = os.path.dirname(probe)
         if parent == probe:

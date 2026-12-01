@@ -36,6 +36,18 @@ class InChat(TempProject):
         self.assertIn(".hyb", out["systemMessage"])
         self.assertEqual(os.getcwd(), self.elsewhere)  # the hook process's own folder is left as it was
 
+    def test_init_goes_to_the_repository_top_but_not_to_a_stray_git_folder(self):
+        os.makedirs(os.path.join(self.dir, ".git"))  # empty: not a repository
+        self.run_cmd("hyb init")
+        self.assertTrue(os.path.isdir(os.path.join(self.proj, ".hyb")))
+        self.assertFalse(os.path.exists(os.path.join(self.dir, ".hyb")))
+        with open(os.path.join(self.dir, ".git", "HEAD"), "w") as fh:
+            fh.write("ref: refs/heads/main\n")  # now it is one
+        sub = os.path.join(self.dir, "other")
+        os.makedirs(sub)
+        hooks.user_prompt_submit(self.payload("hyb init", prompt_id="pid-2", cwd=sub))
+        self.assertTrue(os.path.isdir(os.path.join(self.dir, ".hyb")))
+
     def test_report_is_shown_to_the_user_and_the_agent_is_told_not_to_act(self):
         self.init()
         out = self.run_cmd("hyb report")
