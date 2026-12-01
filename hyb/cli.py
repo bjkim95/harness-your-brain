@@ -2,7 +2,7 @@
 
   hyb hook <agent> <event>     read a hook payload on stdin, print the hook output (always exit 0)
   hyb init [--handle H] [--lang ko]
-  hyb p|o|i|u|s TEXT [--unit ID]   record a line from the terminal (no hook needed)
+  hyb p|o|m|u|s TEXT [--unit ID]   record a line from the terminal (no hook needed)
   hyb report [--days N]
   hyb help [--lang L]
   hyb tutorial [NAME] [--lang L] [--sandbox]
@@ -10,6 +10,8 @@
 """
 
 import argparse
+import contextlib
+import io
 import json
 import os
 import sys
@@ -136,6 +138,10 @@ def load_tutorials(lang):
 
 
 def cmd_tutorial(args):
+    if args.walkthrough:
+        with open(os.path.join(TUTORIAL_DIR, "walkthrough.md"), encoding="utf-8") as fh:
+            print(fh.read().strip())
+        return 0
     lang = _lang(args)
     t = L.locale(lang)["tutorial"]
     if args.sandbox:
@@ -258,7 +264,7 @@ def cmd_install(args):
     return 0
 
 
-def main(argv=None):
+def build_parser():
     parser = argparse.ArgumentParser(prog="hyb", description="harness-your-brain")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -290,6 +296,7 @@ def main(argv=None):
     p.add_argument("name", nargs="?")
     p.add_argument("--lang", default=None, choices=L.LANGS)
     p.add_argument("--sandbox", action="store_true", help="make a throwaway practice folder")
+    p.add_argument("--walkthrough", action="store_true", help="print the instructions an agent follows for a topic")
     p.set_defaults(fn=cmd_tutorial)
 
     p = sub.add_parser("challenge", help="ask the agent for the other side of your p:/o:")
@@ -316,5 +323,34 @@ def main(argv=None):
     p.add_argument("--lang", default=None, choices=L.LANGS)
     p.set_defaults(fn=cmd_install)
 
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
     return args.fn(args)
+
+
+def parses(argv):
+    """True if argv is valid `hyb` grammar. Used to tell a typed command from an ordinary prompt."""
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            build_parser().parse_args(argv)
+        return True
+    except SystemExit:  # argparse exits on bad input; not an Exception subclass
+        return False
+
+
+def run_captured(argv, cwd):
+    """Run a `hyb` command as if from `cwd` and return (exit code, everything it printed)."""
+    buf, here = io.StringIO(), os.getcwd()
+    try:
+        os.chdir(cwd)
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            try:
+                code = main(argv)
+            except SystemExit as exc:
+                code = exc.code
+    finally:
+        os.chdir(here)
+    return code, buf.getvalue()

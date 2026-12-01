@@ -24,8 +24,8 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
   <a href="#why">Why</a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="#your-lines">Your lines</a> ·
   <a href="#what-hyb-does">What hyb does</a> ·
   <a href="#commands">Commands</a> ·
@@ -35,51 +35,87 @@
 
 ---
 
+## Why
+
+When an agent does the work, the result usually looks reasonable, and it is easy to accept it without ever having formed your own expectation. Then you cannot tell whether the result was surprising, whether you learned anything, or what was never checked. hyb does not think for you: it asks for one line in your own words at the two moments that matter, and keeps it.
+
+| Problem | What happens | What hyb does |
+| :--- | :--- | :--- |
+| You hand work over without a prediction | Whatever comes back looks fine | `p:` saves your prediction, word for word, before the agent runs |
+| The agent says "done" | You cannot tell what was run, opened, or assumed | hyb asks for a receipt: a verdict, evidence you can open, decisions it made for you, and what it did not check |
+
 ## Quick start
 
-In Claude Code:
+hyb works through short lines you type at the top of a message:
+
+- **`p:`** your **p**rediction, before the agent runs: what you expect to happen
+- **`o:`** (optional) what you will do **o**therwise, if the prediction fails
+- **`u:`** after reading the result: one thing this check left **u**nchecked
+
+There are three more (`m:`, `s:`, `c:`) in [Your lines](#your-lines).
+
+**1. Install.** In Claude Code (for Codex or Antigravity, see [Other agents](#other-agents)):
 
 ```text
 /plugin marketplace add bjkim95/harness-your-brain
 /plugin install hyb@harness-your-brain
 ```
 
-Restart Claude Code, open your project, and run:
+Restart Claude Code, open your project, and type this in the chat:
 
 ```text
-/hyb:init
+hyb init
 ```
 
-Then start a task with your prediction:
+**2. Before handing work over, write your prediction.** Say v2 of your model scored suspiciously higher than v1:
 
 ```text
-p: lowering the learning rate converges within 2k steps
-o: if not by 3k steps, go back to the old schedule
-lower the lr and run it
+p: the v2 accuracy jump comes from user IDs that appear in both train and val
+o: if there is no overlap, diff the v1 and v2 preprocessing instead
+Count the val user_ids that also appear in train in data/v2/, and recompute val accuracy without them.
 ```
 
-Above the reply you should see a line like `hyb: prediction, otherwise saved -> unit 261201-33e2 "lower the lr and run it"`. When you have read the result, close the unit with one thing the check did not cover:
+Above the reply you see `hyb: prediction, otherwise saved -> unit 261201-c1bf "Count the val user_ids that also appear…"`. The agent is asked to answer with a receipt, for example:
 
 ```text
-u: only seed 0; other seeds not run
+Verdict: 1,284 of 9,870 val user_ids (13%) also appear in train. Without them val accuracy
+is 0.79, not 0.91, so most of the jump is leakage.
+Evidence
+- [path] analysis/overlap.csv: the overlapping IDs (ran it)
+- [path] data/v2/val.parquet, data/v2/train.parquet (ran it)
+- command: python check_overlap.py --split v2 (ran it)
+Decided for you: matched exact user_id only; kept val rows with a missing ID.
+Unchecked: the same person under two IDs; whether v1 has the same overlap.
+hyb unit 261201-c1bf
 ```
 
-`/hyb:report` shows what was recorded. `/hyb:help` lists the lines, and `/hyb:tutorial <your topic>` walks through example lines for a task next to your own topic.
+**3. After reading it, close the unit** with one thing this check did not cover:
+
+```text
+u: only exact user_id matches; the same person under two IDs not checked
+```
+
+Type `hyb report` in the chat to see what was recorded, `hyb help` for all the lines, and `hyb tutorial <your research topic>` for a walkthrough next to your own topic.
 
 Needs `python3` on PATH (tested with 3.10). No other packages.
 
-## Why
+### More examples
 
-The idea comes from Addy Osmani's essay [*Critical thinking when agents do the work*](https://x.com/addyosmani/article/2117512471930167377). When an agent does the work, the result usually looks reasonable, and it is easy to accept it without ever having formed your own expectation. Then you cannot tell whether the result was surprising, whether you learned anything, or what was never checked.
+An ML evaluation:
 
-hyb does not try to think for you. It asks for a line in your own words at the two moments that matter and keeps it.
+```text
+p: at threshold 0.3, validation recall is at least 5 points higher than at 0.5
+o: if the gain is smaller, report the confusion matrices at both thresholds
+Use the saved validation scores and labels to compute recall at both thresholds.
+```
 
-| Problem | What happens | What hyb does |
-| :--- | :--- | :--- |
-| You hand work over without a prediction | Whatever comes back looks fine | `p:` saves your prediction, word for word, before the agent runs |
-| The agent says "done" | You cannot tell what was run, opened, or assumed | hyb asks for a receipt: a verdict, evidence you can open, decisions it made for you, and what it did not check |
-| Another agent writes `p:` for you | Your record fills with lines you did not write | Messages relayed from another session or agent are not saved as yours, and in Claude Code each line's source is checked after the turn |
-| You quietly stop using it | Nobody notices | After 14 days without a line, hyb asks once per session whether that was deliberate |
+A literature check:
+
+```text
+p: Table 2 in Smith et al. (2024) is zero-shot, with no prompt tuning
+o: if the prompts were tuned on the dev set, drop it from our baseline table
+Check the evaluation protocol behind Table 2 in papers/smith2024.pdf.
+```
 
 ## Your lines
 
@@ -89,26 +125,26 @@ Write them at the top of a message, one per line.
 | :--- | :--- | :--- |
 | `p:` | `Prediction:` | Before handing work over: what you expect to happen |
 | `o:` | `Otherwise:` | (Optional) Before: what you will do if the prediction fails |
-| `i:` | `My understanding:` | Before accepting an important proposal: the proposal, in your own words |
+| `m:` | `My understanding:` | Before accepting an important proposal: the proposal, in your own words |
 | `u:` | `Unchecked:` | After reading the result: one thing this check did not cover. This closes the unit |
 | `s:` | `Skip:` | When you go on without a line: say why |
 | `c:` | `Challenge:` | Ask the agent for the other side of your `p:`/`o:`. This is a request, not one of your lines |
 
-- `p:` and `s:` open a unit. `o:`, `i:` and `u:` attach to the open one. `#id` after the colon names a unit explicitly, for example `u: #a3f2 …`. Open units expire after 14 days.
-- The long forms also work in Korean, Chinese and Japanese (`예측:`, `预测：`, `予測：` and so on). Run `hyb help --lang ko|zh|ja` to see them.
+- `p:` and `s:` open a unit. `o:`, `m:` and `u:` attach to the open one. `#id` after the colon names a unit explicitly, for example `u: #a3f2 …`. Open units expire after 14 days.
+- The long forms also work in Korean, Chinese and Japanese (`예측:`, `预测：`, `予測：` and so on). Type `hyb help --lang ko|zh|ja` to see them.
 - `c: p` or `c: o` challenges just that line, and `c: <angle>` asks from that angle. If you revise a line after a challenge, the first version stays as the original.
 
 ## What hyb does
 
 - **Keeps your lines** in `.hyb/` inside your project, with a timestamp, grouped into units.
-- **Checks where a line came from.** At the end of the turn it reads the Claude Code transcript to tell lines you typed from lines relayed by another session or a sub-agent.
+- **Keeps out lines you did not write.** A message relayed from another session or agent is not saved as yours. In Claude Code, hyb also reads the transcript after each turn to confirm where each line came from.
 - **Adds short instructions to the agent's context**:
   - report in receipt form (a verdict, then each piece of evidence tagged `[path]`, `[cell]`, `[cite]`, `[run]`, `[remote]` or `[step]`, then the decisions it made for you, then what it did not check)
   - point out only factual problems in your `p:`/`o:`
   - do not offer its own prediction first
   - do not pass your prediction lines to other agents
 - **Notes receipts.** When a reply ends with `hyb unit <id>`, hyb keeps the reply's text and checks whether each path it names exists at that moment. This is a record only. `hyb report` lists the paths that were missing so you can open them yourself.
-- **Asks after a quiet stretch.** After 14 days without a line it asks once per session. Answer with `hyb idle stop "reason"` (pauses hyb in this project; `hyb resume` turns it back on) or `hyb idle slipped "reason"`, or just write a `p:` again.
+- **Asks after a quiet stretch.** After 14 days without a line it asks once per session whether that was deliberate. Answer with `hyb idle stop "reason"` (pauses hyb in this project; `hyb resume` turns it back on) or `hyb idle slipped "reason"`, or just write a `p:` again.
 
 Limits: text that another program types into your terminal (a terminal multiplexer sending keys, for example) looks the same as your own typing, and hyb cannot tell them apart.
 
@@ -120,19 +156,21 @@ It does **not**:
 
 ## Commands
 
-| In Claude Code | In a terminal | What it does |
+In any agent's chat, type the command as the whole message. hyb runs it and shows the output, and the agent replies in one line. In a terminal, run `bin/hyb` from a clone of this repository, for example `python3 -I ~/harness-your-brain/bin/hyb report`.
+
+| In the agent chat | In a terminal | What it does |
 | :--- | :--- | :--- |
-| `/hyb:init` | `hyb init` | Start in this project. Creates `.hyb/`, which ignores itself in git |
-| `/hyb:report` | `hyb report [--days N]` | What was recorded |
-| `/hyb:help` | `hyb help` | The lines at a glance |
-| `/hyb:tutorial [topic]` | `hyb tutorial [name] [--sandbox]` | Example lines for a task |
-| `/hyb:challenge [p\|o\|angle]` | `hyb challenge` | Same as `c:` |
-| `/hyb:update` | `hyb update` | Update the Claude Code plugin, then restart your sessions |
-| | `hyb idle stop\|slipped "reason"`, `hyb resume` | Answer the quiet-stretch question |
-| | `hyb p\|o\|i\|u\|s "…"` | Record a line without hooks |
+| `hyb init` | `hyb init` | Start in this project. Creates `.hyb/`, which ignores itself in git |
+| `hyb report` | `hyb report [--days N]` | What was recorded |
+| `hyb help` | `hyb help` | The lines at a glance |
+| `hyb tutorial [topic]` | `hyb tutorial [name] [--sandbox]` | Example lines; in the chat, a walkthrough next to your topic |
+| `hyb challenge [p\|o\|angle]` | `hyb challenge` | Same as `c:` |
+| `hyb idle stop\|slipped "reason"`, `hyb resume` | same | Answer the quiet-stretch question |
+| | `hyb update` | Update the Claude Code plugin, then restart your sessions |
+| | `hyb p\|o\|m\|u\|s "…"` | Record a line without hooks |
 | | `hyb install codex\|gemini\|antigravity` | Add the hook to another agent's config (dry run unless `--write`) |
 
-In a terminal, `hyb` is `bin/hyb` in this repository (`python3 -I bin/hyb …`). It is not put on your PATH.
+A message that only starts with `hyb` (a question about it, say) goes to the agent as usual. In Claude Code, `/hyb:init`, `/hyb:report`, `/hyb:help`, `/hyb:tutorial`, `/hyb:challenge` and `/hyb:update` work too.
 
 ## Other agents
 
@@ -140,10 +178,10 @@ In a terminal, `hyb` is `bin/hyb` in this repository (`python3 -I bin/hyb …`).
 | :--- | :--- | :--- |
 | Claude Code | Plugin (above) | Tested |
 | Codex CLI | `codex plugin marketplace add bjkim95/harness-your-brain`, then `codex plugin add hyb@harness-your-brain` | Tested (Codex CLI 0.170). hyb's notes appear as `↳ Hook · hyb: …` |
-| Antigravity | `agy plugin install <path to this repository>` | Tested (Antigravity CLI 1.5.20). Antigravity has no channel for messages to you, so hyb's notes reach only the model |
+| Antigravity | `agy plugin install <path to this repository>` | Tested (Antigravity CLI 1.5.20). Antigravity has no channel for messages to you, so the agent shows hyb's output for it |
 | Gemini CLI | `hyb install gemini --write` | Not tested yet |
 
-Use one install route per agent. Checking where a line came from, and the receipt record, work only in Claude Code; elsewhere, lines are marked as coming from a host that gives no source information. The `/hyb:…` commands exist only in Claude Code. On other agents, clone this repository and run its terminal commands in your project, for example `python3 -I ~/harness-your-brain/bin/hyb init`.
+Use one install route per agent. Commands typed in the chat work in all three tested agents. Checking where a line came from, and the receipt record, work only in Claude Code; elsewhere, lines are marked as coming from a host that gives no source information.
 
 ## Your data
 
@@ -163,10 +201,11 @@ Early (v0.0.x). What is in:
 
 - saving your lines and checking where they came from
 - challenges and factual flags
+- commands typed in the agent chat
 - the quiet-stretch question
 - the receipt record
 
-A check that blocks the agent when its receipt points at something that does not exist is deliberately not built yet. hyb records receipts first and will add the check only if misses show it is needed. `promote:` and `revisit:` are planned.
+A check that blocks the agent when its receipt points at something that does not exist is deliberately not built yet. hyb records receipts first and will add the check only if misses show it is needed. Planned: `promote:`, to carry a result you checked into your paper or notes, and `revisit:`, to go back over the lines you skipped or left unchecked.
 
 ## Credits
 

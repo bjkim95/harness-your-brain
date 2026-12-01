@@ -31,7 +31,7 @@ class FactCheck(TempProject):
 
     def test_understanding_turn_has_no_fact_check(self):
         hooks.user_prompt_submit(self.payload("p: x\ny"))
-        text = ctx(hooks.user_prompt_submit(self.payload("i: 판독기만 바꾼다는 거지", prompt_id="pid-2")))
+        text = ctx(hooks.user_prompt_submit(self.payload("m: 판독기만 바꾼다는 거지", prompt_id="pid-2")))
         self.assertNotIn("사실의 문제일 때만", text)
 
 

@@ -8,7 +8,7 @@
     {
       "name": "hyb",
       "source": "./",
-      "description": "Saves the lines you type at the top of a prompt (p: o: i: u: s:), confirms they came from you, and asks the agent for a report you can check."
+      "description": "Saves the lines you type at the top of a prompt (p: o: m: u: s:), confirms they came from you, and asks the agent for a report you can check."
     }
   ]
 }

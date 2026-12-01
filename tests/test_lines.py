@@ -12,7 +12,7 @@ class PrefixLines(unittest.TestCase):
         # or the report would split one person's predictions into several piles.
         for line in ("p: x", "Prediction: x", "예측: x", "预测：x", "預測: x", "予測：x"):
             self.assertEqual(self.keys(line), ["predict"], line)
-        for line in ("i: x", "My understanding: x", "IIUC: x", "내이해: x", "我的理解: x", "私の理解: x"):
+        for line in ("m: x", "My understanding: x", "IIUC: x", "내이해: x", "我的理解: x", "私の理解: x"):
             self.assertEqual(self.keys(line), ["understanding"], line)
         for line in ("o: x", "Otherwise: x", "아니면: x", "否则：x", "外れたら：x"):
             self.assertEqual(self.keys(line), ["otherwise"], line)

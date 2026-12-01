@@ -87,16 +87,16 @@
     "unit_ref": "コロンの後の `#id` で unit を指定する。例：`u: #a3f2 ...`",
     "example_title": "例：",
     "example": [
-      "p: 学習率を下げれば 2k step 以内に収束する",
-      "o: 3k step でも収束しなければ元のスケジュールに戻す",
-      "lr を下げて回して"
+      "p: v2 の精度が上がったのは、train と val に同じ user ID が混ざっているからだ",
+      "o: 重なりがなければ、v1 と v2 の前処理の差分を見る",
+      "data/v2/ で train にも出てくる val の user_id を数え、それを除いた val 精度を計算し直して"
     ],
-    "commands": "コマンド：hyb init · hyb report · hyb help · hyb tutorial · hyb update · hyb install <ホスト> · hyb p|o|i|u|s \"...\"（hook なしで）",
+    "commands": "コマンド（エージェントの対話欄かターミナルに入力）：hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb idle · hyb resume。ターミナルのみ：hyb update · hyb install <ホスト> · hyb p|o|m|u|s \"...\"",
     "coming": "準備中：promote:、revisit:",
     "challenge": "c:  反論：  自分の p:/o: への反対側の論を求める（同じメッセージに書いてもよい）"
   },
   "tutorial": {
-    "list_title": "チュートリアル（`hyb tutorial <名前>`、Claude Code では `/hyb:tutorial <研究テーマ>`）：",
+    "list_title": "チュートリアル（`hyb tutorial <名前>`。エージェントの対話欄では `hyb tutorial <研究テーマ>` も使えます）：",
     "fallback": "（まだ翻訳されていないため英語で表示します。）",
     "unknown": "{name} というチュートリアルはありません。",
     "sandbox_done": "練習フォルダ：{path}\nそこでセッションを開始：cd {path} && claude --plugin-dir {plugin}\nそこで入力した行はそのフォルダにだけ残ります。"

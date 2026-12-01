@@ -1,6 +1,6 @@
 """Unit lifecycle: one unit = one task handed to an agent.
 
-Opening: `p:` or `s:` opens a new unit. `o:`, `i:`, `u:` attach to the open unit of
+Opening: `p:` or `s:` opens a new unit. `o:`, `m:`, `u:` attach to the open unit of
 this session first, then to the most recent open unit in the project, and open a
 new one only if none is open. `u:` closes the unit. `#<id>` after the colon picks a
 unit explicitly.

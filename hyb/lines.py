@@ -1,11 +1,11 @@
-"""Recognise the human's prefix lines (p: o: i: u: s:) at the top of a prompt."""
+"""Recognise the human's prefix lines (p: o: m: u: s:) at the top of a prompt."""
 
 import json
 import os
 import re
 
 KEYS = ("predict", "otherwise", "understanding", "unchecked", "skip")  # record lines: the human's judgement
-SHORTCUTS = {"p": "predict", "o": "otherwise", "i": "understanding", "u": "unchecked", "s": "skip"}
+SHORTCUTS = {"p": "predict", "o": "otherwise", "m": "understanding", "u": "unchecked", "s": "skip"}
 PROCEDURES = ("challenge",)  # procedure lines: call a step, are not stored as judgement
 PROCEDURE_SHORTCUTS = {"c": "challenge"}
 LANGS = ("en", "ko", "zh", "ja")

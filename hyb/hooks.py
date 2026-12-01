@@ -3,12 +3,16 @@ return the output dict to print (or None). They never raise and never block."""
 
 import datetime
 import os
+import shlex
 
 from . import hosts
 from . import lines as L
 from . import probe, provenance, store, units
 
 INJECT_RECEIPT_KEYS = ("predict", "otherwise")
+# `hyb <command>` typed as the whole message runs here, so it works the same in every agent.
+# update and install are left out: they take longer than a hook may run.
+CHAT_COMMANDS = ("init", "report", "help", "tutorial", "challenge", "idle", "resume")
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 
 
@@ -38,9 +42,68 @@ def _merge(*parts):
     return _out("\n".join(messages) or None, "\n\n".join(contexts) or None)
 
 
+def chat_command(prompt):
+    """argv if the whole message is one `hyb <command> ...` line, else None (an ordinary prompt)."""
+    text = (prompt or "").strip()
+    if not text.startswith("hyb ") or "\n" in text:
+        return None
+    try:
+        argv = shlex.split(text)[1:]
+    except ValueError:
+        return None
+    return argv if argv and argv[0] in CHAT_COMMANDS else None
+
+
+def _challenge_line(rest):
+    """`hyb challenge [--unit ID] [focus]` is the same request as `c: [#ID] [focus]`."""
+    ref, words, it = None, [], iter(rest)
+    for word in it:
+        if word == "--unit":
+            ref = next(it, None)
+        else:
+            words.append(word)
+    return "c: " + ("#%s " % ref if ref else "") + " ".join(words)
+
+
+def _chat(argv, payload, env):
+    """Run a typed `hyb` command. Returns hyb's output dict, {} if another install already ran it,
+    or None when the message is not valid hyb grammar (then it is an ordinary prompt)."""
+    from . import cli  # cli imports this module
+    cwd = payload.get("cwd") or os.getcwd()
+    root = store.find_root(cwd)
+    if root is not None:
+        cfg = store.load_config(root)
+        if cfg.get("prompt_source") == "human-pane" and env.get("HYB_HUMAN_PANE") != "1":
+            return None
+    name, rest = argv[0], argv[1:]
+    if name == "tutorial" and rest and not rest[0].startswith("-") and \
+            rest[0] not in (cli.load_tutorials("en") or {}):
+        topic = " ".join(rest)  # a research topic: the agent writes the walkthrough
+        parts = [cli.run_captured(a, cwd)[1].strip() for a in (["help"], ["tutorial"], ["tutorial", "--walkthrough"])]
+        context = "hyb: the user asked for a walkthrough.\n\n%s\n\n%s\n\nResearch topic from the user: %s\n\n%s" % (
+            parts[0], parts[1], topic, parts[2])
+        return _out(None, context)
+    if not cli.parses(argv):
+        return None
+    if root is not None and payload.get("prompt_id") and not store.claim_once(root, "cmd-" + payload["prompt_id"]):
+        return {}
+    _, text = cli.run_captured(argv, cwd)
+    return {"_command": "hyb " + " ".join(argv), "_output": text.strip()}
+
+
 def user_prompt_submit(payload, env=None, host="claude"):
     env = os.environ if env is None else env
     prompt = payload.get("prompt") or ""
+    argv = chat_command(prompt)
+    if argv and argv[0] == "challenge":
+        prompt = _challenge_line(argv[1:])
+    elif argv:
+        try:
+            out = _chat(argv, payload, env)
+        except Exception:
+            out = None
+        if out is not None:
+            return out
     root = store.find_root(payload.get("cwd") or os.getcwd())
     if root is None:
         if not L.looks_like_prefix(prompt):

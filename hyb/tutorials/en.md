@@ -9,7 +9,7 @@ Situation: you want a short run with a different learning-rate schedule. (Every 
    hyb saves the lines and tells the agent to report back in a fixed order.
 
 2. When the agent makes a proposal ("let's also lengthen the warmup")
-   i: so the longer warmup is to stop the early divergence?
+   m: so the longer warmup is to stop the early divergence?
    The agent answers only what is wrong or missing.
 
 3. When the result arrives
@@ -29,7 +29,7 @@ Situation: you want related work found and summarised. (Every line here is an ex
             find and summarise papers from the last 2 years on this problem
 
 2. When the summary arrives
-   i: so line A uses different data, and only line B is directly comparable to ours?
+   m: so line A uses different data, and only line B is directly comparable to ours?
    The agent points out only what is wrong.
 
 3. When the result arrives
@@ -57,7 +57,7 @@ Situation: a draft proof of a lemma. There is no run to check, so following it y
    prove Lemma 3
 
 2. When the proof arrives (restate the gist in your own words)
-   i: induction on n, and the boundary term vanishes by assumption (A2)?
+   m: induction on n, and the boundary term vanishes by assumption (A2)?
    The agent points out only wrong or missing steps.
 
 3. After reading it

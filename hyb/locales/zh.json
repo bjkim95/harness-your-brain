@@ -91,16 +91,16 @@
     "unit_ref": "冒号后的 `#id` 指定某个 unit，例如 `u: #a3f2 ...`",
     "example_title": "示例：",
     "example": [
-      "p: 降低学习率后 2k step 内收敛",
-      "o: 如果 3k step 还不收敛，就恢复原来的学习率计划",
-      "降低 lr 再跑一次"
+      "p: v2 准确率上升，是因为 train 和 val 中有相同的 user ID",
+      "o: 如果没有重叠，就改为比较 v1 和 v2 的预处理差异",
+      "统计 data/v2/ 中同时出现在 train 里的 val user_id 数量，并去掉这些 ID 后重新计算 val 准确率"
     ],
-    "commands": "命令：hyb init · hyb report · hyb help · hyb tutorial · hyb update · hyb install <主机> · hyb p|o|i|u|s \"...\"（无需 hook）",
+    "commands": "命令（在智能体对话框或终端中输入）：hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb idle · hyb resume。仅限终端：hyb update · hyb install <主机> · hyb p|o|m|u|s \"...\"",
     "coming": "即将推出：promote:、revisit:",
     "challenge": "c:  反驳：  请求对你的 p:/o: 的反方论证（可与它们写在同一条消息中）"
   },
   "tutorial": {
-    "list_title": "教程（`hyb tutorial <名称>`，在 Claude Code 中可用 `/hyb:tutorial <研究主题>`）：",
+    "list_title": "教程（`hyb tutorial <名称>`；在智能体对话框中也可以用 `hyb tutorial <研究主题>`）：",
     "fallback": "（尚未翻译，显示英文。）",
     "unknown": "没有名为 {name} 的教程。",
     "sandbox_done": "练习文件夹：{path}\n在那里开始会话：cd {path} && claude --plugin-dir {plugin}\n在那里输入的行只保存在该文件夹中。"

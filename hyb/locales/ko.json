@@ -87,16 +87,16 @@
     "unit_ref": "콜론 뒤 `#id`로 특정 unit을 가리킨다. 예: `u: #a3f2 ...`",
     "example_title": "예:",
     "example": [
-      "p: 학습률을 낮추면 2k step 안에 수렴한다",
-      "o: 3k step에도 안 되면 원래 스케줄로 돌아간다",
-      "lr 낮춰서 돌려줘"
+      "p: v2 정확도가 오른 건 train과 val에 같은 user ID가 섞여 있어서다",
+      "o: 겹치는 ID가 없으면 v1과 v2의 전처리 차이를 본다",
+      "data/v2/에서 train에도 있는 val user_id 수를 세고, 그 ID를 뺀 val 정확도를 다시 계산해 줘"
     ],
-    "commands": "명령: hyb init · hyb report · hyb help · hyb tutorial · hyb update · hyb install <호스트> · hyb p|o|i|u|s \"...\" (hook 없이)",
+    "commands": "명령 (에이전트 대화창이나 터미널에 입력): hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb idle · hyb resume. 터미널 전용: hyb update · hyb install <호스트> · hyb p|o|m|u|s \"...\"",
     "coming": "준비 중: promote:, revisit:",
     "challenge": "c:  반론:  내 p:/o:에 대한 반대편 논리 요청 (같은 메시지에 같이 써도 됨)"
   },
   "tutorial": {
-    "list_title": "튜토리얼 (`hyb tutorial <이름>`, Claude Code에서는 `/hyb:tutorial <연구 주제>`):",
+    "list_title": "튜토리얼 (`hyb tutorial <이름>`. 에이전트 대화창에서는 `hyb tutorial <연구 주제>`도 됩니다):",
     "fallback": "(아직 번역되지 않아 영어로 보여 줍니다.)",
     "unknown": "{name}이라는 튜토리얼이 없습니다.",
     "sandbox_done": "연습 폴더: {path}\n거기서 세션 시작: cd {path} && claude --plugin-dir {plugin}\n거기서 친 줄은 그 폴더에만 남습니다."

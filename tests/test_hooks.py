@@ -64,7 +64,7 @@ class Capture(TempProject):
 
     def test_understanding_injects_diff_only_instruction(self):
         hooks.user_prompt_submit(self.payload("p: x\ny"))
-        out = hooks.user_prompt_submit(self.payload("i: 판독기만 바꾼다는 거지", prompt_id="pid-2"))
+        out = hooks.user_prompt_submit(self.payload("m: 판독기만 바꾼다는 거지", prompt_id="pid-2"))
         ctx = out["hookSpecificOutput"]["additionalContext"]
         self.assertIn("틀린 점과 빠진 결정만", ctx)
         self.assertNotIn("판정 한 줄", ctx)  # no receipt instruction for an understanding line

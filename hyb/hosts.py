@@ -64,8 +64,22 @@ def normalize(host, raw):
     return payload
 
 
+RELAY_SHOWN = ("hyb: the user typed `{cmd}` to run a hyb command. hyb ran it and already showed the output "
+               "below to the user. Do not repeat it and do not run anything; reply with one short line.\n\n{text}")
+RELAY_NO_CHANNEL = ("hyb: the user typed `{cmd}` to run a hyb command, and hyb ran it. This agent has no other way "
+                    "to show hyb's output, so show the output below to the user exactly as it is, in a code block, "
+                    "and do nothing else.\n\n{text}")
+
+
 def render(host, kind, out):
     """hyb output -> what this host accepts on stdout (None = print nothing)."""
+    if out and "_output" in out:  # a typed `hyb <command>`. Not a blocked prompt: Claude shows a block
+        # as "operation blocked by hook" and puts the command back in the input box (checked 2026-12-01).
+        text, cmd = out["_output"] or "(no output)", out["_command"]
+        if host == "antigravity":
+            return {"injectSteps": [{"systemMessage": {"systemMessage": RELAY_NO_CHANNEL.format(cmd=cmd, text=text)}}]}
+        return {"systemMessage": text, "hookSpecificOutput": {
+            "hookEventName": HOSTS[host]["prompt"], "additionalContext": RELAY_SHOWN.format(cmd=cmd, text=text)}}
     if host == "antigravity":
         # No user-only message channel: errorMessage would show as an error. Instructions go in injectSteps.
         context = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
