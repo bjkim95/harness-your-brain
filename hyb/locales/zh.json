@@ -1,0 +1,123 @@
+{
+  "lang": "zh",
+  "review": "native review wanted",
+  "prefixes": {
+    "predict": [
+      "预测",
+      "預測"
+    ],
+    "otherwise": [
+      "否则",
+      "否則"
+    ],
+    "understanding": [
+      "我的理解"
+    ],
+    "unchecked": [
+      "未检查",
+      "未檢查"
+    ],
+    "skip": [
+      "跳过",
+      "跳過"
+    ]
+  },
+  "labels": {
+    "predict": "预测",
+    "otherwise": "否则",
+    "understanding": "我的理解",
+    "unchecked": "未检查",
+    "skip": "跳过"
+  },
+  "messages": {
+    "saved": "hyb: 已保存{labels} → unit {unit} \"{title}\"",
+    "closed": "（unit 已关闭）",
+    "unit_not_found": "hyb: 找不到 unit {unit}，未保存。",
+    "no_hyb": "hyb: 此处没有 .hyb/，未保存这些行。请先运行 `hyb init`。",
+    "save_failed": "hyb: 保存失败（错误），这些行没有被记录。",
+    "relayed": "hyb: 这条消息来自其他会话或智能体，未作为你的行保存。",
+    "inject_receipt": "hyb: 报告此任务完成时请按以下顺序书写。1) 一行结论。2) 证据：用户可以实际打开的位置，每行一项并在前面标注类型（[path] 文件、[cell] 笔记本 + 单元、[cite] 文献 + 页码、[run] run id、[remote] 远程服务器上的文件、[step] 推导或证明步骤（文件 + 标签）），以及你执行的命令，并注明来源（亲自执行 / 子智能体报告 / 推断；文献则为 阅读原文 / 仅摘要 / 模型记忆）。3) 你代替用户做出的决定。4) 未检查：这次检查没有覆盖的内容。最后一行写 `hyb unit {unit}`。不要在用户之前给出你自己的预测，也不要把用户的预测行转交给其他智能体。 `.hyb/` 文件夹是 hyb 的记录，请不要把它算作项目文件。",
+    "inject_understanding": "hyb: 用户刚写下了对你的方案的理解。请将其与你实际的方案比较，只指出错误之处和遗漏的决定。不要重新概括整个方案。如果没有差异，用一行说明即可。",
+    "inject_factcheck": "hyb: 上面的行（p: 预测，o: 不成立时怎么做）是用户自己的。只有在属于事实问题时才用一行指出：以当前设置不可能发生的预测、当前评估无法观察的条件、处于已知噪声范围内的阈值、o: 中不可逆的操作、p: 与 o: 相互矛盾。不要给出你自己的预测或更好的计划。若没有此类问题，对这些行不发表任何意见。",
+    "inject_challenge": "hyb: 用户请求你反驳他们的这些行：\n{lines}\n{focus}从反方立论：给出预测或计划可能失败的具体情况及各自依据。不要罗列泛泛的反对意见，也不要替用户写更好的预测或计划。是否修改由用户决定。",
+    "challenge_focus": "角度：{focus}\n",
+    "challenge_saved": "hyb: 已对 unit {unit} 请求反驳。读后若要修改：`p: #{short} ...` 或 `o: ...`",
+    "no_challenge_target": "hyb: 没有含 p:/o: 的打开 unit 可供反驳。请先写 `p:`，或用 `c: #id` 指定。",
+    "idle_question": "hyb: 距你在这里最后一次写行已过 {days} 天。是有意停止还是不知不觉放下了？若是停止，运行 `hyb idle stop \"原因\"`（暂停）；若是放下了，运行 `hyb idle slipped \"原因\"`（记录）。要重新开始，下个任务第一行写 p: 即可。",
+    "paused": "hyb: 此项目处于暂停状态，未保存这些行。运行 `hyb resume` 继续。"
+  },
+  "report": {
+    "title": "hyb report",
+    "since": "自 {since} 起，最近 {days} 天",
+    "not_tracking": "未追踪：尚无记录的 unit。",
+    "units": "unit：打开 {open}，关闭 {closed}，无结论过期 {expired}",
+    "lines": "你的行：{counts}",
+    "provenance": "来源：确认为你本人 {human}，转发 {relayed}，未确认 {unverified}，终端 {cli}，不提供来源信息的主机 {nohost}",
+    "relayed_messages": "未作为你的行保存的转发消息：{n}",
+    "errors": "hook 错误：{n}",
+    "open_list": "打开的 unit：",
+    "expired_list": "无结论过期：",
+    "age": "{days}天",
+    "last_line": "你的最后一行：{days} 天前",
+    "paused": "自 {since} 起暂停",
+    "idle_unanswered": "已在 {n} 个会话中询问空闲期，尚无回答。",
+    "receipts": "回执（自开始）：unit {units} 个，回复 {replies} 条 · 路径 存在 {exists} / 不存在 {missing} / 无法检查 {unchecked}",
+    "receipt_missing": "智能体停止时不存在的路径（请自己打开确认；只有你确认的才算遗漏）："
+  },
+  "cli": {
+    "init_done": "已创建 {path}（since {since}）。其中有独立的 .gitignore，不会被提交。",
+    "init_exists": "{path} 已存在（since {since}）。",
+    "no_hyb": "从 {cwd} 向上未找到 .hyb/。请先运行 `hyb init`。",
+    "recorded": "已保存{label} → unit {unit}{closed}",
+    "idle_stop_done": "已记录，并在此项目中暂停了 hyb。用 `hyb resume` 重新开启。",
+    "idle_slipped_done": "已记录。更严格的模式尚未完成；目前请在下个任务第一行写 p:。",
+    "resumed": "已在此项目中重新开启 hyb。",
+    "challenge_cli": "请把以下内容粘贴给你的智能体：",
+    "update_running": "→ {cmd}",
+    "update_no_claude": "PATH 中没有 Claude Code（`claude`），因此没有更新任何内容。",
+    "update_failed": "这一步失败（退出码 {code}），没有执行下一步。",
+    "update_done": "如果插件已更新，请重启智能体会话以使用新版本。已经在运行的会话会继续使用旧版本。",
+    "update_others": "此命令不会更新 Codex 和 Antigravity（尚未测试）。手动更新：\n  codex plugin marketplace upgrade {market}   （仅 Git 市场）\n  codex plugin add hyb@{market}\n  agy plugin install <hyb 文件夹>"
+  },
+  "help": {
+    "title": "hyb：你自己写的行（写在提示的最上面，每行一个）",
+    "when": {
+      "predict": "交给智能体之前：你预计会出现什么结果",
+      "otherwise": "（可选）之前：预测不成立时你会怎么做",
+      "understanding": "接受重要方案之前：用你自己的话写出的理解",
+      "unchecked": "读完结果之后：这次检查没有覆盖的一件事（关闭该 unit）",
+      "skip": "不写某行就继续时：写明原因"
+    },
+    "unit_ref": "冒号后的 `#id` 指定某个 unit，例如 `u: #a3f2 ...`",
+    "example_title": "示例：",
+    "example": [
+      "p: 降低学习率后 2k step 内收敛",
+      "o: 如果 3k step 还不收敛，就恢复原来的学习率计划",
+      "降低 lr 再跑一次"
+    ],
+    "commands": "命令：hyb init · hyb report · hyb help · hyb tutorial · hyb update · hyb install <主机> · hyb p|o|i|u|s \"...\"（无需 hook）",
+    "coming": "即将推出：promote:、revisit:",
+    "challenge": "c:  反驳：  请求对你的 p:/o: 的反方论证（可与它们写在同一条消息中）"
+  },
+  "tutorial": {
+    "list_title": "教程（`hyb tutorial <名称>`，在 Claude Code 中可用 `/hyb:tutorial <研究主题>`）：",
+    "fallback": "（尚未翻译，显示英文。）",
+    "unknown": "没有名为 {name} 的教程。",
+    "sandbox_done": "练习文件夹：{path}\n在那里开始会话：cd {path} && claude --plugin-dir {plugin}\n在那里输入的行只保存在该文件夹中。"
+  },
+  "install": {
+    "claude": "Claude Code 通过插件安装：/plugin marketplace add <harness-your-brain 路径>，然后 /plugin install hyb@harness-your-brain。",
+    "plan": "将在 {path} 中添加：\n{entry}\n尚未写入。加上 --write 再运行即可（会先备份）。",
+    "already": "{path} 中已有 hyb 的 hook，无需操作。",
+    "written": "已在 {path} 中添加 hyb 的 hook（备份：{backup}）。首次运行时主机可能会询问是否信任新的 hook。",
+    "bad_config": "无法读取配置文件，未作改动：{error}",
+    "plugin_codex": "推荐：作为 Codex 插件安装，而不是修改配置文件：\n  codex plugin marketplace add {repo}\n  codex plugin add hyb@harness-your-brain\n下面的配置修改是无法使用插件时的备选方案。",
+    "plugin_antigravity": "推荐：作为 Antigravity 插件安装，而不是修改配置文件：\n  agy plugin install {repo}   （CLI；在 IDE 或 App 中，将此文件夹放到 ~/.gemini/config/plugins/ 下）\n下面的配置修改是无法使用插件时的备选方案。"
+  },
+  "procedures": {
+    "challenge": [
+      "反驳",
+      "反駁"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Entry point. Run as `python3 -I bin/hyb ...` so the current project's files
+cannot shadow the hyb package; this script adds its own repository to sys.path."""
+import os
+import sys
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
+sys.path.insert(0, _ROOT)
+
+from hyb.cli import main  # noqa: E402
+
+sys.exit(main())

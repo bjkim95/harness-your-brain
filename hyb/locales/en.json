@@ -1,0 +1,119 @@
+{
+  "lang": "en",
+  "review": "complete",
+  "prefixes": {
+    "predict": [
+      "Prediction"
+    ],
+    "otherwise": [
+      "Otherwise"
+    ],
+    "understanding": [
+      "My understanding",
+      "IIUC"
+    ],
+    "unchecked": [
+      "Unchecked"
+    ],
+    "skip": [
+      "Skip"
+    ]
+  },
+  "labels": {
+    "predict": "prediction",
+    "otherwise": "otherwise",
+    "understanding": "understanding",
+    "unchecked": "unchecked",
+    "skip": "skip"
+  },
+  "messages": {
+    "saved": "hyb: {labels} saved -> unit {unit} \"{title}\"",
+    "closed": " (unit closed)",
+    "unit_not_found": "hyb: unit {unit} not found. Nothing was saved.",
+    "no_hyb": "hyb: no .hyb/ here, so these lines were not saved. Run `hyb init` to start.",
+    "save_failed": "hyb: could not save (error). These lines were not recorded.",
+    "relayed": "hyb: this message came from another session or agent, so its lines were not saved as yours.",
+    "inject_receipt": "hyb: when you report this task as done, use this order. 1) Verdict in one line. 2) Evidence the user can actually open, one item per line starting with its kind: [path] file, [cell] notebook + cell, [cite] paper + page, [run] run id, [remote] file on a remote server, [step] derivation or proof step (file + label); and the commands you ran. Give each its source (ran it yourself / reported by a sub-agent / inferred; for literature: read the original / abstract or summary only / from memory). 3) Decisions you made on the user's behalf. 4) Unchecked: what this check did not cover. End with the line `hyb unit {unit}`. Do not offer your own prediction before the user's, and do not pass the user's prediction lines to other agents. The .hyb/ folder is hyb's own record: leave it out of the project's files.",
+    "inject_understanding": "hyb: the user just wrote their own understanding of your proposal. Compare it with what you actually proposed and say only what is wrong or which decisions are missing. Do not restate the whole proposal. If there is no difference, say so in one line.",
+    "inject_factcheck": "hyb: the user's lines above (p: prediction, o: what to do if it fails) are theirs. Point out a problem in them only if it is a matter of fact: a prediction that cannot happen with the current setup, a condition the current evaluation cannot observe, a threshold inside known noise, an irreversible action in o:, or p: and o: contradicting each other. Say it in one line. Do not give your own prediction or a better plan. If there is no such problem, say nothing about the lines.",
+    "inject_challenge": "hyb: the user asked you to challenge these lines of theirs:\n{lines}\n{focus}Argue the other side with concrete ways the prediction or plan could fail and the evidence for each. Do not list generic objections, and do not write a better prediction or plan for them. Whether to revise is the user's decision.",
+    "challenge_focus": "Angle: {focus}\n",
+    "challenge_saved": "hyb: challenge requested for unit {unit}. To revise after reading it: `p: #{short} ...` or `o: ...`",
+    "no_challenge_target": "hyb: no open unit with p: or o: to challenge. Write `p:` first, or name one with `c: #id`.",
+    "idle_question": "hyb: {days} days since your last line here. Was that a deliberate stop or a slide? Run `hyb idle stop \"reason\"` to pause hyb, or `hyb idle slipped \"reason\"` to note it. To pick it back up, just start your next task with p:.",
+    "paused": "hyb: paused in this project, so these lines were not saved. Run `hyb resume` to continue."
+  },
+  "report": {
+    "title": "hyb report",
+    "since": "since {since}, last {days} days",
+    "not_tracking": "Not tracking: no units recorded yet.",
+    "units": "Units: open {open}, closed {closed}, expired without a verdict {expired}",
+    "lines": "Your lines: {counts}",
+    "provenance": "Source: confirmed yours {human}, relayed {relayed}, not confirmed {unverified}, from the terminal {cli}, host gives no source info {nohost}",
+    "relayed_messages": "Relayed messages not saved as yours: {n}",
+    "errors": "Hook errors: {n}",
+    "open_list": "Open units:",
+    "expired_list": "Expired without a verdict:",
+    "age": "{days}d",
+    "last_line": "Last line of yours: {days} days ago",
+    "paused": "Paused since {since}.",
+    "idle_unanswered": "Asked about the quiet stretch in {n} session(s); no answer yet.",
+    "receipts": "Receipts since the start: {units} unit(s), {replies} reply(ies). Paths: found {exists}, missing {missing}, could not check {unchecked}",
+    "receipt_missing": "Paths that did not exist when the agent stopped (open them yourself; only what you confirm is a miss):"
+  },
+  "cli": {
+    "init_done": "Created {path} (since {since}). It has its own .gitignore, so nothing here is committed.",
+    "init_exists": "{path} already exists (since {since}).",
+    "no_hyb": "No .hyb/ found from {cwd} upward. Run `hyb init` first.",
+    "recorded": "Saved {label} -> unit {unit}{closed}",
+    "idle_stop_done": "Recorded, and hyb is paused in this project. `hyb resume` turns it back on.",
+    "idle_slipped_done": "Recorded. A stricter mode is not built yet; for now, start your next task with p:.",
+    "resumed": "hyb is back on in this project.",
+    "challenge_cli": "Paste this to your agent:",
+    "update_running": "→ {cmd}",
+    "update_no_claude": "Claude Code (`claude`) is not on PATH, so nothing was updated.",
+    "update_failed": "That step failed (exit {code}); the next one was not run.",
+    "update_done": "If the plugin was updated, restart your agent sessions to use it. Sessions that are already running keep the old version.",
+    "update_others": "Codex and Antigravity are not updated by this command (not tested yet). By hand:\n  codex plugin marketplace upgrade {market}   (Git marketplaces only)\n  codex plugin add hyb@{market}\n  agy plugin install <the hyb folder>"
+  },
+  "help": {
+    "title": "hyb: your own lines (at the top of a prompt, one per line)",
+    "when": {
+      "predict": "before handing work over: what you expect to happen",
+      "otherwise": "(optional) before: what you will do if the prediction fails",
+      "understanding": "before accepting an important proposal: it, in your own words",
+      "unchecked": "after reading the result: one thing this check did not cover (closes the unit)",
+      "skip": "when you go on without a line: say why"
+    },
+    "unit_ref": "`#id` after the colon points at a unit, e.g. `u: #a3f2 ...`",
+    "example_title": "Example:",
+    "example": [
+      "p: lowering the learning rate converges within 2k steps",
+      "o: if not by 3k steps, go back to the old schedule",
+      "lower the lr and run it"
+    ],
+    "commands": "Commands: hyb init · hyb report · hyb help · hyb tutorial · hyb update · hyb install <host> · hyb p|o|i|u|s \"...\" (without hooks)",
+    "coming": "Coming later: promote:, revisit:",
+    "challenge": "c:  Challenge:  ask for the other side of your p:/o: (can share the message with them)"
+  },
+  "tutorial": {
+    "list_title": "Tutorials (`hyb tutorial <name>`, or `/hyb:tutorial <your research topic>` in Claude Code):",
+    "fallback": "(Not translated yet; showing English.)",
+    "unknown": "No tutorial named {name}.",
+    "sandbox_done": "Practice folder: {path}\nStart a session there: cd {path} && claude --plugin-dir {plugin}\nLines you type there stay in that folder."
+  },
+  "install": {
+    "claude": "Claude Code uses the plugin: /plugin marketplace add <path to harness-your-brain>, then /plugin install hyb@harness-your-brain.",
+    "plan": "Would add to {path}:\n{entry}\nNothing written yet. Run again with --write (the file is backed up first).",
+    "already": "{path} already has hyb's hook. Nothing to do.",
+    "written": "Added hyb's hook to {path} (backup: {backup}). The host may ask you to trust the new hook the first time.",
+    "bad_config": "Could not read the config, so it was left untouched: {error}",
+    "plugin_codex": "Recommended: install as a Codex plugin instead of editing the config:\n  codex plugin marketplace add {repo}\n  codex plugin add hyb@harness-your-brain\nThe config edit below is the fallback.",
+    "plugin_antigravity": "Recommended: install as an Antigravity plugin instead of editing the config:\n  agy plugin install {repo}   (CLI; in the IDE or App, place the folder under ~/.gemini/config/plugins/)\nThe config edit below is the fallback."
+  },
+  "procedures": {
+    "challenge": [
+      "Challenge"
+    ]
+  }
+}

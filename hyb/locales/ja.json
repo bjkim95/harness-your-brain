@@ -1,0 +1,118 @@
+{
+  "lang": "ja",
+  "review": "native review wanted",
+  "prefixes": {
+    "predict": [
+      "予測"
+    ],
+    "otherwise": [
+      "外れたら"
+    ],
+    "understanding": [
+      "私の理解"
+    ],
+    "unchecked": [
+      "未確認"
+    ],
+    "skip": [
+      "スキップ"
+    ]
+  },
+  "labels": {
+    "predict": "予測",
+    "otherwise": "外れたら",
+    "understanding": "私の理解",
+    "unchecked": "未確認",
+    "skip": "スキップ"
+  },
+  "messages": {
+    "saved": "hyb: {labels}を保存 → unit {unit} \"{title}\"",
+    "closed": "（unit を閉じました）",
+    "unit_not_found": "hyb: unit {unit} が見つかりません。保存しませんでした。",
+    "no_hyb": "hyb: ここには .hyb/ がないため保存しませんでした。`hyb init` で始めてください。",
+    "save_failed": "hyb: 保存できませんでした（エラー）。この行は記録されていません。",
+    "relayed": "hyb: 他のセッションやエージェントからのメッセージなので、あなたの行として保存しませんでした。",
+    "inject_receipt": "hyb: この作業の完了を報告するときは次の順序で書いてください。1) 判定を一行で。2) 証拠：ユーザーが実際に開ける場所を一行に一つ、先頭に種類を付けて（[path] ファイル、[cell] ノートブック + セル、[cite] 文献 + ページ、[run] run id、[remote] リモートサーバーのファイル、[step] 導出・証明のステップ（ファイル + ラベル））、そして実行したコマンド。それぞれの出所（自分で実行 / サブエージェントの報告 / 推測、文献なら 原文を読んだ / 要旨・要約のみ / モデルの記憶）。3) ユーザーの代わりに決めたこと。4) 未確認：今回の確認で扱っていないこと。最後の行に `hyb unit {unit}` と書いてください。ユーザーより先に自分の予測を出さず、ユーザーの予測の行を他のエージェントに渡さないでください。 `.hyb/` フォルダは hyb の記録なので、プロジェクトのファイルから除いてください。",
+    "inject_understanding": "hyb: ユーザーがあなたの提案についての自分の理解を書きました。それを実際の提案と比べ、間違っている点と抜けている決定だけを述べてください。提案全体を言い直さないでください。違いがなければ一行でそう伝えてください。",
+    "inject_factcheck": "hyb: 上の行（p: 予測、o: 外れたらすること）はユーザー自身のものです。事実の問題であるときだけ一行で指摘してください：今の設定では起こりえない予測、今の評価では確認できない条件、既知のノイズの範囲内にある基準、o: の取り消せない行動、p: と o: の矛盾。自分の予測やより良い計画は出さないでください。そうした問題がなければ、これらの行については何も言わないでください。",
+    "inject_challenge": "hyb: ユーザーが自分の次の行への反論を求めています：\n{lines}\n{focus}反対側の論を立ててください。予測や計画が失敗しうる具体的な場合とそれぞれの根拠を挙げてください。一般的な反対意見を並べず、より良い予測や計画を代わりに書かないでください。直すかどうかはユーザーが決めます。",
+    "challenge_focus": "観点：{focus}\n",
+    "challenge_saved": "hyb: unit {unit} に反論を依頼。読んで直すなら `p: #{short} ...` または `o: ...`",
+    "no_challenge_target": "hyb: 反論する p:/o: を含むオープンの unit がありません。先に `p:` を書くか、`c: #id` で指定してください。",
+    "idle_question": "hyb: ここで最後に行を書いてから {days} 日経ちました。意図した中断ですか、それとも滑り落ちましたか？中断なら `hyb idle stop \"理由\"`（一時停止）、滑り落ちたなら `hyb idle slipped \"理由\"`（記録）を実行してください。再開するには次の作業の一行目に p: を書くだけです。",
+    "paused": "hyb: このプロジェクトでは一時停止中のため保存しませんでした。再開は `hyb resume`。"
+  },
+  "report": {
+    "title": "hyb report",
+    "since": "{since} から、直近 {days} 日",
+    "not_tracking": "追跡なし：まだ記録された unit がありません。",
+    "units": "unit：オープン {open}、クローズ {closed}、判定なしで期限切れ {expired}",
+    "lines": "あなたの行：{counts}",
+    "provenance": "出所：本人と確認 {human}、転送 {relayed}、未確認 {unverified}、ターミナル {cli}、出所情報を出さないホスト {nohost}",
+    "relayed_messages": "あなたの行として保存しなかった転送メッセージ：{n}",
+    "errors": "hook エラー：{n}",
+    "open_list": "オープンの unit：",
+    "expired_list": "判定なしで期限切れ：",
+    "age": "{days}日",
+    "last_line": "あなたの最後の行：{days} 日前",
+    "paused": "{since} から一時停止中",
+    "idle_unanswered": "休止期間の質問：{n} 個のセッションで尋ね、まだ回答なし。",
+    "receipts": "レシート（開始から）：unit {units} 個、返答 {replies} 件 · パス あり {exists} / なし {missing} / 確認できず {unchecked}",
+    "receipt_missing": "エージェントが止まった時点で存在しなかったパス（自分で開いて確認してください。確認したものだけが見落としです）："
+  },
+  "cli": {
+    "init_done": "{path} を作成しました（since {since}）。専用の .gitignore があり、何もコミットされません。",
+    "init_exists": "{path} はすでにあります（since {since}）。",
+    "no_hyb": "{cwd} から上に .hyb/ が見つかりません。先に `hyb init` を実行してください。",
+    "recorded": "{label}を保存 → unit {unit}{closed}",
+    "idle_stop_done": "記録し、このプロジェクトで hyb を一時停止しました。`hyb resume` で再開します。",
+    "idle_slipped_done": "記録しました。より厳しいモードはまだ準備中です。今は次の作業の一行目に p: を書いてみてください。",
+    "resumed": "このプロジェクトで hyb を再開しました。",
+    "challenge_cli": "エージェントに次を貼り付けてください：",
+    "update_running": "→ {cmd}",
+    "update_no_claude": "PATH に Claude Code（`claude`）がないため、何も更新していません。",
+    "update_failed": "この手順が失敗したため（終了コード {code}）、次の手順は実行していません。",
+    "update_done": "プラグインが更新された場合は、エージェントのセッションを再起動すると新しいバージョンが使われます。すでに動いているセッションは古いバージョンのままです。",
+    "update_others": "Codex と Antigravity はこのコマンドでは更新しません（まだ試していません）。手動で行う場合：\n  codex plugin marketplace upgrade {market}   （Git マーケットプレイスのみ）\n  codex plugin add hyb@{market}\n  agy plugin install <hyb フォルダ>"
+  },
+  "help": {
+    "title": "hyb：自分で書く行（プロンプトの先頭に、一行に一つ）",
+    "when": {
+      "predict": "任せる前：どんな結果になると思うか",
+      "otherwise": "（任意）任せる前：予測が外れたら何をするか",
+      "understanding": "重要な提案を受け入れる前：自分の言葉で書いた理解",
+      "unchecked": "結果を読んだ後：今回の確認で扱っていないこと一つ（unit を閉じる）",
+      "skip": "行を書かずに進むとき：理由と一緒に"
+    },
+    "unit_ref": "コロンの後の `#id` で unit を指定する。例：`u: #a3f2 ...`",
+    "example_title": "例：",
+    "example": [
+      "p: 学習率を下げれば 2k step 以内に収束する",
+      "o: 3k step でも収束しなければ元のスケジュールに戻す",
+      "lr を下げて回して"
+    ],
+    "commands": "コマンド：hyb init · hyb report · hyb help · hyb tutorial · hyb update · hyb install <ホスト> · hyb p|o|i|u|s \"...\"（hook なしで）",
+    "coming": "準備中：promote:、revisit:",
+    "challenge": "c:  反論：  自分の p:/o: への反対側の論を求める（同じメッセージに書いてもよい）"
+  },
+  "tutorial": {
+    "list_title": "チュートリアル（`hyb tutorial <名前>`、Claude Code では `/hyb:tutorial <研究テーマ>`）：",
+    "fallback": "（まだ翻訳されていないため英語で表示します。）",
+    "unknown": "{name} というチュートリアルはありません。",
+    "sandbox_done": "練習フォルダ：{path}\nそこでセッションを開始：cd {path} && claude --plugin-dir {plugin}\nそこで入力した行はそのフォルダにだけ残ります。"
+  },
+  "install": {
+    "claude": "Claude Code はプラグインで入れます：/plugin marketplace add <harness-your-brain のパス> の後 /plugin install hyb@harness-your-brain",
+    "plan": "{path} に次を追加します：\n{entry}\nまだ何も書いていません。--write を付けて再実行すると、先にバックアップしてから書きます。",
+    "already": "{path} にはすでに hyb の hook があります。何もしません。",
+    "written": "{path} に hyb の hook を追加しました（バックアップ：{backup}）。初回実行時にホストが新しい hook を信頼するか尋ねることがあります。",
+    "bad_config": "設定ファイルを読めなかったため触っていません：{error}",
+    "plugin_codex": "推奨：設定ファイルを直す代わりに Codex プラグインとして入れてください：\n  codex plugin marketplace add {repo}\n  codex plugin add hyb@harness-your-brain\n下の設定ファイル修正はプラグインが使えないときの代替です。",
+    "plugin_antigravity": "推奨：設定ファイルを直す代わりに Antigravity プラグインとして入れてください：\n  agy plugin install {repo}   （CLI。IDE・App ではこのフォルダを ~/.gemini/config/plugins/ の下に置きます）\n下の設定ファイル修正はプラグインが使えないときの代替です。"
+  },
+  "procedures": {
+    "challenge": [
+      "反論"
+    ]
+  }
+}

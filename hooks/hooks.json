@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "R=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}\"; [ -n \"$R\" ] && [ -f \"$R/bin/hyb\" ] || exit 0; python3 -I \"$R/bin/hyb\" hook auto UserPromptSubmit || exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "R=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}\"; [ -n \"$R\" ] && [ -f \"$R/bin/hyb\" ] || exit 0; python3 -I \"$R/bin/hyb\" hook auto Stop || exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

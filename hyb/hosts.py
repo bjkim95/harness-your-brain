@@ -1,0 +1,78 @@
+"""Host adapters: each agent names its hook events and fields differently.
+
+hyb's handlers work on one shape:
+  {"prompt", "session_id", "prompt_id", "transcript_path", "cwd", "dedup_key"}
+`normalize` maps a host payload to it and `render` maps hyb's output back.
+
+Only Claude Code tells who wrote a prompt (transcript `origin`). For the other hosts
+the wrapped-message check at submit time still runs, but the source is recorded as
+"unconfirmable" instead of being confirmed at Stop.
+"""
+
+import hashlib
+
+HOSTS = {
+    # verified against Claude Code 2.1.332 in sessions
+    "claude": {"prompt": "UserPromptSubmit", "stop": "Stop", "confirms_source": True},
+    # codex-rs/hooks schema (source, 2026-04); not yet run in a live Codex session
+    "codex": {"prompt": "UserPromptSubmit", "stop": None, "confirms_source": False},
+    # geminicli.com hooks reference (2026-04); Gemini CLI was replaced by Antigravity CLI on 2026-06-18
+    "gemini": {"prompt": "BeforeAgent", "stop": None, "confirms_source": False},
+    # antigravity.google/docs/hooks: no prompt-submit event; PreInvocation fires before every model call
+    "antigravity": {"prompt": "PreInvocation", "stop": None, "confirms_source": False},
+}
+
+
+def detect(event, raw):
+    """For the hook file shared by several hosts (`hook auto ...`): tell them apart by payload shape."""
+    if "lastUserInput" in raw or "conversationId" in raw:
+        return "antigravity"
+    if "turn_id" in raw:
+        return "codex"
+    if event in ("BeforeAgent", "AfterAgent"):
+        return "gemini"
+    return "claude"
+
+
+def kind_of(host, event):
+    spec = HOSTS.get(host)
+    if not spec:
+        return None
+    if event == spec["prompt"]:
+        return "prompt"
+    if spec["stop"] and event == spec["stop"]:
+        return "stop"
+    return None
+
+
+def normalize(host, raw):
+    """Return hyb's payload, or None when this call should be ignored."""
+    if host == "antigravity":
+        # Fires before every model call of a turn; only the first one stands for "the user just sent this".
+        if raw.get("invocationNum") not in (None, 0):
+            return None
+        prompt = raw.get("lastUserInput") or ""
+        conversation = raw.get("conversationId") or "nosession"
+        cwd = raw.get("cwd") or next(iter(raw.get("workspacePaths") or []), None)
+        return {"prompt": prompt, "session_id": conversation, "prompt_id": None,
+                "transcript_path": raw.get("transcriptPath"), "cwd": cwd,
+                "dedup_key": hashlib.sha1((conversation + "\0" + prompt).encode()).hexdigest()}
+    payload = dict(raw)
+    if host == "codex" and not payload.get("prompt_id"):
+        payload["prompt_id"] = raw.get("turn_id")
+    return payload
+
+
+def render(host, kind, out):
+    """hyb output -> what this host accepts on stdout (None = print nothing)."""
+    if host == "antigravity":
+        # No user-only message channel: errorMessage would show as an error. Instructions go in injectSteps.
+        context = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
+        return {"injectSteps": [{"systemMessage": {"systemMessage": context}}]} if context else {}
+    if not out:
+        return None
+    out = dict(out)
+    specific = out.get("hookSpecificOutput")
+    if specific:
+        out["hookSpecificOutput"] = dict(specific, hookEventName=HOSTS[host]["prompt"])
+    return out

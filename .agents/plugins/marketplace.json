@@ -1,0 +1,19 @@
+{
+  "name": "harness-your-brain",
+  "interface": {
+    "displayName": "harness-your-brain"
+  },
+  "plugins": [
+    {
+      "name": "hyb",
+      "source": {
+        "source": "local",
+        "path": "."
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

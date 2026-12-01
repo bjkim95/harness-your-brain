@@ -1,0 +1,270 @@
+"""Hook handlers. Agent-neutral: they take hyb's payload dict (see hosts.py) and
+return the output dict to print (or None). They never raise and never block."""
+
+import datetime
+import os
+
+from . import hosts
+from . import lines as L
+from . import probe, provenance, store, units
+
+INJECT_RECEIPT_KEYS = ("predict", "otherwise")
+MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
+
+
+def _msg(lang, name, **kw):
+    return L.locale(lang)["messages"][name].format(**kw)
+
+
+def _title(request, found):
+    text = request.splitlines()[0] if request else (found[0][2] if found else "")
+    text = text.strip()
+    return text if len(text) <= 40 else text[:39] + "…"
+
+
+def _out(message=None, context=None):
+    out = {}
+    if message:
+        out["systemMessage"] = message
+    if context:
+        out["hookSpecificOutput"] = {"hookEventName": "UserPromptSubmit", "additionalContext": context}
+    return out or None
+
+
+def _merge(*parts):
+    parts = [p for p in parts if p]
+    messages = [p["systemMessage"] for p in parts if p.get("systemMessage")]
+    contexts = [p["hookSpecificOutput"]["additionalContext"] for p in parts if p.get("hookSpecificOutput")]
+    return _out("\n".join(messages) or None, "\n\n".join(contexts) or None)
+
+
+def user_prompt_submit(payload, env=None, host="claude"):
+    env = os.environ if env is None else env
+    prompt = payload.get("prompt") or ""
+    root = store.find_root(payload.get("cwd") or os.getcwd())
+    if root is None:
+        if not L.looks_like_prefix(prompt):
+            return None  # the common case in projects without .hyb/: no file read at all
+        found, _ = L.parse_prompt(prompt)
+        if found and not L.is_relayed(prompt):
+            return {"systemMessage": _msg(found[0][1] or "en", "no_hyb")}
+        return None  # nothing written anywhere
+
+    cfg = store.load_config(root)
+    session = payload.get("session_id") or "nosession"
+    found = []
+    try:
+        relayed = L.is_relayed(prompt) or (
+            cfg.get("prompt_source") == "human-pane" and env.get("HYB_HUMAN_PANE") != "1")
+        if relayed:
+            inner, _ = L.parse_prompt("\n".join(prompt.splitlines()[1:]), cfg["short_aliases"])
+            outer, _ = L.parse_prompt(prompt, cfg["short_aliases"])
+            if not (inner or outer):
+                return None
+            store.append_event(root, session, {"type": "relayed_skipped",
+                                               "prompt_id": payload.get("prompt_id"),
+                                               "lines": len(inner or outer)})
+            return {"systemMessage": _msg(cfg["language"], "relayed")}
+
+        found, request = L.parse_prompt(prompt, cfg["short_aliases"])
+        if cfg.get("paused"):
+            return {"systemMessage": _msg(cfg["language"], "paused")} if found else None
+        if not found:
+            return _idle_question(root, cfg, session)
+        if payload.get("prompt_id") and not store.claim_once(root, payload["prompt_id"]):
+            return None  # the same prompt reached hyb twice (e.g. installed two ways)
+        dedup = payload.get("dedup_key")
+        if dedup:
+            state = store.load_session(root, session)
+            if state.get("last_dedup") == dedup:
+                return None  # the host called again for the same prompt
+            state["last_dedup"] = dedup
+            store.write_json(store.session_path(root, session), state)
+
+        lang = next((lg for _, lg, _, _ in found if lg), cfg["language"])
+        records = [f for f in found if f[0] in L.KEYS]
+        procedures = [f for f in found if f[0] in L.PROCEDURES]
+        saved, unit = (None, None)
+        if records:
+            saved, unit = _save(root, cfg, session, payload, records, request, host, lang)
+            if unit is None:
+                return saved  # e.g. unknown unit reference: nothing else happens
+        store.touch_last_line(root)
+        challenged = _challenge(root, session, procedures, unit, lang) if procedures else None
+        return _merge(saved, challenged)
+    except Exception as exc:  # fail open, but say so
+        try:
+            store.append_event(root, session, {"type": "hook_error", "event": "UserPromptSubmit",
+                                               "error": repr(exc)})
+        except Exception:
+            pass
+        if found:
+            return {"systemMessage": _msg(cfg.get("language", "en"), "save_failed")}
+        return None
+
+
+def _save(root, cfg, session, payload, found, request, host, lang):
+    """Save record lines. Returns (output, unit); unit is None when nothing was saved."""
+    confirms = hosts.HOSTS.get(host, {}).get("confirms_source", False)
+    keys = [k for k, _, _, _ in found]
+    ref = next((r for _, _, _, r in found if r), None)
+    unit, missing = units.target(root, session, keys, ref, _title(request, found))
+    if missing:
+        store.append_event(root, session, {"type": "unit_not_found", "ref": missing})
+        return {"systemMessage": _msg(lang, "unit_not_found", unit=missing)}, None
+
+    prompt_id = payload.get("prompt_id")
+    ts = store.iso(store.now())
+    source = "unverified" if confirms else "unconfirmable"
+    had = {l["key"] for l in unit.get("lines", [])}
+    records = []
+    for k, lg, body, _ in found:
+        rec = {"key": k, "text": body, "lang": lg, "ts": ts, "prompt_id": prompt_id,
+               "source": source, "host": host}
+        if k in INJECT_RECEIPT_KEYS and k in had:
+            # A second p:/o: in the same unit is a revision; the first one stays the original.
+            rec["revision"] = True
+            rec["after_challenge"] = bool(unit.get("challenged_at"))
+        records.append(rec)
+    closed = units.add_lines(root, unit, records)
+
+    transcript = payload.get("transcript_path")
+    if prompt_id and confirms:
+        try:
+            offset = os.path.getsize(transcript) if transcript else 0
+        except OSError:
+            offset = 0
+        store.add_pending(root, session, prompt_id, {"unit": unit["id"], "transcript_path": transcript,
+                                                     "offset": offset, "ts": ts, "attempts": 0})
+    store.append_event(root, session, {"type": "lines_saved", "unit": unit["id"],
+                                       "prompt_id": prompt_id, "keys": keys, "closed": closed})
+
+    loc = L.locale(lang)
+    labels = ", ".join(dict.fromkeys(loc["labels"][k] for k in keys))
+    message = _msg(lang, "saved", labels=labels, unit=unit["id"], title=unit["title"]) + (
+        loc["messages"]["closed"] if closed else "")
+    inject = []
+    if any(k in INJECT_RECEIPT_KEYS for k in keys):
+        inject.append(_msg(lang, "inject_receipt", unit=unit["id"]))
+        inject.append(_msg(lang, "inject_factcheck"))
+    if "understanding" in keys:
+        inject.append(_msg(lang, "inject_understanding"))
+    return _out(message, "\n\n".join(inject) or None), unit
+
+
+def challenge_request(root, session, ref, focus, unit, lang):
+    """Build the challenge for a unit's latest p:/o: lines. Returns (output, unit or None)."""
+    if unit is None:
+        unit = units.find(root, ref) if ref else units.latest_open(root, session)
+    latest = {}
+    for line in (unit or {}).get("lines", []):
+        if line["key"] in INJECT_RECEIPT_KEYS:
+            latest[line["key"]] = line  # the most recent version of each
+    wanted = {"p": "predict", "o": "otherwise"}.get(focus.strip().lower())
+    if wanted:
+        latest = {k: v for k, v in latest.items() if k == wanted}
+        focus = ""
+    if not latest:
+        return {"systemMessage": _msg(lang, "no_challenge_target")}, None
+    loc = L.locale(lang)
+    quoted = "\n".join("- %s: %s" % (loc["labels"][k], latest[k]["text"]) for k in INJECT_RECEIPT_KEYS
+                       if k in latest)
+    angle = loc["messages"]["challenge_focus"].format(focus=focus) if focus else ""
+    context = _msg(lang, "inject_challenge", lines=quoted, focus=angle)
+    unit["challenged_at"] = store.iso(store.now())
+    store.save_unit(root, unit)
+    store.append_event(root, session, {"type": "challenge", "unit": unit["id"], "focus": focus or wanted})
+    message = _msg(lang, "challenge_saved", unit=unit["id"], short=unit["id"][-4:])
+    return _out(message, context), unit
+
+
+def _challenge(root, session, procedures, unit, lang):
+    ref = next((r for _, _, _, r in procedures if r), None)
+    focus = next((b for _, _, b, _ in procedures if b), "")
+    out, _ = challenge_request(root, session, ref, focus, unit, lang)
+    return out
+
+
+def _idle_question(root, cfg, session):
+    """Ask once per quiet stretch whether not writing lines was deliberate."""
+    days = cfg.get("idle_check") or 0
+    if days <= 0:
+        return None
+    now = store.now()
+    last = store.last_line_time(root, cfg)
+    if now - last < datetime.timedelta(days=days):
+        return None
+    # Ask once per session in this quiet stretch: a single ask could land in a pane nobody reads.
+    state_path = store.hyb_dir(root, "idle.json")
+    key = store.iso(last)
+    state = store.read_json(state_path, {})
+    if state.get("asked_for") != key:
+        state = {"asked_for": key, "first_asked_at": store.iso(now), "sessions": []}
+    if session in state["sessions"]:
+        return None
+    state["sessions"].append(session)
+    store.write_json(state_path, state)
+    store.append_event(root, session, {"type": "idle_asked", "days": (now - last).days})
+    return {"systemMessage": _msg(cfg["language"], "idle_question", days=(now - last).days)}
+
+
+def stop(payload):
+    """Confirm the source of lines saved earlier in this session, and note any receipt. Prints nothing."""
+    root = store.find_root(payload.get("cwd") or os.getcwd())
+    if root is None:
+        return None
+    session = payload.get("session_id") or "nosession"
+    try:
+        probe.record_receipt(root, session, payload)  # before the early return: a receipt can come any turn
+    except Exception as exc:  # the record-only probe must never cost the source check below
+        try:
+            store.append_event(root, session, {"type": "hook_error", "event": "Stop/probe", "error": repr(exc)})
+        except Exception:
+            pass
+    try:
+        pending = store.load_session(root, session).get("pending", {})
+        if not pending:
+            return None
+        done = []
+        for prompt_id, info in list(pending.items()):
+            origin = provenance.lookup_origin(info.get("transcript_path") or payload.get("transcript_path"),
+                                              prompt_id, info.get("offset", 0))
+            if origin is None and info.get("attempts", 0) + 1 < MAX_STOP_ATTEMPTS:
+                info["attempts"] = info.get("attempts", 0) + 1
+                store.add_pending(root, session, prompt_id, info)
+                continue
+            source = provenance.source_from_origin(origin)
+            units.set_source(root, info["unit"], prompt_id, source)
+            store.append_event(root, session, {"type": "source_" + source, "prompt_id": prompt_id,
+                                               "unit": info["unit"],
+                                               "origin_kind": (origin or {}).get("kind")})
+            done.append(prompt_id)
+        if done:
+            store.pop_pending(root, session, done)
+    except Exception as exc:
+        try:
+            store.append_event(root, session, {"type": "hook_error", "event": "Stop", "error": repr(exc)})
+        except Exception:
+            pass
+    return None
+
+
+def handle(host, event, raw):
+    """Run the handler for a host's event and return what to print (None = nothing)."""
+    event = event or raw.get("hook_event_name") or raw.get("hookEventName")
+    if host == "auto":
+        host = hosts.detect(event, raw)
+    kind = hosts.kind_of(host, event)
+    out = None
+    try:
+        payload = hosts.normalize(host, raw) if kind else None
+        if payload is not None:
+            if kind == "prompt":
+                out = user_prompt_submit(payload, host=host)
+            elif kind == "stop":
+                out = stop(payload)
+    except Exception:
+        out = None
+    if host not in hosts.HOSTS:
+        return None
+    return hosts.render(host, kind, out)

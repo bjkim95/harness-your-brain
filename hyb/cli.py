@@ -1,0 +1,320 @@
+"""`hyb` command line.
+
+  hyb hook <agent> <event>     read a hook payload on stdin, print the hook output (always exit 0)
+  hyb init [--handle H] [--lang ko]
+  hyb p|o|i|u|s TEXT [--unit ID]   record a line from the terminal (no hook needed)
+  hyb report [--days N]
+  hyb help [--lang L]
+  hyb tutorial [NAME] [--lang L] [--sandbox]
+  hyb update                   update the Claude Code plugin (runs Claude Code's own updater)
+"""
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+
+from . import hooks, report, store, units
+from . import lines as L
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+TUTORIAL_DIR = os.path.join(_HERE, "tutorials")
+PLUGIN_ROOT = os.path.dirname(_HERE)
+
+
+def _project_root(cwd):
+    """Git top level if inside a repository, else cwd."""
+    path = os.path.abspath(cwd)
+    probe = path
+    while True:
+        if os.path.exists(os.path.join(probe, ".git")):
+            return probe
+        parent = os.path.dirname(probe)
+        if parent == probe:
+            return path
+        probe = parent
+
+
+def cmd_hook(args):
+    try:
+        raw = "" if sys.stdin.isatty() else sys.stdin.read()
+        payload = json.loads(raw) if raw.strip() else {}
+        if not isinstance(payload, dict):
+            payload = {}
+        out = hooks.handle(args.agent, args.event, payload)
+        if out is not None:
+            print(json.dumps(out, ensure_ascii=False))
+    except Exception:
+        pass  # a hook must never block the agent
+    return 0
+
+
+def cmd_init(args):
+    root = _project_root(os.getcwd())
+    cfg, created = store.init(root, handle=args.handle, language=args.lang)
+    msg = L.locale(cfg["language"])["cli"]["init_done" if created else "init_exists"]
+    print(msg.format(path=store.hyb_dir(root), since=cfg["since"]))
+    return 0
+
+
+def cmd_line(args):
+    root = store.find_root(os.getcwd())
+    if root is None:
+        print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
+        return 1
+    cfg = store.load_config(root)
+    key = L.SHORTCUTS[args.cmd]
+    text = " ".join(args.text)
+    session = "cli"
+    unit, missing = units.target(root, session, [key], args.unit, text[:40])
+    loc = L.locale(cfg["language"])
+    if missing:
+        print(loc["messages"]["unit_not_found"].format(unit=missing), file=sys.stderr)
+        return 1
+    record = {"key": key, "text": text, "lang": None, "ts": store.iso(store.now()),
+              "prompt_id": None, "source": "cli"}
+    closed = units.add_lines(root, unit, [record])
+    store.touch_last_line(root)
+    store.append_event(root, session, {"type": "lines_saved", "unit": unit["id"], "keys": [key],
+                                       "closed": closed, "via": "cli"})
+    print(loc["cli"]["recorded"].format(label=loc["labels"][key], unit=unit["id"],
+                                        closed=loc["messages"]["closed"] if closed else ""))
+    return 0
+
+
+def cmd_report(args):
+    root = store.find_root(os.getcwd())
+    if root is None:
+        print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
+        return 1
+    print(report.build(root, days=args.days))
+    return 0
+
+
+def _lang(args):
+    if getattr(args, "lang", None):
+        return args.lang
+    root = store.find_root(os.getcwd())
+    return store.load_config(root)["language"] if root else "en"
+
+
+def help_text(lang):
+    loc = L.locale(lang)
+    h = loc["help"]
+    short = {key: s for s, key in L.SHORTCUTS.items()}
+    rows = [(short[k] + ":", loc["prefixes"][k][0] + ":", h["when"][k]) for k in L.KEYS]
+    width = max(len(r[1]) for r in rows)
+    out = [h["title"]]
+    out += ["  %s  %s  %s" % (s, full.ljust(width), when) for s, full, when in rows]
+    out += ["  " + h["unit_ref"], "  " + h["challenge"], "", h["example_title"]]
+    out += ["  " + line for line in h["example"]]
+    out += ["", h["commands"], h["coming"]]
+    return "\n".join(out)
+
+
+def cmd_help(args):
+    print(help_text(_lang(args)))
+    return 0
+
+
+def load_tutorials(lang):
+    """{name: {"title", "body"}} from hyb/tutorials/<lang>.md, or None if missing."""
+    path = os.path.join(TUTORIAL_DIR, lang + ".md")
+    if not os.path.isfile(path):
+        return None
+    sections, current = {}, None
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("## "):
+                name, _, title = line[3:].strip().partition(" — ")
+                current = name
+                sections[name] = {"title": title, "body": []}
+            elif current:
+                sections[current]["body"].append(line.rstrip("\n"))
+    return sections
+
+
+def cmd_tutorial(args):
+    lang = _lang(args)
+    t = L.locale(lang)["tutorial"]
+    if args.sandbox:
+        path = tempfile.mkdtemp(prefix="hyb-practice-")
+        store.init(path, language=lang)
+        print(t["sandbox_done"].format(path=path, plugin=PLUGIN_ROOT))
+        return 0
+    sections = load_tutorials(lang)
+    if sections is None:
+        print(t["fallback"])
+        sections = load_tutorials("en")
+    if not args.name:
+        print(t["list_title"])
+        for name, sec in sections.items():
+            print("  %-12s %s" % (name, sec["title"]))
+        return 0
+    if args.name not in sections:
+        print(t["unknown"].format(name=args.name), file=sys.stderr)
+        return 1
+    sec = sections[args.name]
+    print("# " + sec["title"])
+    print("\n".join(sec["body"]).strip())
+    return 0
+
+
+def _root_or_fail():
+    root = store.find_root(os.getcwd())
+    if root is None:
+        print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
+    return root
+
+
+def cmd_challenge(args):
+    """For hosts without hooks and for /hyb:challenge: print the challenge for the agent."""
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    lang = store.load_config(root)["language"]
+    out, unit = hooks.challenge_request(root, "cli", args.unit, " ".join(args.focus), None, lang)
+    if unit is None:
+        print(out["systemMessage"], file=sys.stderr)
+        return 1
+    print(L.locale(lang)["cli"]["challenge_cli"])
+    print(out["hookSpecificOutput"]["additionalContext"])
+    return 0
+
+
+def cmd_idle(args):
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    cfg = store.load_config(root)
+    reason = " ".join(args.reason)
+    store.append_event(root, "cli", {"type": "idle_" + args.answer, "reason": reason})
+    if args.answer == "stop":
+        cfg["paused"] = store.iso(store.now())
+        store.save_config(root, cfg)
+    print(L.locale(cfg["language"])["cli"]["idle_%s_done" % args.answer])
+    return 0
+
+
+def cmd_resume(args):
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    cfg = store.load_config(root)
+    cfg["paused"] = None
+    store.save_config(root, cfg)
+    store.append_event(root, "cli", {"type": "resumed"})
+    print(L.locale(cfg["language"])["cli"]["resumed"])
+    return 0
+
+
+def cmd_update(args):
+    """Run Claude Code's own plugin updater for hyb. Codex and Antigravity: print the steps only."""
+    import shutil
+    import subprocess
+    t = L.locale(_lang(args))["cli"]
+    with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as fh:
+        market = json.load(fh)["name"]
+    if not shutil.which("claude"):
+        print(t["update_no_claude"], file=sys.stderr)
+        print(t["update_others"].format(market=market))
+        return 1
+    for cmd in (["claude", "plugin", "marketplace", "update", market],
+                ["claude", "plugin", "update", "hyb@" + market]):
+        print(t["update_running"].format(cmd=" ".join(cmd)), flush=True)
+        try:
+            code = subprocess.run(cmd, stdin=subprocess.DEVNULL, timeout=180).returncode
+        except subprocess.TimeoutExpired:
+            code = "timeout"
+        if code != 0:
+            print(t["update_failed"].format(code=code), file=sys.stderr)
+            return 1
+    print(t["update_done"])
+    print(t["update_others"].format(market=market))
+    return 0
+
+
+def cmd_install(args):
+    from . import install
+    lang = _lang(args)
+    t = L.locale(lang)["install"]
+    if args.host == "claude":
+        print(t["claude"])
+        return 0
+    if "plugin_" + args.host in t and not args.write:
+        print(t["plugin_" + args.host].format(repo=PLUGIN_ROOT) + "\n")
+    try:
+        path, changed, backup = install.install(args.host, args.scope, os.getcwd(), write=args.write)
+    except install.BadConfig as exc:
+        print(t["bad_config"].format(error=exc), file=sys.stderr)
+        return 1
+    if not changed:
+        print(t["already"].format(path=path))
+    elif not args.write:
+        print(t["plan"].format(path=path, entry=json.dumps(install.entry(args.host), ensure_ascii=False, indent=2)))
+    else:
+        print(t["written"].format(path=path, backup=backup or "-"))
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="hyb", description="harness-your-brain")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("hook", help="run as an agent hook")
+    p.add_argument("agent")
+    p.add_argument("event")
+    p.set_defaults(fn=cmd_hook)
+
+    p = sub.add_parser("init", help="start using hyb in this project")
+    p.add_argument("--handle", default="")
+    p.add_argument("--lang", default="en", choices=L.LANGS)
+    p.set_defaults(fn=cmd_init)
+
+    for short in L.SHORTCUTS:
+        p = sub.add_parser(short, help="record a %s line" % L.SHORTCUTS[short])
+        p.add_argument("text", nargs="+")
+        p.add_argument("--unit", default=None)
+        p.set_defaults(fn=cmd_line)
+
+    p = sub.add_parser("report", help="what was recorded")
+    p.add_argument("--days", type=int, default=None)
+    p.set_defaults(fn=cmd_report)
+
+    p = sub.add_parser("help", help="the lines and shortcuts at a glance")
+    p.add_argument("--lang", default=None, choices=L.LANGS)
+    p.set_defaults(fn=cmd_help)
+
+    p = sub.add_parser("tutorial", help="walk through one task with example lines")
+    p.add_argument("name", nargs="?")
+    p.add_argument("--lang", default=None, choices=L.LANGS)
+    p.add_argument("--sandbox", action="store_true", help="make a throwaway practice folder")
+    p.set_defaults(fn=cmd_tutorial)
+
+    p = sub.add_parser("challenge", help="ask the agent for the other side of your p:/o:")
+    p.add_argument("focus", nargs="*")
+    p.add_argument("--unit", default=None)
+    p.set_defaults(fn=cmd_challenge)
+
+    p = sub.add_parser("idle", help="answer hyb's question after a quiet stretch")
+    p.add_argument("answer", choices=["stop", "slipped"])
+    p.add_argument("reason", nargs="*")
+    p.set_defaults(fn=cmd_idle)
+
+    p = sub.add_parser("resume", help="turn hyb back on in this project")
+    p.set_defaults(fn=cmd_resume)
+
+    p = sub.add_parser("update", help="update the Claude Code plugin (runs Claude Code's own updater)")
+    p.add_argument("--lang", default=None, choices=L.LANGS)
+    p.set_defaults(fn=cmd_update)
+
+    p = sub.add_parser("install", help="add hyb's hook to another agent's config (dry run unless --write)")
+    p.add_argument("host", choices=sorted(["claude", "codex", "gemini", "antigravity"]))
+    p.add_argument("--scope", choices=["user", "project"], default="user")
+    p.add_argument("--write", action="store_true")
+    p.add_argument("--lang", default=None, choices=L.LANGS)
+    p.set_defaults(fn=cmd_install)
+
+    args = parser.parse_args(argv)
+    return args.fn(args)

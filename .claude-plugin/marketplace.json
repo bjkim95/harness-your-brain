@@ -1,0 +1,14 @@
+{
+  "name": "harness-your-brain",
+  "owner": {
+    "name": "bjkim95"
+  },
+  "description": "hyb: keeps your own prediction, understanding and unchecked lines when agents do the work.",
+  "plugins": [
+    {
+      "name": "hyb",
+      "source": "./",
+      "description": "Saves the lines you type at the top of a prompt (p: o: i: u: s:), confirms they came from you, and asks the agent for a report you can check."
+    }
+  ]
+}

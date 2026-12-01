@@ -1,0 +1,11 @@
+{
+  "hyb": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "timeout": 10,
+        "command": "[ -f ./bin/hyb ] || exit 0; python3 -I ./bin/hyb hook antigravity PreInvocation || exit 0"
+      }
+    ]
+  }
+}
