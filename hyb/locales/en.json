@@ -50,7 +50,8 @@
     "notice_quiet": "hyb: your last line in this project was {days} days ago. When you hand over work you will judge, start with p:. To pause hyb here: hyb idle stop \"reason\".",
     "inject_nudge_strict": "hyb (strict mode): this message has no prediction line. If it hands you work whose result the user will have to judge (running an experiment, analysing data, comparing methods, checking a claim or a source, a proof step), do not start it until the user has written a line; \"go ahead\" alone is not enough in strict mode. In one line that starts with `hyb:`, ask for it and give the exact text to type: `p: (what you expect)`, or to skip, `s: (why)`. Do not suggest what the expectation could be, not even as an example. Simple edits, questions and searches go ahead without asking.",
     "strict_block": "hyb strict: this command runs an experiment or an analysis, and the user has not written a line for this work yet. Do not try another way to run it. Tell the user in one line that starts with `hyb:`: \"Before I run it, write what you expect in one line: `p: (your expectation)`. To skip: `s: (why)`.\" Run it after they reply with that line.",
-    "strict_protect": "hyb strict: only the user changes hyb's mode or its .hyb/ records. Do not try another way; if the user wants a change, they type the hyb command in the chat."
+    "strict_protect": "hyb strict: only the user changes hyb's mode or its .hyb/ records. Do not try another way; if the user wants a change, they type the hyb command in the chat.",
+    "receipt_seen": "hyb: receipt noted (unit {short}). Once you have read the result, finish it with the one limit you carry: u: #{short} …"
   },
   "report": {
     "title": "hyb report",

@@ -160,6 +160,11 @@ def user_prompt_submit(payload, env=None, host="claude"):
     cfg = store.load_config(root)
     session = payload.get("session_id") or "nosession"
     found = []
+    if payload.get("last_assistant_message"):  # Antigravity: the previous reply, if Stop missed it
+        try:
+            probe.record_receipt(root, session, payload)
+        except Exception:
+            pass
     try:
         relayed = L.is_relayed(prompt) or (
             cfg.get("prompt_source") == "human-pane" and env.get("HYB_HUMAN_PANE") != "1")
@@ -420,14 +425,26 @@ def pre_tool_use(payload):
     return None
 
 
+def _receipt_hint(root, checks, payload):
+    """After a receipt: the line the user writes once they have read the result (nothing to remember)."""
+    marks = probe.MARK.findall(payload.get("last_assistant_message") or "")
+    unit = store.load_unit(root, marks[-1]) if checks is not None and marks else None
+    if not unit or unit["status"] != "open" or any(l["key"] == "unchecked" for l in unit.get("lines", [])):
+        return None
+    return {"systemMessage": _msg(store.load_config(root)["language"], "receipt_seen", short=unit["id"][-4:])}
+
+
 def stop(payload):
-    """Confirm the source of lines saved earlier in this session, and note any receipt. Prints nothing."""
+    """Confirm the source of lines saved earlier in this session, and note any receipt. The only output is
+    a line for the user after a receipt."""
     root = store.find_root(payload.get("cwd") or os.getcwd())
     if root is None:
         return None
     session = payload.get("session_id") or "nosession"
+    hint = None
     try:
-        probe.record_receipt(root, session, payload)  # before the early return: a receipt can come any turn
+        checks = probe.record_receipt(root, session, payload)  # before the early return: any turn
+        hint = _receipt_hint(root, checks, payload)
         probe.record_nudge(root, session, payload)
     except Exception as exc:  # the record-only probe must never cost the source check below
         try:
@@ -437,7 +454,7 @@ def stop(payload):
     try:
         pending = store.load_session(root, session).get("pending", {})
         if not pending:
-            return None
+            return hint
         done = []
         for prompt_id, info in list(pending.items()):
             origin = provenance.lookup_origin(info.get("transcript_path") or payload.get("transcript_path"),
@@ -461,7 +478,7 @@ def stop(payload):
             store.append_event(root, session, {"type": "hook_error", "event": "Stop", "error": repr(exc)})
         except Exception:
             pass
-    return None
+    return hint
 
 
 def handle(host, event, raw):
@@ -472,7 +489,7 @@ def handle(host, event, raw):
     kind = hosts.kind_of(host, event)
     out = None
     try:
-        payload = hosts.normalize(host, raw) if kind else None
+        payload = hosts.normalize(host, raw, kind) if kind else None
         if payload is not None:
             if kind == "prompt":
                 out = user_prompt_submit(payload, host=host)

@@ -6,6 +6,25 @@
         "timeout": 10,
         "command": "[ -f ./bin/hyb ] || exit 0; python3 -I ./bin/hyb hook antigravity PreInvocation || exit 0"
       }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "timeout": 10,
+        "command": "[ -f ./bin/hyb ] || exit 0; python3 -I ./bin/hyb hook antigravity Stop || exit 0"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "IN=$(cat); d=$(printf '%s' \"$IN\" | grep -o '\"cwd\"[[:space:]]*:[[:space:]]*\"[^\"]*\"' | head -n 1 | sed 's/.*\"\\([^\"]*\\)\"$/\\1/'); [ -n \"$d\" ] || exit 0; while [ -n \"$d\" ] && [ ! -f \"$d/.hyb/strict\" ]; do d=\"${d%/*}\"; done; [ -n \"$d\" ] || exit 0; [ -f ./bin/hyb ] || exit 0; printf '%s' \"$IN\" | python3 -I ./bin/hyb hook antigravity PreToolUse || exit 0"
+          }
+        ]
+      }
     ]
   }
 }

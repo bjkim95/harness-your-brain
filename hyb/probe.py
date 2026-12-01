@@ -47,16 +47,22 @@ def _rule(token):
     return None
 
 
+REMOTE_LINE = re.compile(r"\[remote\]", re.I)
+HOST_PATH = re.compile(r"^[A-Za-z0-9_.-]{2,}:/")  # gpu01:/data/... lives on another machine
+
+
 def paths_in(text):
-    """[(token, rule)] in order of appearance, `[path]`-tagged items first."""
+    """[(token, rule)] in order of appearance, `[path]`-tagged items first. Files on another machine
+    (a `[remote]` item, or `host:/path`) cannot be checked here and are left out."""
     found = {}
     for m in TAGGED.finditer(text):
         token = _clean(m.group(1))
-        if token and not token.startswith(".hyb") and "://" not in token:
+        if token and not token.startswith(".hyb") and "://" not in token and not HOST_PATH.match(token):
             found.setdefault(token, "tagged")
-    for raw in text.replace("`", " ").split():
+    local = "\n".join(l for l in text.splitlines() if not REMOTE_LINE.search(l))
+    for raw in local.replace("`", " ").split():
         token = _clean(raw)
-        rule = _rule(token)
+        rule = None if HOST_PATH.match(token) else _rule(token)
         if rule:
             found.setdefault(token, rule)
     return list(found.items())[:MAX_PATHS]
