@@ -64,7 +64,7 @@ def _target(root, ref):
 
 def latest_closed(every):
     """The latest finished unit with a prediction (a result worth taking out); else any finished one."""
-    closed = [u for u in every if u and u["status"] == "closed"]
+    closed = [u for u in every if u and u["status"] == "closed" and not units.is_skip(u)]
     predicted = [u for u in closed if any(l["key"] == "predict" for l in u.get("lines", []))]
     pool = predicted or closed
     return max(pool, key=lambda u: u.get("closed_at", "")) if pool else None
@@ -106,7 +106,7 @@ def promote(root, ref=None, choices=()):
     if pending:
         out += ["", t["promote_missing"].format(nums=", ".join(map(str, pending)))]
         return "\n".join(out), None
-    record = {"ts": store.iso(store.now()),
+    record = {"ts": store.iso(store.now()), "n_lines": len(unit.get("lines", [])),
               "limits": [{"text": text, "from": where[5:], "decision": decided[i][0], "reason": decided[i][1]}
                          for i, (text, where) in enumerate(limits, 1)]}
     held = [i for i in decided if decided[i][0] == "hold"]
@@ -144,12 +144,15 @@ def candidates(root):
         if not unit or not unit.get("lines"):
             continue
         first = unit["lines"][0]
-        when = unit.get("closed_at") or unit["opened_at"]
-        if unit["status"] == "open" and first["key"] == "skip":
+        when = unit["opened_at"]
+        later_u = lambda start: any(l["key"] == "unchecked" for l in unit["lines"][start:])  # by order, not time
+        if units.is_skip(unit) and not later_u(1):
             out.append((unit["id"], unit, "revisit_skip", "s: " + first["text"], when))
         elif units.is_expired(unit, cfg["unit_expiry"], now):
             out.append((unit["id"], unit, "revisit_expired", "%s: %s" % (first["key"][0], first["text"]), when))
-        for p in unit.get("promotions", []):
+        for p in unit.get("promotions", [])[-1:]:  # the latest decision; an earlier one was redone
+            if "n_lines" in p and later_u(p["n_lines"]):  # a u: #id written after it answers what was left out
+                continue
             for n, limit in enumerate(p["limits"], 1):
                 if limit["decision"] == "omit":
                     out.append(("%s#%d" % (unit["id"], n), unit, "revisit_omitted",
@@ -170,8 +173,11 @@ def revisit(root, drop=None):
     items = candidates(root)
     if not items:
         return t["revisit_empty"]
-    shown = items[:REVISIT_AT_ONCE]
-    state["shown"] = sorted(set(state["shown"]) | {c[1]["id"] for c in shown})
+    seen = set(state["shown"])
+    if all(c[0] in seen for c in items):
+        seen = set()  # everything has been shown once: start over
+    shown = ([c for c in items if c[0] not in seen] + [c for c in items if c[0] in seen])[:REVISIT_AT_ONCE]
+    state["shown"] = sorted(seen | {c[0] for c in shown})  # the next `hyb revisit` shows the next ones
     store.write_json(store.hyb_dir(root, "revisit.json"), state)
     out = [t["revisit_title"].format(n=len(shown), total=len(items))]
     for key, unit, kind, text, _ in shown:

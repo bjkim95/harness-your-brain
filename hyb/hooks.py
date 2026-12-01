@@ -5,6 +5,7 @@ import datetime
 import difflib
 import os
 import re
+import secrets
 import shlex
 
 from . import hosts
@@ -15,7 +16,7 @@ INJECT_RECEIPT_KEYS = ("predict", "otherwise")
 # `hyb <command>` typed as the whole message runs here, so it works the same in every agent.
 # update and install are left out: they take longer than a hook may run.
 CHAT_COMMANDS = ("init", "report", "show", "help", "tutorial", "challenge", "promote", "revisit", "mode", "off",
-                 "on", "idle", "resume")
+                 "on", "idle", "resume", "undo", "version")
 TERMINAL_ONLY = ("update", "install", "p", "o", "m", "u", "s")
 DEDUP_SECONDS = 20  # Antigravity: the same input again within this time is the host calling twice
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
@@ -127,6 +128,16 @@ def _chat(argv, payload, env):
         return {"_command": "hyb " + " ".join(argv), "_output": text}
     if root is not None and payload.get("prompt_id") and not store.claim_once(root, "cmd-" + payload["prompt_id"]):
         return {}
+    if root is not None and not payload.get("prompt_id") and payload.get("dedup_key"):  # Antigravity calling twice
+        state = store.load_session(root, payload.get("session_id") or "nosession")
+        at = state.get("cmd_at")
+        if state.get("cmd_key") == payload["dedup_key"] and at and \
+                store.now() - datetime.datetime.fromisoformat(at) < datetime.timedelta(seconds=DEDUP_SECONDS):
+            return {}
+        state["cmd_key"], state["cmd_at"] = payload["dedup_key"], store.iso(store.now())
+        store.write_json(store.session_path(root, payload.get("session_id") or "nosession"), state)
+    if name == "undo" and root is not None:  # this session's last message, not the project's
+        return {"_command": "hyb undo", "_output": undo(root, payload.get("session_id") or "nosession")}
     _, text = cli.run_captured(argv, cwd)
     return {"_command": "hyb " + " ".join(argv), "_output": text.strip()}
 
@@ -166,6 +177,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
         except Exception:
             pass
     try:
+        payload = dict(payload, _seq=_count_message(root, session, payload))
         relayed = L.is_relayed(prompt) or (
             cfg.get("prompt_source") == "human-pane" and env.get("HYB_HUMAN_PANE") != "1")
         if relayed:
@@ -212,17 +224,23 @@ def user_prompt_submit(payload, env=None, host="claude"):
         rest = [f for f in records if f not in closers]
         opens = any(f[0] in units.OPENS_NEW for f in rest)
         batches = [closers, rest] if closers and opens else [records]
-        saved, unit = [], None
+        saved, unit, failed = [], None, False
         for batch in batches:
             if not batch:
                 continue
-            out, unit = _save(root, cfg, session, payload, batch, request, host, lang, hold=hold)
-            if unit is None:
-                return _merge(*notes, out)  # e.g. unknown unit reference: nothing else happens
+            out, got = _save(root, cfg, session, payload, batch, request, host, lang, hold=hold)
             saved.append(out)
+            if got is None:
+                failed = True  # e.g. an unknown #id or an unclear u:; the other batch still counts
+            else:
+                unit = got
+        if failed and unit is None:
+            if not request.strip() and not procedures:  # nothing else to do: a one-line reply, no new work
+                saved.append(_out(None, _msg(lang, "inject_not_saved")))
+            return _merge(*notes, *saved)
         if records:
             store.touch_last_line(root)
-        if closers and not opens and not request.strip() and not procedures:
+        if closers and not opens and not failed and not request.strip() and not procedures:
             notes.append(_out(None, _msg(lang, "inject_closing", unit=unit["id"])))
         if hold:
             notes.append(_out(None, _msg(lang, "challenge_hold")))
@@ -239,12 +257,84 @@ def user_prompt_submit(payload, env=None, host="claude"):
         return None
 
 
+def _count_message(root, session, payload):
+    """Number this session's messages (strict and the challenge window count in messages). A second
+    delivery of the same message is not counted again."""
+    state = store.load_session(root, session)
+    key = payload.get("prompt_id") or payload.get("dedup_key")
+    at = state.get("seq_at")
+    again = key and state.get("seq_key") == key and (
+        payload.get("prompt_id") or (at and store.now() - datetime.datetime.fromisoformat(at) <
+                                     datetime.timedelta(seconds=DEDUP_SECONDS)))
+    if not again:
+        state["seq"] = state.get("seq", 0) + 1
+        state["seq_key"], state["seq_at"] = key, store.iso(store.now())
+        store.write_json(store.session_path(root, session), state)
+    return state.get("seq", 0)
+
+
+def remember_save(root, session, payload, unit, save_id, keys, fresh, closed, late=False):
+    """What `hyb undo` takes back (this message's lines), and what strict and u: look at."""
+    state = store.load_session(root, session)
+    key = payload.get("prompt_id") or payload.get("dedup_key") or save_id
+    last = state.get("last_save") if (state.get("last_save") or {}).get("key") == key else None
+    entry = {"unit": unit["id"], "save": save_id, "keys": keys, "opened": fresh, "closed": closed,
+             "line_seq_before": state.get("line_seq") if last is None else last["line_seq_before"],
+             "last_unit_before": state.get("last_unit") if last is None else last["last_unit_before"]}
+    record = {"key": key, "session": session, "saves": (last or {}).get("saves", []) + [entry],
+              "line_seq_before": entry["line_seq_before"], "last_unit_before": entry["last_unit_before"]}
+    state["last_save"] = record
+    if fresh:
+        state["last_unit"] = unit["id"]
+    if not late and any(k in units.OPENS_NEW for k in keys):
+        state["line_seq"] = payload.get("_seq", state.get("seq", 0))
+    store.write_json(store.session_path(root, session), state)
+    store.write_json(store.hyb_dir(root, "last_save.json"), record)
+
+
+def undo(root, session=None):
+    """Take back the lines saved by the last message (of this session, or of the project from a terminal)."""
+    lang = store.load_config(root)["language"]
+    record = (store.load_session(root, session).get("last_save") if session else
+              store.read_json(store.hyb_dir(root, "last_save.json"), None))
+    if not record or record.get("undone"):
+        return _msg(lang, "undo_nothing")
+    done = units.undo(root, record["saves"])
+    state = store.load_session(root, record["session"])
+    if (state.get("last_save") or {}).get("key") == record["key"]:
+        state["line_seq"], state["last_unit"] = record["line_seq_before"], record["last_unit_before"]
+        state["last_save"] = dict(record, undone=True)
+        store.write_json(store.session_path(root, record["session"]), state)
+    store.write_json(store.hyb_dir(root, "last_save.json"), dict(record, undone=True))
+    store.append_event(root, session or "cli", {"type": "undo", "units": [u for u, _, _ in done]})
+    loc = L.locale(lang)
+    parts = ["%s → %s%s" % (", ".join(dict.fromkeys(loc["labels"][k] for k in keys)), uid,
+                            loc["messages"]["undo_gone"] if gone else "") for uid, keys, gone in done]
+    return _msg(lang, "undo_done", what="; ".join(parts))
+
+
+def _unclear_u(lang, found, choices):
+    """A u: without #id and no obvious unit: save nothing, hand over the lines to pick from."""
+    text = next((b for k, _, b, _ in found if k == "unchecked"), "")
+    if not choices:
+        return {"systemMessage": _msg(lang, "u_nothing_open")}
+    rows = ["  u: #%s %s   (%s)" % (u["id"][-4:], text, u.get("title", "")) for u in choices]
+    return {"systemMessage": _msg(lang, "u_unclear") + "\n" + "\n".join(rows)}
+
+
 def _save(root, cfg, session, payload, found, request, host, lang, hold=False):
     """Save record lines. Returns (output, unit); unit is None when nothing was saved."""
     confirms = hosts.HOSTS.get(host, {}).get("confirms_source", False)
     keys = [k for k, _, _, _ in found]
     ref = next((r for _, _, _, r in found if r), None)
-    unit, missing = units.target(root, session, keys, ref, _title(request, found))
+    seq = payload.get("_seq")
+    if "unchecked" in keys and not ref and not any(k in units.OPENS_NEW for k in keys):
+        unit, choices = units.pick_for_u(root, session)
+        if unit is None:
+            return _unclear_u(lang, found, choices), None
+        missing = None
+    else:
+        unit, missing = units.target(root, session, keys, ref, _title(request, found), seq=seq)
     if missing:
         store.append_event(root, session, {"type": "unit_not_found", "ref": missing})
         return {"systemMessage": _msg(lang, "unit_not_found", unit=missing)}, None
@@ -259,10 +349,12 @@ def _save(root, cfg, session, payload, found, request, host, lang, hold=False):
     ts = store.iso(store.now())
     source = "unverified" if confirms else "unconfirmable"
     had = {l["key"] for l in unit.get("lines", [])}
+    fresh = not unit.get("lines")
+    save_id = secrets.token_hex(4)  # what `hyb undo` takes back: two saves can share a second
     records = []
     for k, lg, body, _ in found:
         rec = {"key": k, "text": body, "lang": lg, "ts": ts, "prompt_id": prompt_id,
-               "source": source, "host": host}
+               "source": source, "host": host, "save": save_id}
         if late:
             rec["retro"] = True
         if k in INJECT_RECEIPT_KEYS and k in had:
@@ -271,6 +363,7 @@ def _save(root, cfg, session, payload, found, request, host, lang, hold=False):
             rec["after_challenge"] = bool(unit.get("challenged_at"))
         records.append(rec)
     closed = units.add_lines(root, unit, records)
+    remember_save(root, session, payload, unit, save_id, keys, fresh, closed, late)
 
     transcript = payload.get("transcript_path")
     if prompt_id and confirms:
@@ -288,7 +381,7 @@ def _save(root, cfg, session, payload, found, request, host, lang, hold=False):
     loc = L.locale(lang)
     labels = ", ".join(dict.fromkeys(loc["labels"][k] for k in keys))
     message = _msg(lang, "saved", labels=labels, unit=unit["id"], title=unit["title"]) + (
-        loc["messages"]["closed"] if closed else "")
+        loc["messages"]["closed"] if closed and "unchecked" in keys else "")
     inject = []
     if any(k in INJECT_RECEIPT_KEYS for k in keys) and not hold:  # with c:, the challenge comes first
         inject.append(_msg(lang, "inject_receipt", unit=unit["id"]))
@@ -318,6 +411,7 @@ def challenge_request(root, session, ref, focus, unit, lang):
     angle = loc["messages"]["challenge_focus"].format(focus=focus) if focus else ""
     context = _msg(lang, "inject_challenge", lines=quoted, focus=angle)
     unit["challenged_at"] = store.iso(store.now())
+    unit["challenged_seq"] = store.load_session(root, session).get("seq")
     store.save_unit(root, unit)
     store.append_event(root, session, {"type": "challenge", "unit": unit["id"], "focus": focus or wanted})
     message = _msg(lang, "challenge_saved", unit=unit["id"], short=unit["id"][-4:])
@@ -360,12 +454,13 @@ def _daily_notice(root, cfg, session, writing=False):
     lang = cfg["language"]
     limit = datetime.timedelta(days=cfg["unit_expiry"])
     live = [e for e in store.load_open_index(root)
-            if now - datetime.datetime.fromisoformat(e["opened_at"]) <= limit]
+            if now - datetime.datetime.fromisoformat(e["opened_at"]) <= limit and
+            not units.is_skip(store.load_unit(root, e["id"]))]  # a skip needs no u: (older .hyb folders)
     if live:
         oldest = min(live, key=lambda e: e["opened_at"])
         unit = store.load_unit(root, oldest["id"]) or {}
         days = (now - datetime.datetime.fromisoformat(oldest["opened_at"])).days
-        return {"systemMessage": _msg(lang, "notice_open", n=len(live), unit=oldest["id"],
+        return {"systemMessage": _msg(lang, "notice_open", n=len(live), unit=oldest["id"], short=oldest["id"][-4:],
                                       title=unit.get("title", ""), days=days)}
     quiet = (now - store.last_line_time(root, cfg)).days
     if not writing and cfg.get("idle_check") and quiet >= cfg["idle_check"]:  # a line now is the answer
@@ -382,19 +477,15 @@ def _nudge(cfg):
 
 
 # hyb's own controls and records: in strict mode only the user changes them
-HYB_CONTROL = re.compile(r"\bhyb\b[^\n;&|]*\b(mode|off|on|resume|idle)\b")
+HYB_CONTROL = re.compile(r"\bhyb\b[^\n;&|]*\b(mode|off|on|resume|idle|undo)\b")
 
 
 def _has_line(root, cfg, session):
-    """Has the user written a p: or s: for the work now open in this session?"""
-    limit = datetime.timedelta(days=cfg["unit_expiry"])
-    for entry in store.load_open_index(root):
-        if entry.get("session") != session or store.now() - datetime.datetime.fromisoformat(entry["opened_at"]) > limit:
-            continue
-        unit = store.load_unit(root, entry["id"]) or {}
-        if any(l["key"] in ("predict", "skip") for l in unit.get("lines", [])):
-            return True
-    return False
+    """Did the user write a p: or s: in this message or the one before (one question back from the agent)?
+    Counted in messages, not days: one line used to open the gate for the whole session."""
+    state = store.load_session(root, session)
+    at = state.get("line_seq")
+    return at is not None and 0 <= state.get("seq", 0) - at <= 1
 
 
 def pre_tool_use(payload):

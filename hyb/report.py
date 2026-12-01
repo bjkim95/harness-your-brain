@@ -121,7 +121,7 @@ def build(root, days=None, now=None, detail=False):
     expiry = cfg["unit_expiry"]
     expired = [u for u in all_units if units.is_expired(u, expiry, now)]
     live = [u for u in all_units if u["status"] == "open" and u not in expired]
-    skips = [u for u in live if u["lines"] and u["lines"][0]["key"] == "skip"]
+    skips = [u for u in all_units if units.is_skip(u)]  # finished when written (older ones may be open)
     waiting = sorted((u for u in live if u not in skips), key=lambda u: u["opened_at"])
     recent = [e for e in events if e.get("ts") and _ts(e["ts"]) >= start]
     verdicts, missing = {}, []
@@ -137,13 +137,14 @@ def build(root, days=None, now=None, detail=False):
         age = (now - _ts(u["opened_at"])).days
         left = expiry - age
         needs.append("  ● %s  %3dd  %s" % (u["id"], age, _lead(u)))
-        needs.append(pad + (t["expires_soon"].format(left=left) if left <= 3 else t["no_u"]))
+        needs.append(pad + (t["expires_soon"] if left <= 3 else t["no_u"]).format(left=left, short=u["id"][-4:]))
     for uid, path in missing[-5:]:
         needs += ["  ● " + path, pad + t["missing_path"].format(unit=uid)]
     if needs:
         out += ["", t["needs"]] + needs
 
-    closed = [u for u in all_units if u["status"] == "closed" and _ts(u.get("closed_at")) and _ts(u["closed_at"]) >= start]
+    closed = [u for u in all_units if u["status"] == "closed" and not units.is_skip(u) and
+              _ts(u.get("closed_at")) and _ts(u["closed_at"]) >= start]
     if closed:
         out += ["", t["closed_title"]]
         for u in sorted(closed, key=lambda u: u["closed_at"]):

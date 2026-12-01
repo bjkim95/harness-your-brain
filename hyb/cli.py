@@ -14,6 +14,7 @@ import contextlib
 import io
 import json
 import os
+import secrets
 import sys
 import tempfile
 
@@ -81,9 +82,15 @@ def cmd_line(args):
     if missing:
         print(loc["messages"]["unit_not_found"].format(unit=missing), file=sys.stderr)
         return 1
+    if cfg.get("paused"):  # the same answer as in the chat: off means nothing is recorded
+        print(L.locale(cfg["language"])["messages"]["paused"], file=sys.stderr)
+        return 1
+    save_id = secrets.token_hex(4)
+    fresh = not unit.get("lines")
     record = {"key": key, "text": text, "lang": None, "ts": store.iso(store.now()),
-              "prompt_id": None, "source": "cli"}
+              "prompt_id": None, "source": "cli", "save": save_id}
     closed = units.add_lines(root, unit, [record])
+    hooks.remember_save(root, session, {}, unit, save_id, [key], fresh, closed)
     store.touch_last_line(root)
     store.append_event(root, session, {"type": "lines_saved", "unit": unit["id"], "keys": [key],
                                        "closed": closed, "via": "cli"})
@@ -264,6 +271,21 @@ def cmd_idle(args):
     return 0
 
 
+def cmd_undo(args):
+    """Take back the lines the last message saved (from a terminal: the project's last save)."""
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    print(hooks.undo(root))
+    return 0
+
+
+def cmd_version(args):
+    from . import __version__
+    print("hyb " + __version__)
+    return 0
+
+
 def cmd_mode(args):
     root = _root_or_fail()
     if root is None:
@@ -327,7 +349,9 @@ def cmd_install(args):
 
 
 def build_parser():
+    from . import __version__
     parser = argparse.ArgumentParser(prog="hyb", description="harness-your-brain")
+    parser.add_argument("--version", action="version", version="hyb " + __version__)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("hook", help="run as an agent hook")
@@ -402,6 +426,12 @@ def build_parser():
     p = sub.add_parser("update", help="update the Claude Code plugin (runs Claude Code's own updater)")
     p.add_argument("--lang", default=None, choices=L.LANGS)
     p.set_defaults(fn=cmd_update)
+
+    p = sub.add_parser("undo", help="take back the lines your last message saved")
+    p.set_defaults(fn=cmd_undo)
+
+    p = sub.add_parser("version", help="which hyb is running")
+    p.set_defaults(fn=cmd_version)
 
     p = sub.add_parser("install", help="add hyb's hook to another agent's config (dry run unless --write)")
     p.add_argument("host", choices=sorted(["claude", "codex", "gemini", "antigravity"]))

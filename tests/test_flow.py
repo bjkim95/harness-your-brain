@@ -64,7 +64,7 @@ class Promote(Base):
     def test_by_default_it_takes_the_latest_finished_work_with_a_prediction(self):
         uid = self.finished()
         self.say("s: deadline\nredraw", "s")
-        skip = store.load_open_index(self.proj)[-1]["id"]
+        skip = store.load_session(self.proj, "sess-a")["last_unit"]
         self.say("u: #%s axis range unchecked" % skip[-4:], "su")  # a skip closed later is not a result
         self.assertIn(uid, flow.promote(self.proj)[0])
 
@@ -93,14 +93,14 @@ class Revisit(Base):
 
     def test_drop_stops_showing_an_item(self):
         self.say("s: deadline\nredraw", "s1")
-        uid = store.load_open_index(self.proj)[-1]["id"]
+        uid = store.load_session(self.proj, "sess-a")["last_unit"]
         self.assertIn(uid, flow.revisit(self.proj))
         flow.revisit(self.proj, drop=uid[-4:])
         self.assertEqual(flow.revisit(self.proj), "미뤄 둔 것이 없습니다.")
 
     def test_a_prediction_cannot_be_written_after_the_result_but_a_limit_can(self):
         self.say("s: deadline\nredraw", "s1")
-        uid = store.load_open_index(self.proj)[-1]["id"]
+        uid = store.load_session(self.proj, "sess-a")["last_unit"]
         out = self.say("p: #%s it would change" % uid[-4:], "late-p")
         self.assertIn("결과 전에만", out["systemMessage"])
         self.say("u: #%s axis range unchecked" % uid[-4:], "late-u")

@@ -47,12 +47,13 @@ class ReviseAfterChallenge(TempProject):
         self.assertEqual([l["text"] for l in lines], ["first guess", "second guess"])
         self.assertTrue(lines[1]["revision"])
 
-    def test_once_the_work_has_a_receipt_a_new_p_is_new_work(self):
+    def test_a_p_written_later_is_new_work(self):
+        # Counted in messages, not by receipts: Codex and Antigravity did not record receipts, and a p:
+        # days later landed on the challenged work as a "revision".
         self.say("p: first guess\nrun it", "1")
         self.say("c:", "2")
-        uid = store.load_open_index(self.proj)[-1]["id"]
-        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: done\nhyb unit " + uid})
-        self.say("p: next thing\ndo it", "3")
+        self.say("thanks, go on", "3")
+        self.say("p: next thing\ndo it", "4")
         self.assertEqual(len(store.load_open_index(self.proj)), 2)
 
 

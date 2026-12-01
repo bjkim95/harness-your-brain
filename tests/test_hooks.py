@@ -85,11 +85,14 @@ class UnitLifecycle(TempProject):
         self.assertEqual(unit["status"], "closed")
         self.assertEqual([l["key"] for l in unit["lines"]], ["predict", "unchecked"])
 
-    def test_new_session_falls_back_to_most_recent_open_unit(self):
+    def test_a_u_from_another_window_is_not_guessed(self):
+        # It used to close the other window's work. Now nothing is saved and the user gets the line to send.
         hooks.user_prompt_submit(self.payload("p: A\n작업", session="old"))
         uid = saved_unit(self)
         out = hooks.user_prompt_submit(self.payload("u: x", prompt_id="pid-2", session="new"))
-        self.assertIn(uid, out["systemMessage"])  # the user is told where it went
+        self.assertIn("u: #%s x" % uid[-4:], out["systemMessage"])
+        self.assertEqual(store.load_unit(self.proj, uid)["status"], "open")
+        self.assertIn("한 줄로만", out["hookSpecificOutput"]["additionalContext"])  # no new work for the agent
 
     def test_explicit_unit_reference(self):
         hooks.user_prompt_submit(self.payload("p: A\n작업 A"))
@@ -99,12 +102,13 @@ class UnitLifecycle(TempProject):
         self.assertEqual(store.load_unit(self.proj, first)["status"], "closed")
 
     def test_skip_starts_a_new_unit_unless_one_is_named(self):
-        # `s:` is mostly "starting this task without a prediction", so it opens a unit.
+        # `s:` is mostly "starting this task without a prediction", so it opens a unit, which is finished
+        # at once: there is no prediction to compare, so it never waits for a u:.
         # Skipping a line of an already open unit needs `s: #id`.
         hooks.user_prompt_submit(self.payload("p: A\n작업 A"))
         first = saved_unit(self)
         hooks.user_prompt_submit(self.payload("s: 마감이라 예측 없이\n작업 B", prompt_id="pid-2"))
-        self.assertEqual(len(store.load_open_index(self.proj)), 2)
+        self.assertEqual([e["id"] for e in store.load_open_index(self.proj)], [first])
         hooks.user_prompt_submit(self.payload("s: #%s 결과 못 봄" % first[-4:], prompt_id="pid-3"))
         self.assertEqual([l["key"] for l in store.load_unit(self.proj, first)["lines"]], ["predict", "skip"])
 

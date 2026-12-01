@@ -1,0 +1,123 @@
+"""The rules users asked for after the 0.0.11 review: strict counts messages, a unclear u: is never
+guessed, a skip needs no u:, and the last message can be taken back. Fixtures are synthetic."""
+
+from hyb import flow, hooks, hosts, store
+from tests.helpers import TempProject
+
+
+class Base(TempProject):
+    def setUp(self):
+        super().setUp()
+        self.init()
+        self.n = 0
+
+    def say(self, text, session="sess-a", pid=None):
+        self.n += 1
+        return hooks.user_prompt_submit(self.payload(text, prompt_id=pid or "m%d" % self.n, session=session))
+
+    def run_tool(self, command, session="sess-a"):
+        raw = {"session_id": session, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": command}}
+        return hosts.render("claude", "tool", hooks.pre_tool_use(raw))
+
+
+class StrictCountsMessages(Base):
+    def setUp(self):
+        super().setUp()
+        self.run_cli("mode", "strict")
+
+    def test_a_line_covers_its_message_and_one_answer_to_the_agent_then_a_new_line_is_needed(self):
+        self.say("p: 3e-4 converges faster\ncompare the two")
+        self.assertIsNone(self.run_tool("python train.py"))
+        self.say("seed 0 only")  # the agent asked which seed
+        self.assertIsNone(self.run_tool("python train.py"))
+        self.say("now two more seeds")  # new work: a skip used to open the gate for 14 days
+        self.assertIsNotNone(self.run_tool("python train.py"))
+
+    def test_a_skip_is_no_longer_a_pass_for_the_whole_session(self):
+        self.say("s: smoke run\nrun it")
+        self.say("ok")
+        self.say("run the ablation")
+        self.assertIsNotNone(self.run_tool("python ablation.py"))
+
+    def test_the_same_message_delivered_twice_does_not_close_the_window(self):
+        self.say("p: x\nrun it", pid="same")
+        self.say("p: x\nrun it", pid="same")  # e.g. hyb installed two ways
+        self.say("go")
+        self.assertIsNone(self.run_tool("python train.py"))
+
+    def test_undo_takes_the_pass_back_and_the_agent_cannot_undo(self):
+        self.say("p: x\nrun it")
+        hooks.user_prompt_submit(self.payload("hyb undo", prompt_id="u1"))
+        self.assertIsNotNone(self.run_tool("python train.py"))
+        self.assertIn("사용자만", str(self.run_tool("python3 bin/hyb undo")))
+
+
+class UnclearU(Base):
+    def test_two_open_works_in_this_window_get_lines_to_pick_from(self):
+        self.say("p: A\nwork A")
+        self.say("p: B\nwork B")
+        out = self.say("u: one split only")
+        self.assertEqual(out["systemMessage"].count("u: #"), 2)
+        self.assertEqual(len(store.load_open_index(self.proj)), 2)  # nothing closed by guess
+
+    def test_after_a_skip_a_plain_u_does_not_land_on_the_older_prediction(self):
+        self.say("p: A\nwork A")
+        self.say("s: deadline\nwork B")
+        self.say("u: axis unchecked")
+        self.assertEqual(len(store.load_open_index(self.proj)), 1)
+
+    def test_an_unclear_u_next_to_a_p_still_saves_the_p(self):
+        self.say("p: A\nwork A", session="other")
+        out = self.say("u: one split only\np: B\nwork B")
+        self.assertIn("u: #", out["systemMessage"])
+        self.assertIn("hyb unit", out["hookSpecificOutput"]["additionalContext"])  # the receipt layout too
+        self.assertEqual(len(store.load_open_index(self.proj)), 2)
+
+    def test_the_one_open_work_of_this_window_is_obvious(self):
+        self.say("p: A\nwork A")
+        self.say("u: one split only")
+        self.assertEqual(store.load_open_index(self.proj), [])
+
+
+class Skips(Base):
+    def test_a_skip_never_waits_for_u_but_comes_back_in_revisit(self):
+        self.say("s: deadline\nredraw")
+        uid = store.load_session(self.proj, "sess-a")["last_unit"]
+        self.assertNotIn("systemMessage", self.say("hello", session="next-day") or {})  # no "open work" notice
+        self.assertIn(uid, flow.revisit(self.proj))
+        self.say("u: #%s axis range unchecked" % uid[-4:])
+        self.assertNotIn(uid, flow.revisit(self.proj))
+
+
+class Undo(Base):
+    def test_a_u_taken_back_reopens_the_work(self):
+        self.say("p: A\nwork A")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        self.say("u: one split only")
+        self.assertIn("되돌렸습니다", hooks.user_prompt_submit(self.payload("hyb undo", prompt_id="u1"))["_output"])
+        unit = store.load_unit(self.proj, uid)
+        self.assertEqual((unit["status"], [l["key"] for l in unit["lines"]]), ("open", ["predict"]))
+
+    def test_a_p_taken_back_removes_the_work_it_started_and_only_once(self):
+        self.say("p: typo\nwork")
+        self.assertIn("지움", self.run_cli("undo").stdout)
+        self.assertEqual(store.load_open_index(self.proj), [])
+        self.assertIn("되돌릴 줄이 없습니다", self.run_cli("undo").stdout)
+
+
+class RevisitPaging(Base):
+    def test_each_call_shows_the_next_few(self):
+        for i in range(5):
+            self.say("s: reason %d\nwork %d" % (i, i), session="s%d" % i)
+        first, second = flow.revisit(self.proj), flow.revisit(self.proj)
+        ids = lambda text: {l.split()[0] for l in text.splitlines() if l.startswith("  2")}
+        self.assertEqual(len(ids(first) | ids(second)), 5)
+
+    def test_answering_a_limit_left_out_takes_it_off_the_list(self):
+        self.say("p: A\nwork A")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        self.say("u: one split only")
+        flow.promote(self.proj, uid, ["1:생략:v2 only"])
+        self.assertIn(uid + "#1", flow.revisit(self.proj))
+        self.say("u: #%s the other splits come next paper" % uid[-4:])  # the line revisit hands over
+        self.assertEqual(flow.revisit(self.proj), "미뤄 둔 것이 없습니다.")
