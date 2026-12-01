@@ -188,7 +188,7 @@
     "state": "state",
     "omit": "omit",
     "hold": "hold",
-    "promote_missing": "Limit {nums} has no decision yet, or omit has no reason. Use the line above.",
+    "promote_missing": "Limit {nums} has no decision yet, or is omitted without a reason. Edit this line and send it:",
     "promote_held": "Held: limit {nums} is not ready, so nothing goes out. Recorded.",
     "promote_ask": "You left out limit {nums}. Would a reviewer read the claim differently if they knew it?",
     "promote_done": "Recorded. The agent will write text you can paste.",
@@ -204,6 +204,14 @@
     "p_after_result": "hyb: a prediction can only be written before the result, so this one was not saved. Write what you carry as u: #{short} instead.",
     "report_promote_hint": "Taking a result into a paper or slides: hyb promote {short}",
     "report_revisit_hint": "Deferred {n}: hyb revisit",
-    "revisit_answer": "    answer: u: #{short} (the limit you carry)   ·   stop showing: hyb revisit drop {key}"
+    "revisit_answer": "    answer: u: #{short} (the limit you carry)   ·   stop showing: hyb revisit drop {key}",
+    "promote_no_verdict": "(no verdict on record · once you decide, the agent checks the source first)",
+    "promote_choose_none": "Nothing to decide. To take it out as it is, send this line:",
+    "promote_bad_word": "Nothing was recorded: unknown decision {words}. Use {state} / {omit}:\"why\" / {hold}.",
+    "go": "go",
+    "reason": "why",
+    "promote_terminal": "(What the agent would have been asked, had you sent this in the chat:)",
+    "inject_promote_recheck": "hyb: the user is taking the result of unit {unit} \"{title}\" into text others will rely on (a paper, a report, slides). There is no verdict (receipt) on record for this work. First check the result again at its source and show the verdict and evidence in the receipt layout (Verdict / Evidence). Do not use the user's prediction (p:) as the result. If you cannot find where the result is, say so and do not write the text. Once checked, write text the user can paste, in the format they asked for (one sentence if they did not say), true to that verdict. State these limits in the text: {stated}. Do not add claims beyond the verdict and do not soften the limits chosen to be stated. After the text, name the sources in one line.",
+    "inject_promote_omitted": " Below the text, and not in it, list the limits left out with their reasons (for when a reviewer asks): {omitted}"
   }
 }

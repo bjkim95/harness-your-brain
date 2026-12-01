@@ -187,7 +187,7 @@
     "state": "명시",
     "omit": "생략",
     "hold": "보류",
-    "promote_missing": "제한 {nums}번에 아직 결정이 없거나 생략에 이유가 없습니다. 위의 줄을 쓰세요.",
+    "promote_missing": "제한 {nums}번에 아직 결정이 없거나 생략에 이유가 없습니다. 이 줄을 고쳐 보내세요:",
     "promote_held": "보류: 제한 {nums}번이 아직 준비되지 않아 내보내지 않습니다. 기록했습니다.",
     "promote_ask": "제한 {nums}번을 뺐습니다. 리뷰어가 이 제한을 알면 주장의 해석이 바뀔까요?",
     "promote_done": "기록했습니다. 에이전트가 붙여 넣을 문장을 씁니다.",
@@ -203,6 +203,14 @@
     "p_after_result": "hyb: 예측은 결과 전에만 쓸 수 있어서 저장하지 않았습니다. 안고 가는 한계라면 u: #{short}로 쓰세요.",
     "report_promote_hint": "결과를 논문이나 슬라이드로 옮길 때: hyb promote {short}",
     "report_revisit_hint": "미뤄 둔 것 {n}개: hyb revisit",
-    "revisit_answer": "    답하기: u: #{short} (안고 가는 한계)   ·   그만 보기: hyb revisit drop {key}"
+    "revisit_answer": "    답하기: u: #{short} (안고 가는 한계)   ·   그만 보기: hyb revisit drop {key}",
+    "promote_no_verdict": "(기록된 판정 없음 · 결정하면 에이전트가 원천부터 다시 확인합니다)",
+    "promote_choose_none": "정할 제한이 없습니다. 이대로 내보내려면 이 줄을 보내세요:",
+    "promote_bad_word": "모르는 결정어라 아무것도 기록하지 않았습니다: {words}. {state} / {omit}:\"이유\" / {hold} 중에서 쓰세요.",
+    "go": "진행",
+    "reason": "이유",
+    "promote_terminal": "(대화창에서 보냈다면 에이전트가 받았을 지시입니다:)",
+    "inject_promote_recheck": "hyb: 사용자가 unit {unit} \"{title}\"의 결과를 다른 사람이 의존할 글(논문, 보고서, 슬라이드)로 옮깁니다. 이 일에는 기록된 판정(영수증)이 없습니다. 먼저 원천에서 결과를 다시 확인해 판정과 증거를 영수증 형식(판정 / 증거)으로 보여 주세요. 사용자의 예측(p:)을 결과로 쓰지 마세요. 결과가 어디 있는지 찾지 못하면 그렇다고 말하고 글은 쓰지 마세요. 확인했으면 그 판정대로, 사용자가 붙여 넣을 글을 요청한 형식으로(말이 없으면 한 문장) 쓰세요. 본문에 이 제한을 쓰세요: {stated}. 판정을 넘는 주장을 더하지 말고, 쓰기로 한 제한을 흐리지 마세요. 글 뒤에 원천을 한 줄로 적으세요.",
+    "inject_promote_omitted": " 글 아래에, 글에는 넣지 않고 뺀 제한과 이유를 따로 적어 두세요(리뷰어가 물을 때 대비): {omitted}"
   }
 }

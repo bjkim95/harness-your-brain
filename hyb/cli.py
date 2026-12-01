@@ -124,7 +124,7 @@ def cmd_promote(args):
     text, context = flow.promote(root, args.unit, args.choices)
     print(text)
     if context:  # in a terminal there is no agent: show what it would be asked to write
-        print("\n" + context)
+        print("\n" + L.locale(store.load_config(root)["language"])["flow"]["promote_terminal"] + "\n" + context)
     return 0
 
 

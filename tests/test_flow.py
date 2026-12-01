@@ -50,7 +50,9 @@ class Promote(Base):
         self.assertIn("리뷰어가", text)  # one question about the omission, no block
         self.assertIn("same person under two IDs", context)
         self.assertIn("one val split only", context)
-        self.assertNotIn("whether v1 overlaps too", context)
+        body, _, below = context.partition("글 아래에")  # left out of the text, listed below it for reviewers
+        self.assertNotIn("whether v1 overlaps too", body)
+        self.assertIn("whether v1 overlaps too (v2 only)", below)
         [record] = store.load_unit(self.proj, uid)["promotions"]
         self.assertEqual([l["decision"] for l in record["limits"]], ["state", "omit", "state"])
 
@@ -121,3 +123,38 @@ class Plumbing(Base):
         out = report.build(self.proj)
         self.assertIn("hyb promote " + uid[-4:], out)
         self.assertIn("hyb revisit", out)
+
+
+class PromoteFixes(Base):
+    def test_without_a_receipt_the_prediction_is_never_passed_off_as_the_result(self):
+        self.say("p: overlap above 5%\ncount it", "a")
+        uid = store.load_open_index(self.proj)[-1]["id"]
+        self.say("u: one val split only", "au")
+        text, context = flow.promote(self.proj, uid, ["1:명시"])
+        self.assertIn("기록된 판정 없음", text)
+        self.assertNotIn("overlap above 5%", context)  # the agent checks the source first
+        self.assertIn("원천에서 결과를 다시 확인", context)
+
+    def test_a_missing_decision_hands_back_the_line_with_what_was_decided(self):
+        uid = self.finished()
+        text, context = flow.promote(self.proj, uid, ["1:생략:부록에", "둠"])  # a reason typed without quotes
+        self.assertIsNone(context)
+        self.assertIn('hyb promote %s 1:생략:"부록에 둠" 2:명시 3:명시' % uid[-4:], text)
+
+    def test_an_unknown_word_records_nothing(self):
+        uid = self.finished()
+        text, context = flow.promote(self.proj, uid, ["1:넣기", "2:명시", "3:명시"])
+        self.assertIn("넣기", text)
+        self.assertNotIn("promotions", store.load_unit(self.proj, uid))
+
+    def test_with_nothing_to_decide_the_line_goes_through(self):
+        self.say("p: overlap above 5%\ncount it", "a")
+        uid = store.load_open_index(self.proj)[-1]["id"]
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: 13%\nhyb unit " + uid})
+        self.say("u: #%s 없음" % uid[-4:], "au")
+        unit = store.load_unit(self.proj, uid)
+        unit["lines"] = unit["lines"][:1]  # no u:, no Unchecked: nothing on record to decide
+        store.save_unit(self.proj, unit)
+        first, _ = flow.promote(self.proj, uid)
+        self.assertIn("hyb promote %s 진행" % uid[-4:], first)
+        self.assertIsNotNone(flow.promote(self.proj, uid, ["진행"])[1])  # it used to loop on the first view

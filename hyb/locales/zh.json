@@ -192,7 +192,7 @@
     "state": "明记",
     "omit": "省略",
     "hold": "保留",
-    "promote_missing": "局限 {nums} 还没有决定，或省略没有写原因。请使用上面那一行。",
+    "promote_missing": "局限 {nums} 还没有决定，或省略时没有写原因。请修改这一行再发送：",
     "promote_held": "保留：局限 {nums} 还没准备好，所以不发出。已记录。",
     "promote_ask": "你省略了局限 {nums}。审稿人如果知道它，对论断的理解会改变吗？",
     "promote_done": "已记录。智能体会写出可以粘贴的文字。",
@@ -208,6 +208,14 @@
     "p_after_result": "hyb: 预测只能在结果出来之前写，所以这一行没有保存。若是你承认的局限，请写成 u: #{short}。",
     "report_promote_hint": "把结果写进论文或幻灯片时：hyb promote {short}",
     "report_revisit_hint": "搁置 {n} 项：hyb revisit",
-    "revisit_answer": "    回答：u: #{short} (你承认的局限)   ·   不再显示：hyb revisit drop {key}"
+    "revisit_answer": "    回答：u: #{short} (你承认的局限)   ·   不再显示：hyb revisit drop {key}",
+    "promote_no_verdict": "（没有记录的结论 · 决定后智能体会先回到来源重新核对）",
+    "promote_choose_none": "没有需要决定的局限。按原样带出去，请发送这一行：",
+    "promote_bad_word": "没有记录任何内容：不认识的决定词 {words}。请从 {state} / {omit}:\"原因\" / {hold} 中选。",
+    "go": "继续",
+    "reason": "原因",
+    "promote_terminal": "（如果在对话框中发送，智能体会收到这条指示：）",
+    "inject_promote_recheck": "hyb：用户要把 unit {unit}「{title}」的结果写进别人会依赖的文字（论文、报告、幻灯片）。这项工作没有记录的结论（回执）。请先回到来源重新核对结果，用回执格式（结论 / 证据）给出结论和证据。不要把用户的预测（p:）当作结果。如果找不到结果在哪里，就如实说明，不要写正文。核对后，按该结论，用用户要求的格式（没说就写一句）写出可以粘贴的文字。正文中写明这些局限：{stated}。不要添加超出结论的论断，也不要淡化决定写明的局限。正文后用一行写出来源。",
+    "inject_promote_omitted": " 在正文下方（不放进正文）另外列出省略的局限及原因，以备审稿人提问：{omitted}"
   }
 }

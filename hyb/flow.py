@@ -17,6 +17,7 @@ from . import probe, store, units
 DECISIONS = {"state": ("state", "명시", "明记", "明記"),
              "omit": ("omit", "생략", "省略"),
              "hold": ("hold", "보류", "保留")}
+GO = ("go", "진행", "继续", "進める")  # nothing to decide (no limits on record): carry on
 REVISIT_AT_ONCE = 3
 
 
@@ -41,17 +42,28 @@ def _limits(root, unit):
 
 
 def _parse(choices):
-    """{n: (decision, reason)} from tokens like 1:state 2:omit:"why" (any language's words)."""
-    out = {}
+    """({n: (decision, reason)}, [unknown words]) from tokens like 1:state 2:omit:"why" (any language's
+    words). A reason typed without quotes arrives as several tokens: they are joined back."""
+    tokens = []
     for token in choices:
-        m = re.fullmatch(r"(\d+):([^:]+)(?::(.*))?", token.strip())
+        if re.match(r"\d+:", token) or not tokens:
+            tokens.append(token)
+        else:
+            tokens[-1] += " " + token
+    out, bad = {}, []
+    for token in tokens:
+        m = re.fullmatch(r"(\d+):([^:]+)(?::(.*))?", token.strip(), re.S)
         if not m:
+            if token.strip().lower() not in GO:
+                bad.append(token)
             continue
         word = m.group(2).strip().lower()
         decision = next((k for k, words in DECISIONS.items() if word in words), None)
         if decision:
-            out[int(m.group(1))] = (decision, (m.group(3) or "").strip())
-    return out
+            out[int(m.group(1))] = (decision, (m.group(3) or "").strip().strip('"'))
+        else:
+            bad.append(m.group(2))
+    return out, bad
 
 
 def _target(root, ref):
@@ -87,8 +99,7 @@ def promote(root, ref=None, choices=()):
     lead = next((l for l in unit.get("lines", []) if l["key"] == "predict"), None)
     if lead:
         out.append("  p: " + lead["text"])
-    if verdict:
-        out.append("  %s: %s" % (loc["report"]["verdict"], verdict))
+    out.append("  %s: %s" % (loc["report"]["verdict"], verdict or t["promote_no_verdict"]))
     if sources:
         out.append("  %s %s" % (t["promote_sources"], ", ".join(sources)))
     if not limits:
@@ -96,15 +107,19 @@ def promote(root, ref=None, choices=()):
     else:
         out += ["", t["promote_limits"]]
         out += ["  %d. %s  (%s)" % (i, text, t[where]) for i, (text, where) in enumerate(limits, 1)]
-    decided = _parse(choices)
-    if not decided:  # first call: show, and hand over the line to copy
-        line = "hyb promote %s %s" % (short, " ".join("%d:%s" % (i, t["state"]) for i in range(1, len(limits) + 1)))
-        out += ["", t["promote_choose"], "  " + line.rstrip()]
+    decided, bad = _parse(choices)
+    if bad:
+        out += ["", t["promote_bad_word"].format(words=", ".join(bad), state=t["state"], omit=t["omit"],
+                                                  hold=t["hold"])]
+        return "\n".join(out), None
+    go = any(c.strip().lower() in GO for c in choices)
+    if not decided and not (go and not limits):  # first call: show, and hand over the line to copy
+        out += ["", t["promote_choose"] if limits else t["promote_choose_none"], "  " + _line(short, {}, limits, t)]
         return "\n".join(out), None
     pending = [i for i in range(1, len(limits) + 1)
                if i not in decided or (decided[i][0] == "omit" and not decided[i][1])]
     if pending:
-        out += ["", t["promote_missing"].format(nums=", ".join(map(str, pending)))]
+        out += ["", t["promote_missing"].format(nums=", ".join(map(str, pending))), "  " + _line(short, decided, limits, t)]
         return "\n".join(out), None
     record = {"ts": store.iso(store.now()), "n_lines": len(unit.get("lines", [])),
               "limits": [{"text": text, "from": where[5:], "decision": decided[i][0], "reason": decided[i][1]}
@@ -121,9 +136,27 @@ def promote(root, ref=None, choices=()):
         out += ["", t["promote_ask"].format(nums=", ".join(map(str, sorted(omitted))))]
     out += [t["promote_done"]]
     stated = "; ".join(limits[i - 1][0] for i in sorted(decided) if decided[i][0] == "state") or "-"
-    context = t["inject_promote"].format(unit=unit["id"], verdict=verdict or (lead or {}).get("text", ""),
-                                        stated=stated, sources=", ".join(sources) or "-")
+    if verdict:
+        context = t["inject_promote"].format(unit=unit["id"], verdict=verdict, stated=stated,
+                                            sources=", ".join(sources) or "-")
+    else:  # never the user's own p: in place of a result: the agent looks at the source first
+        context = t["inject_promote_recheck"].format(unit=unit["id"], title=unit.get("title", ""), stated=stated)
+    if omitted:
+        context += t["inject_promote_omitted"].format(
+            omitted="; ".join("%s (%s)" % (limits[i - 1][0], decided[i][1]) for i in sorted(omitted)))
     return "\n".join(out), context
+
+
+def _line(short, decided, limits, t):
+    """The `hyb promote` line to copy, keeping what was already decided."""
+    if not limits:
+        return "hyb promote %s %s" % (short, t["go"])
+    words = []
+    for i in range(1, len(limits) + 1):
+        decision, reason = decided.get(i, ("state", ""))
+        word = t[decision] + (':"%s"' % (reason or t["reason"]) if decision == "omit" else "")
+        words.append("%d:%s" % (i, word))
+    return "hyb promote %s %s" % (short, " ".join(words))
 
 
 def _state(root):
