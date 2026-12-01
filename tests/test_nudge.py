@@ -41,6 +41,8 @@ class Nudge(TempProject):
         ask = "hyb: 돌리기 전에 예상(p:)을 한 줄 남기실래요? s:로 답하거나 그냥 진행하라고 하셔도 됩니다."
         self.assertTrue(probe.asked_for_p("**" + ask + "**"))
         self.assertFalse(probe.asked_for_p("판정: done\nhyb unit 261201-abcd"))
+        # Antigravity passes hyb's own notice on as the reply's first line: not a question
+        self.assertFalse(probe.asked_for_p('hyb: 예측 저장 → unit 261202-7a7a "평균"\n\n판정: 0.81'))
         hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": ask})
         hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": ask})  # same Stop twice
         self.say("p: x\ny")  # something to report

@@ -109,10 +109,11 @@ def unchecked_of(text):
 
 
 def asked_for_p(text):
-    """True if the reply has the agent's one-line `hyb:` question (not the receipt's `hyb unit` line)."""
+    """True if the reply has the agent's one-line `hyb:` question asking for a p: (not the receipt's
+    `hyb unit` line, nor a hyb notice that Antigravity passes on at the top of a reply)."""
     for line in text.splitlines():
         line = line.replace("**", "").strip().lstrip(">*- ").strip()
-        if line.startswith("hyb:"):
+        if line.startswith(("hyb:", "hyb：")) and "p:" in line:
             return True
     return False
 
