@@ -89,12 +89,12 @@
     "detail_hint": "Counts by source and receipt totals: hyb report --detail",
     "summary_parts": {
       "lead": "Last {days} days: ",
-      "tasks": "{n} tasks",
-      "predictions": "{n} with a prediction",
-      "skips": "{n} skipped",
-      "closed": "{n} done",
+      "tasks": "handed over {n}",
+      "predictions": "with a prediction {n}",
+      "skips": "skipped {n}",
+      "closed": "done {n}",
       "last": "your last line {n} days ago",
-      "nudges": "the agent asked for a p: {n} times"
+      "nudges": "asked for a p: {n}"
     },
     "show_none": "No such unit: {ref}",
     "show_open": "waiting for u: · {days} days",
@@ -150,9 +150,9 @@
     "unit_ref": "`#id` after the colon points at a unit, e.g. `u: #a3f2 ...`",
     "example_title": "Example:",
     "example": [
-      "p: more than 5% of val user_ids also appear in train, and without them val accuracy drops by at least 0.05",
-      "o: if the overlap is under 5%, diff the v1 and v2 preprocessing instead",
-      "Count the val user_ids that also appear in train in data/v2/, and recompute val accuracy without them."
+      "p: at 100 epochs each, the augmentation beats the baseline by under 1 point; most of the +3 is the longer schedule",
+      "o: if it still gains 1 point or more, credit the augmentation and compare at 100 epochs only",
+      "Compare final val accuracy across base_100ep, aug_100ep and aug_200ep in runs/."
     ],
     "commands": "Everyday (chat or terminal): hyb report (what needs you, what is done) · hyb show [id] (one unit in full) · hyb undo (take back the lines just saved) · hyb help\nWhen needed: hyb promote [id] (before a result goes into a paper or slides) · hyb revisit (what you put off) · hyb challenge (the other side of your p:) · hyb tutorial · hyb mode quiet|nudge|strict · hyb off / hyb on · hyb init --lang en|ko|zh|ja · hyb version\nTerminal only: hyb update · hyb install <host> · hyb p|o|m|u|s \"...\"",
     "challenge": "c:  Challenge:  ask for the other side of your p:/o: (can share the message with them)"

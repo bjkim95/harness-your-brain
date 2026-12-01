@@ -149,9 +149,9 @@
     "unit_ref": "콜론 뒤 `#id`로 특정 unit을 가리킨다. 예: `u: #a3f2 ...`",
     "example_title": "예:",
     "example": [
-      "p: val user_id의 5% 넘게 train에도 있고, 그걸 빼면 val 정확도가 0.05 이상 떨어진다",
-      "o: 겹침이 5% 미만이면 v1과 v2의 전처리 차이를 본다",
-      "data/v2/에서 train에도 있는 val user_id 수를 세고, 그 ID를 뺀 val 정확도를 다시 계산해 줘"
+      "p: 100 epoch끼리면 augmentation의 우위는 1점 미만이다. +3점의 대부분은 긴 schedule 덕이다",
+      "o: 그래도 1점 이상이면 augmentation 덕으로 보고, 앞으로는 100 epoch끼리만 비교한다",
+      "runs/의 base_100ep, aug_100ep, aug_200ep에서 마지막 val accuracy를 비교해 줘"
     ],
     "commands": "자주 쓰는 명령 (대화창이나 터미널): hyb report (할 일과 마무리한 일) · hyb show [id] (일 하나 자세히) · hyb undo (방금 저장된 줄 되돌리기) · hyb help\n필요할 때: hyb promote [id] (결과를 논문·슬라이드로 옮기기 전) · hyb revisit (미뤄 둔 것) · hyb challenge (내 p:에 반론) · hyb tutorial · hyb mode quiet|nudge|strict · hyb off / hyb on · hyb init --lang ko|en|zh|ja · hyb version\n터미널 전용: hyb update · hyb install <호스트> · hyb p|o|m|u|s \"...\"",
     "challenge": "c:  반론:  내 p:/o:에 대한 반대편 논리 요청 (같은 메시지에 같이 써도 됨)"

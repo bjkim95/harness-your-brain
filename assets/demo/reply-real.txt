@@ -1,0 +1,20 @@
+Verdict: Final val acc is base_100ep 76.1, aug_100ep 76.8 (+0.7 points over base) and aug_200ep 79.0 (+2.9 over base, +2.2 over aug_100ep).
+
+Evidence:
+- [path] `runs/base_100ep/metrics.csv`: final 76.1 (epoch 100), best 76.3 (epoch 93), last-10 mean 76.1 (ran it)
+- [path] `runs/aug_100ep/metrics.csv`: final 76.8 (epoch 100), best 77.0 (epoch 96), last-10 mean 76.79 (ran it)
+- [path] `runs/aug_200ep/metrics.csv`: final 79.0 (epoch 200), best 79.2 (epoch 188), last-10 mean 78.98 (ran it)
+- [path] `runs/aug_200ep/metrics.csv`: already at 78.4 at epoch 100, versus 76.8 for aug_100ep at the same epoch (ran it)
+- command: `python3 -B compare_runs.py`, plus an inline check that epochs are contiguous (all three are) and of the last-10-epoch spread (ran it)
+
+Decided for you:
+- "Final" means the last logged epoch, not the best epoch.
+- Differences are in percentage points of val acc.
+- aug_200ep against base_100ep is not an equal-epoch comparison.
+
+Unchecked:
+- Each condition has one run, so seed-to-seed variation is unmeasured. The last-10-epoch spread (at most 0.3) only shows jitter within a run.
+- The run folders hold only `metrics.csv`, with no config or seed. I couldn't confirm that base and aug differ only in augmentation.
+- aug_100ep and aug_200ep differ at the same epoch, so something besides run length may differ (schedule, seed or config). The +2.2 and +2.9 gaps can't be put down to longer training alone.
+
+hyb unit 261202-d7c2

@@ -1,0 +1,7 @@
+Verdict: final val acc base_100ep 76.1, aug_100ep 76.8 (+0.7), aug_200ep 79.0
+Evidence:
+- [path] runs/aug_100ep/metrics.csv (ran it)
+- command: python3 compare_runs.py (ran it)
+Decided for you: "final" means the last epoch, not the best epoch
+Unchecked: one run per setting, so seed-to-seed noise is unmeasured
+hyb unit UNIT

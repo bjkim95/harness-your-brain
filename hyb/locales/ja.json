@@ -149,9 +149,9 @@
     "unit_ref": "コロンの後の `#id` で unit を指定する。例：`u: #a3f2 ...`",
     "example_title": "例：",
     "example": [
-      "p: val の user_id の 5% 超が train にもあり、それを除くと val 精度が 0.05 以上下がる",
-      "o: 重なりが 5% 未満なら、v1 と v2 の前処理の差分を見る",
-      "data/v2/ で train にも出てくる val の user_id を数え、それを除いた val 精度を計算し直して"
+      "p: どちらも 100 epoch なら、augmentation の差は 1 ポイント未満。+3 の大半は学習を長くした分だ",
+      "o: それでも 1 ポイント以上の差があれば augmentation の効果とみなし、今後は 100 epoch 同士で比べる",
+      "runs/ の base_100ep、aug_100ep、aug_200ep の最終 val accuracy を比べて"
     ],
     "commands": "よく使うコマンド（対話欄かターミナル）：hyb report（やることと締めくくった作業）· hyb show [id]（作業一つを詳しく）· hyb undo（保存したばかりの行を取り消す）· hyb help\n必要なとき：hyb promote [id]（結果を論文やスライドに移す前）· hyb revisit（保留にしたもの）· hyb challenge（自分の p: への反論）· hyb tutorial · hyb mode quiet|nudge|strict · hyb off / hyb on · hyb init --lang ja|en|ko|zh · hyb version\nターミナルのみ：hyb update · hyb install <ホスト> · hyb p|o|m|u|s \"...\"",
     "challenge": "c:  反論：  自分の p:/o: への反対側の論を求める（同じメッセージに書いてもよい）"
