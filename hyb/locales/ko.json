@@ -131,7 +131,10 @@
     "on_done": "이 프로젝트에서 hyb를 다시 켰습니다: 모드 {mode}.\n다른 모드: hyb mode quiet(묻지 않음) · hyb mode nudge(판단이 걸린 일 전에 물음) · hyb mode strict(줄을 쓰기 전에는 실험 명령도 기다리게 함)",
     "chat_terminal_only": "`hyb {word}`는 대화창이 아니라 터미널에서 실행합니다: python3 -I {bin} {word} …",
     "chat_update_hint": " Claude Code에서는 /hyb:update도 됩니다.",
-    "chat_unknown": "`hyb {word}`라는 명령은 없습니다. `hyb {guess}`를 말씀하신 건가요? (전체 목록: `hyb help`)"
+    "chat_unknown": "`hyb {word}`라는 명령은 없습니다. `hyb {guess}`를 말씀하신 건가요? (전체 목록: `hyb help`)",
+    "chat_bare": "hyb 명령 목록은 hyb help, 오늘 상황은 hyb report입니다.",
+    "chat_bad_args": "`{cmd}`를 이해하지 못해 실행하지 않았습니다. 쓰는 법: {usage}",
+    "mode_off": "지금은 꺼져 있습니다(켜면 모드 {mode}). 켜려면 hyb on."
   },
   "help": {
     "title": "hyb: 사람이 직접 쓰는 줄 (프롬프트 맨 위에, 한 줄에 하나)",

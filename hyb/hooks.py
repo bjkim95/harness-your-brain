@@ -18,6 +18,8 @@ INJECT_RECEIPT_KEYS = ("predict", "otherwise")
 CHAT_COMMANDS = ("init", "report", "show", "help", "tutorial", "challenge", "promote", "revisit", "mode", "off",
                  "on", "idle", "resume", "undo", "version")
 TERMINAL_ONLY = ("update", "install", "p", "o", "m", "u", "s")
+# Commands that change something: typed as a question (`hyb off 이거 끄면 어떻게 돼?`) they go to the agent.
+CHANGES = ("init", "mode", "off", "on", "resume", "idle", "undo")
 DEDUP_SECONDS = 20  # Antigravity: the same input again within this time is the host calling twice
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
@@ -58,14 +60,25 @@ def chat_command(prompt):
         argv = shlex.split(text)[1:]
     except ValueError:
         return None
+    if argv and argv[0] in CHANGES and _is_question(text):
+        return None
     return argv if argv and argv[0] in CHAT_COMMANDS else None
+
+
+def _is_question(text):
+    return text.rstrip().endswith(("?", "？"))
 
 
 def _chat_hint(prompt, payload):
     """`hyb <word>` that is not a chat command: say where it runs, or which command was meant.
     Anything longer, or not a plain word (a question about hyb, say), stays an ordinary prompt."""
     text = (prompt or "").strip()
-    if not text.startswith("hyb ") or "\n" in text:
+    from . import cli
+    root = store.find_root(payload.get("cwd") or os.getcwd())
+    t = L.locale(store.load_config(root)["language"] if root else "en")["cli"]
+    if text == "hyb":
+        return {"_command": "hyb", "_output": t["chat_bare"]}
+    if not text.startswith("hyb ") or "\n" in text or _is_question(text):
         return None
     try:
         words = shlex.split(text)[1:]
@@ -73,9 +86,6 @@ def _chat_hint(prompt, payload):
         return None
     if not words or len(words) > 3 or not re.fullmatch(r"[a-z][a-z-]*", words[0]):
         return None
-    from . import cli
-    root = store.find_root(payload.get("cwd") or os.getcwd())
-    t = L.locale(store.load_config(root)["language"] if root else "en")["cli"]
     word = words[0]
     if word in TERMINAL_ONLY:
         text = t["chat_terminal_only"].format(word=word, bin=os.path.join(cli.PLUGIN_ROOT, "bin", "hyb"))
@@ -118,6 +128,10 @@ def _chat(argv, payload, env):
             parts[0], parts[1], topic, parts[2])
         return _out(None, context)
     if not cli.parses(argv):
+        if len(rest) <= 2 and all(re.fullmatch(r"[-A-Za-z0-9_:.#]+", a) for a in rest):  # a typo, not a question
+            t = L.locale(store.load_config(root)["language"] if root else "en")["cli"]
+            return {"_command": "hyb " + " ".join(argv),
+                    "_output": t["chat_bad_args"].format(cmd="hyb " + " ".join(argv), usage=cli.usage(name))}
         return None
     if name == "promote" and root is not None:  # once decided, the agent writes the paste-ready text
         from . import flow

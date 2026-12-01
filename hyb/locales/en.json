@@ -132,7 +132,10 @@
     "on_done": "hyb is on again in this project: mode {mode}.\nOther modes: hyb mode quiet (no asks) · hyb mode nudge (asks before work you will judge) · hyb mode strict (also holds experiment commands until you write a line)",
     "chat_terminal_only": "`hyb {word}` runs in a terminal, not in the chat: python3 -I {bin} {word} …",
     "chat_update_hint": " In Claude Code, /hyb:update also works.",
-    "chat_unknown": "There is no `hyb {word}`. Did you mean `hyb {guess}`? (`hyb help` lists them.)"
+    "chat_unknown": "There is no `hyb {word}`. Did you mean `hyb {guess}`? (`hyb help` lists them.)",
+    "chat_bare": "hyb commands: hyb help. Where things stand: hyb report.",
+    "chat_bad_args": "`{cmd}` was not understood, so nothing ran. Usage: {usage}",
+    "mode_off": "hyb is off now (mode {mode} when turned on). To turn it on: hyb on."
   },
   "help": {
     "title": "hyb: your own lines (at the top of a prompt, one per line)",

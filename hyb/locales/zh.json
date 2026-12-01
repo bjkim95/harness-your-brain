@@ -135,7 +135,10 @@
     "on_done": "已在此项目中重新开启 hyb：模式 {mode}。\n其他模式：hyb mode quiet（不询问）· hyb mode nudge（在需要判断的工作之前询问）· hyb mode strict（在你写下一行之前，实验命令也会等待）",
     "chat_terminal_only": "`hyb {word}` 要在终端里运行，而不是在对话框中：python3 -I {bin} {word} …",
     "chat_update_hint": " 在 Claude Code 中也可以用 /hyb:update。",
-    "chat_unknown": "没有 `hyb {word}` 这个命令。你是想用 `hyb {guess}` 吗？（完整列表：`hyb help`）"
+    "chat_unknown": "没有 `hyb {word}` 这个命令。你是想用 `hyb {guess}` 吗？（完整列表：`hyb help`）",
+    "chat_bare": "hyb 命令列表：hyb help。当前情况：hyb report。",
+    "chat_bad_args": "无法理解 `{cmd}`，没有执行。用法：{usage}",
+    "mode_off": "现在已关闭（打开后为模式 {mode}）。打开：hyb on。"
   },
   "help": {
     "title": "hyb：你自己写的行（写在提示的最上面，每行一个）",

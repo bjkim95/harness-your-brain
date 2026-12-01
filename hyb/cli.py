@@ -295,7 +295,8 @@ def cmd_mode(args):
         cfg["mode"] = args.mode
         store.save_config(root, cfg)
         store.append_event(root, "cli", {"type": "mode", "mode": args.mode})
-    print(L.locale(cfg["language"])["cli"]["mode_now"].format(mode=cfg["mode"]))
+    t = L.locale(cfg["language"])["cli"]
+    print((t["mode_off"] if cfg.get("paused") else t["mode_now"]).format(mode=cfg["mode"]))
     return 0
 
 
@@ -446,6 +447,12 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     return args.fn(args)
+
+
+def usage(name):
+    """One command's usage line, e.g. `usage: hyb mode [{quiet,nudge,strict}]`."""
+    sub = next(a for a in build_parser()._actions if isinstance(a, argparse._SubParsersAction))
+    return sub.choices[name].format_usage().strip()
 
 
 def parses(argv):

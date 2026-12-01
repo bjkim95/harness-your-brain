@@ -121,3 +121,22 @@ class RevisitPaging(Base):
         self.assertIn(uid + "#1", flow.revisit(self.proj))
         self.say("u: #%s the other splits come next paper" % uid[-4:])  # the line revisit hands over
         self.assertEqual(flow.revisit(self.proj), "미뤄 둔 것이 없습니다.")
+
+
+class ChatCommands(Base):
+    def test_a_question_does_not_change_anything(self):
+        out = self.say("hyb off 이거 끄면 어떻게 돼?")
+        self.assertFalse(store.load_config(self.proj).get("paused"))  # it used to turn hyb off
+        self.assertNotIn("_output", out or {})  # an ordinary prompt: the agent answers it
+
+    def test_a_typo_in_the_arguments_shows_how_to_write_it(self):
+        out = self.say("hyb mode strcit")
+        self.assertIn("usage: hyb mode", out["_output"])
+        self.assertNotEqual(store.load_config(self.proj)["mode"], "strcit")
+
+    def test_hyb_alone_points_to_help(self):
+        self.assertIn("hyb help", self.say("hyb")["_output"])
+
+    def test_off_shows_in_mode(self):
+        self.run_cli("off")
+        self.assertIn("hyb on", self.run_cli("mode").stdout)

@@ -131,7 +131,10 @@
     "on_done": "このプロジェクトで hyb を再びオンにしました：モード {mode}。\nほかのモード：hyb mode quiet（尋ねない）· hyb mode nudge（判断が要る作業の前に尋ねる）· hyb mode strict（行を書くまでは実験コマンドも待たせる）",
     "chat_terminal_only": "`hyb {word}` は対話欄ではなくターミナルで実行します：python3 -I {bin} {word} …",
     "chat_update_hint": " Claude Code では /hyb:update も使えます。",
-    "chat_unknown": "`hyb {word}` というコマンドはありません。`hyb {guess}` のことですか？（一覧：`hyb help`）"
+    "chat_unknown": "`hyb {word}` というコマンドはありません。`hyb {guess}` のことですか？（一覧：`hyb help`）",
+    "chat_bare": "hyb のコマンド一覧は hyb help、今の状況は hyb report です。",
+    "chat_bad_args": "`{cmd}` を理解できなかったため、実行しませんでした。使い方：{usage}",
+    "mode_off": "今はオフです（オンにするとモード {mode}）。オンにするには hyb on。"
   },
   "help": {
     "title": "hyb：自分で書く行（プロンプトの先頭に、一行に一つ）",
