@@ -1,5 +1,6 @@
 """`hyb <command>` typed in the agent chat, and the m: shortcut. Fixtures are synthetic."""
 
+import json
 import os
 import tempfile
 import unittest
@@ -64,7 +65,8 @@ class InChat(TempProject):
 
     def test_a_malformed_command_is_an_ordinary_prompt(self):
         self.init()
-        self.assertIsNone(self.run_cmd("hyb report why is it zero"))
+        out = self.run_cmd("hyb report why is it zero")
+        self.assertNotIn("hyb report —", json.dumps(out or {}, ensure_ascii=False))  # not run as a command
 
     def test_pause_and_resume_from_the_chat(self):
         self.init()

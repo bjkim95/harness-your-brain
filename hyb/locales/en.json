@@ -40,12 +40,14 @@
     "challenge_focus": "Angle: {focus}\n",
     "challenge_saved": "hyb: challenge requested for unit {unit}. To revise after reading it: `p: #{short} ...` or `o: ...`",
     "no_challenge_target": "hyb: no open unit with p: or o: to challenge. Write `p:` first, or name one with `c: #id`.",
-    "idle_question": "hyb: {days} days since your last line here. Was that a deliberate stop or a slide? Run `hyb idle stop \"reason\"` to pause hyb, or `hyb idle slipped \"reason\"` to note it. To pick it back up, just start your next task with p:.",
     "paused": "hyb: paused in this project, so these lines were not saved. Run `hyb resume` to continue.",
     "empty_line": "hyb: {labels} had nothing on the same line, so it was not saved. Write it right after the colon, e.g. `p: …`.",
     "inject_closing": "hyb: the user only closed unit {unit} with a note on what this result leaves unchecked. Do not start new work and do not comment on the note; reply with one short line.",
     "challenge_hold": "hyb: the user asked for a challenge in the same message as the task. Give the challenge first, and do not start the task until the user replies.",
-    "inject_reminder": "hyb: unit {unit} (the user's prediction) is still open. When you report that work as done, use the receipt layout hyb gave earlier (Verdict / Evidence / Decided for you / Unchecked) and end with the line `hyb unit {unit}`. If this message is about something else, ignore this note."
+    "inject_reminder": "hyb: unit {unit} (the user's prediction) is still open. When you report that work as done, use the receipt layout hyb gave earlier (Verdict / Evidence / Decided for you / Unchecked) and end with the line `hyb unit {unit}`. If this message is about something else, ignore this note.",
+    "inject_nudge": "hyb: this message has no prediction line. Only if it hands you new work whose result the user will have to judge (running an experiment, analysing data, comparing methods, checking a claim or a source, a proof step), and you have not already asked about this work in this conversation: do not start yet. Ask in one line that starts with `hyb:` whether they want to write a `p:` first (what they expect, stated so the result can show it right or wrong), and say they can also answer `s: <reason>` or just tell you to go ahead. Do not suggest what the prediction could be, not even as an example: the line is theirs. For follow-ups in the same thread, simple edits, questions or searches, do not ask and do not mention this note; just do the work.",
+    "notice_open": "hyb: open work {n} · oldest {unit} \"{title}\" ({days} days) · close it with u:, see all with hyb report",
+    "notice_quiet": "hyb: your last line in this project was {days} days ago. When you hand over work you will judge, start with p:. To pause hyb here: hyb idle stop \"reason\"."
   },
   "report": {
     "title": "hyb report",
@@ -61,7 +63,6 @@
     "age": "{days}d",
     "last_line": "Last line of yours: {days} days ago",
     "paused": "Paused since {since}.",
-    "idle_unanswered": "Asked about the quiet stretch in {n} session(s); no answer yet.",
     "receipts": "Receipts since the start: {units} unit(s), {replies} reply(ies). Paths: found {exists}, missing {missing}, could not check {unchecked}",
     "receipt_missing": "Paths that did not exist when the agent stopped (open them yourself; only what you confirm is a miss):",
     "header": "hyb report · {name} · last {days} days (using since {since})",
@@ -82,7 +83,8 @@
       "predictions": "{n} with a prediction",
       "skips": "{n} skipped",
       "closed": "{n} closed",
-      "last": "your last line {n} days ago"
+      "last": "your last line {n} days ago",
+      "nudges": "the agent asked for a p: {n} times"
     }
   },
   "cli": {
@@ -99,7 +101,8 @@
     "update_failed": "That step failed (exit {code}); the next one was not run.",
     "update_done": "If the plugin was updated, restart your agent sessions to use it. Sessions that are already running keep the old version.",
     "update_others": "Codex and Antigravity are not updated by this command. To update them:\n  codex plugin marketplace upgrade {market}\n  codex plugin add hyb@{market}\n  agy plugin install <the hyb folder>   (pull it first)",
-    "lang_changed": "Language for this project is now English."
+    "lang_changed": "Language for this project is now English.",
+    "mode_now": "Mode: {mode}. nudge = before work you will judge, the agent asks for a p:; quiet = it does not."
   },
   "help": {
     "title": "hyb: your own lines (at the top of a prompt, one per line)",
@@ -117,7 +120,7 @@
       "o: if the overlap is under 5%, diff the v1 and v2 preprocessing instead",
       "Count the val user_ids that also appear in train in data/v2/, and recompute val accuracy without them."
     ],
-    "commands": "Commands (type them in the agent chat or a terminal): hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb idle · hyb resume. Terminal only: hyb update · hyb install <host> · hyb p|o|m|u|s \"...\"",
+    "commands": "Commands (type them in the agent chat or a terminal): hyb init · hyb report · hyb help · hyb tutorial · hyb challenge · hyb mode · hyb idle · hyb resume. Terminal only: hyb update · hyb install <host> · hyb p|o|m|u|s \"...\"",
     "coming": "Coming later: promote:, revisit:",
     "challenge": "c:  Challenge:  ask for the other side of your p:/o: (can share the message with them)"
   },

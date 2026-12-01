@@ -33,12 +33,6 @@ def _detail(root, days=None, now=None):
     last = store.last_line_time(root, cfg)
     out.append(t["last_line"].format(days=(now - last).days))
     all_events = store.read_events(root)
-    idle = store.read_json(store.hyb_dir(root, "idle.json"), {})
-    if idle.get("asked_for") == store.iso(last) and not cfg.get("paused"):
-        answered = any(e["type"] in ("idle_stop", "idle_slipped") and e.get("ts", "") >= idle["first_asked_at"]
-                       for e in all_events)
-        if not answered:
-            out.append(t["idle_unanswered"].format(n=len(idle.get("sessions", []))))
 
     all_units = _all_units(root)
     if not all_units:
@@ -118,10 +112,6 @@ def build(root, days=None, now=None, detail=False):
         out.append(t["paused"].format(since=cfg["paused"][:10]))
     last = store.last_line_time(root, cfg)
     events = store.read_events(root)
-    idle = store.read_json(store.hyb_dir(root, "idle.json"), {})
-    if idle.get("asked_for") == store.iso(last) and not cfg.get("paused") and not any(
-            e["type"] in ("idle_stop", "idle_slipped") and e.get("ts", "") >= idle["first_asked_at"] for e in events):
-        out.append(t["idle_unanswered"].format(n=len(idle.get("sessions", []))))
 
     all_units = _all_units(root)
     if not all_units:
@@ -172,7 +162,7 @@ def build(root, days=None, now=None, detail=False):
     sp = t["summary_parts"]
     counts = [("tasks", len(opened)), ("predictions", sum(bool(_first(u, "predict")) for u in opened)),
               ("skips", sum(bool(u["lines"]) and u["lines"][0]["key"] == "skip" for u in opened)),
-              ("closed", len(closed))]
+              ("closed", len(closed)), ("nudges", sum(e["type"] == "nudge_seen" for e in recent))]
     summary = [sp[k].format(n=n) for k, n in counts if n] + [sp["last"].format(n=(now - last).days)]
     out += ["", sp["lead"].format(days=days) + " · ".join(summary)]
     if expired:

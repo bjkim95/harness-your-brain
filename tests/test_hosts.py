@@ -106,7 +106,12 @@ class Antigravity(TempProject):
 
     def test_always_prints_json(self):
         r = self.run_cli("hook", "antigravity", "PreInvocation", stdin=json.dumps(self.payload("그냥 질문")))
-        self.assertEqual(json.loads(r.stdout), {})
+        self.assertIsInstance(json.loads(r.stdout), dict)  # nudge or notice, but always valid JSON
+        cfg = store.load_config(self.proj)
+        cfg["mode"] = "quiet"
+        store.save_config(self.proj, cfg)
+        r = self.run_cli("hook", "antigravity", "PreInvocation", stdin=json.dumps(self.payload("또 질문")))
+        self.assertEqual(json.loads(r.stdout), {})  # nothing to say: an empty object, not nothing
 
 
 class UnknownHost(TempProject):

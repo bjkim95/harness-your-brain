@@ -12,7 +12,7 @@ from . import probe, provenance, store, units
 INJECT_RECEIPT_KEYS = ("predict", "otherwise")
 # `hyb <command>` typed as the whole message runs here, so it works the same in every agent.
 # update and install are left out: they take longer than a hook may run.
-CHAT_COMMANDS = ("init", "report", "help", "tutorial", "challenge", "idle", "resume")
+CHAT_COMMANDS = ("init", "report", "help", "tutorial", "challenge", "mode", "idle", "resume")
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
 
@@ -133,8 +133,9 @@ def user_prompt_submit(payload, env=None, host="claude"):
         found, request = L.parse_prompt(prompt, cfg["short_aliases"])
         if cfg.get("paused"):
             return {"systemMessage": _msg(cfg["language"], "paused")} if found else None
+        notice = _daily_notice(root, cfg, session, writing=bool(found))
         if not found:
-            return _merge(_reminder(root, cfg, session), _idle_question(root, cfg, session))
+            return _merge(notice, _reminder(root, cfg, session) or _nudge(cfg))
         if payload.get("prompt_id") and not store.claim_once(root, payload["prompt_id"]):
             return None  # the same prompt reached hyb twice (e.g. installed two ways)
         dedup = payload.get("dedup_key")
@@ -176,7 +177,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
         if hold:
             notes.append(_out(None, _msg(lang, "challenge_hold")))
         challenged = _challenge(root, session, procedures, unit, lang) if procedures else None
-        return _merge(*saved, challenged, *notes)
+        return _merge(notice, *saved, challenged, *notes)
     except Exception as exc:  # fail open, but say so
         try:
             store.append_event(root, session, {"type": "hook_error", "event": "UserPromptSubmit",
@@ -288,27 +289,38 @@ def _reminder(root, cfg, session):
     return _out(None, _msg(cfg["language"], "inject_reminder", unit=unit["id"]))
 
 
-def _idle_question(root, cfg, session):
-    """Ask once per quiet stretch whether not writing lines was deliberate."""
-    days = cfg.get("idle_check") or 0
-    if days <= 0:
-        return None
+def _daily_notice(root, cfg, session, writing=False):
+    """Once per session per day, on its first message, a line for the user (not the agent): the work still
+    open, or with nothing open, how long since the last line. herdr sessions live for days, so "per day"."""
     now = store.now()
-    last = store.last_line_time(root, cfg)
-    if now - last < datetime.timedelta(days=days):
+    today = now.date().isoformat()
+    state = store.load_session(root, session)
+    if state.get("notice_day") == today:
         return None
-    # Ask once per session in this quiet stretch: a single ask could land in a pane nobody reads.
-    state_path = store.hyb_dir(root, "idle.json")
-    key = store.iso(last)
-    state = store.read_json(state_path, {})
-    if state.get("asked_for") != key:
-        state = {"asked_for": key, "first_asked_at": store.iso(now), "sessions": []}
-    if session in state["sessions"]:
+    state["notice_day"] = today
+    store.write_json(store.session_path(root, session), state)
+    lang = cfg["language"]
+    limit = datetime.timedelta(days=cfg["unit_expiry"])
+    live = [e for e in store.load_open_index(root)
+            if now - datetime.datetime.fromisoformat(e["opened_at"]) <= limit]
+    if live:
+        oldest = min(live, key=lambda e: e["opened_at"])
+        unit = store.load_unit(root, oldest["id"]) or {}
+        days = (now - datetime.datetime.fromisoformat(oldest["opened_at"])).days
+        return {"systemMessage": _msg(lang, "notice_open", n=len(live), unit=oldest["id"],
+                                      title=unit.get("title", ""), days=days)}
+    quiet = (now - store.last_line_time(root, cfg)).days
+    if not writing and cfg.get("idle_check") and quiet >= cfg["idle_check"]:  # a line now is the answer
+        store.append_event(root, session, {"type": "idle_asked", "days": quiet})
+        return {"systemMessage": _msg(lang, "notice_quiet", days=quiet)}
+    return None
+
+
+def _nudge(cfg):
+    """In nudge mode, ask the agent to ask for a p: before work the user will judge (it decides which)."""
+    if cfg.get("mode") != "nudge":
         return None
-    state["sessions"].append(session)
-    store.write_json(state_path, state)
-    store.append_event(root, session, {"type": "idle_asked", "days": (now - last).days})
-    return {"systemMessage": _msg(cfg["language"], "idle_question", days=(now - last).days)}
+    return _out(None, _msg(cfg["language"], "inject_nudge"))
 
 
 def stop(payload):
@@ -319,6 +331,7 @@ def stop(payload):
     session = payload.get("session_id") or "nosession"
     try:
         probe.record_receipt(root, session, payload)  # before the early return: a receipt can come any turn
+        probe.record_nudge(root, session, payload)
     except Exception as exc:  # the record-only probe must never cost the source check below
         try:
             store.append_event(root, session, {"type": "hook_error", "event": "Stop/probe", "error": repr(exc)})

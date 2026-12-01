@@ -210,6 +210,19 @@ def cmd_idle(args):
     return 0
 
 
+def cmd_mode(args):
+    root = _root_or_fail()
+    if root is None:
+        return 1
+    cfg = store.load_config(root)
+    if args.mode:
+        cfg["mode"] = args.mode
+        store.save_config(root, cfg)
+        store.append_event(root, "cli", {"type": "mode", "mode": args.mode})
+    print(L.locale(cfg["language"])["cli"]["mode_now"].format(mode=cfg["mode"]))
+    return 0
+
+
 def cmd_resume(args):
     root = _root_or_fail()
     if root is None:
@@ -316,6 +329,10 @@ def build_parser():
     p.add_argument("answer", choices=["stop", "slipped"])
     p.add_argument("reason", nargs="*")
     p.set_defaults(fn=cmd_idle)
+
+    p = sub.add_parser("mode", help="nudge (the agent asks for a p: before work you will judge) or quiet")
+    p.add_argument("mode", nargs="?", choices=["nudge", "quiet"])
+    p.set_defaults(fn=cmd_mode)
 
     p = sub.add_parser("resume", help="turn hyb back on in this project")
     p.set_defaults(fn=cmd_resume)

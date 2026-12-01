@@ -73,8 +73,8 @@ class Flow(TempProject):
 
     def test_reminders_stop_after_three_turns_and_stay_in_their_session(self):
         self.say("p: A\ndo A", "1")
-        self.assertEqual(ctx(self.say("other session", "x", session="sess-b")), "")
-        seen = [bool(ctx(self.say("turn %d" % i, "t%d" % i))) for i in range(5)]
+        self.assertNotIn("hyb unit", ctx(self.say("other session", "x", session="sess-b")))
+        seen = ["hyb unit" in ctx(self.say("turn %d" % i, "t%d" % i)) for i in range(5)]
         self.assertEqual(seen, [True, True, True, False, False])
 
     def test_init_again_with_lang_switches_the_language(self):

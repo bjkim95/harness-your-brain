@@ -74,6 +74,25 @@ def verdict_of(text):
     return None
 
 
+def asked_for_p(text):
+    """True if the reply has the agent's one-line `hyb:` question (not the receipt's `hyb unit` line)."""
+    for line in text.splitlines():
+        line = line.replace("**", "").strip().lstrip(">*- ").strip()
+        if line.startswith("hyb:"):
+            return True
+    return False
+
+
+def record_nudge(root, session, payload):
+    text = payload.get("last_assistant_message") or ""
+    if not asked_for_p(text) or store.load_config(root).get("paused"):
+        return None
+    digest = hashlib.sha1((session + "\0" + text).encode("utf-8")).hexdigest()[:16]
+    if store.claim_once(root, "nudge-" + digest):
+        store.append_event(root, session, {"type": "nudge_seen"})
+    return True
+
+
 def check(path):
     """('exists' | 'missing' | 'unchecked', errno name or None). os.path.exists would fold the last two."""
     try:

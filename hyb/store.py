@@ -19,7 +19,8 @@ DEFAULTS = {
     "unit_expiry": 14,      # days an open unit waits for `u:` before it counts as expired
     "prompt_source": "single",
     "review_window": 7,     # days shown by `hyb report`
-    "idle_check": 14,       # days without a line before hyb asks once whether that was deliberate
+    "idle_check": 3,        # days without a line before the daily notice says so
+    "mode": "nudge",        # nudge: the agent asks for a p: before work you will judge; quiet: it does not
     "paused": None,         # set by `hyb idle stop`, cleared by `hyb resume`
 }
 MAX_PENDING = 50

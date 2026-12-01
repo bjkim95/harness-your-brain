@@ -91,7 +91,9 @@ class Challenge(TempProject):
         self.assertIn("터미널 예측", r.stdout)
 
 
-class QuietStretch(TempProject):
+class DailyNotice(TempProject):
+    """Once per session per day, the first message gets a line for the user: open work, or a quiet stretch."""
+
     def setUp(self):
         super().setUp()
         self.init()
@@ -100,26 +102,40 @@ class QuietStretch(TempProject):
         store.write_json(store.hyb_dir(self.proj, "last_line.json"),
                          {"ts": store.iso(store.now() - datetime.timedelta(days=days))})
 
-    def test_asks_once_after_the_set_days(self):
-        self.backdate(15)
-        first = hooks.user_prompt_submit(self.payload("그냥 질문"))
-        self.assertIn("15일", first["systemMessage"])
-        self.assertIsNone(hooks.user_prompt_submit(self.payload("또 질문", prompt_id="pid-2")))  # once
+    def next_day(self, session="sess-a"):
+        state = store.load_session(self.proj, session)
+        state["notice_day"] = "2000-01-01"
+        store.write_json(store.session_path(self.proj, session), state)
 
-    def test_not_asked_before_the_set_days(self):
-        self.backdate(13)
-        self.assertIsNone(hooks.user_prompt_submit(self.payload("그냥 질문")))
+    def say(self, text, pid="pid-1", session="sess-a"):
+        return (hooks.user_prompt_submit(self.payload(text, prompt_id=pid, session=session)) or {}).get("systemMessage", "")
 
-    def test_writing_a_line_is_the_answer_and_resets_the_clock(self):
-        self.backdate(15)
-        out = hooks.user_prompt_submit(self.payload("p: x\ny"))
-        self.assertNotIn("15일", out["systemMessage"])
+    def test_a_quiet_stretch_is_mentioned_once_a_day(self):
+        self.backdate(4)
+        self.assertIn("4일 전", self.say("그냥 질문"))
+        self.assertNotIn("일 전", self.say("또 질문", "pid-2"))  # once per day per session
+        self.next_day()
+        self.assertIn("4일 전", self.say("다음 날 질문", "pid-3"))
+
+    def test_not_before_the_set_days(self):
+        self.backdate(2)
+        self.assertNotIn("일 전", self.say("그냥 질문"))
+
+    def test_writing_a_line_is_the_answer(self):
+        self.backdate(4)
+        self.assertNotIn("4일 전", self.say("p: x\ny"))
         self.assertEqual(report.build(self.proj).count("마지막 내 줄 0일 전"), 1)
 
     def test_skip_counts_as_using_it(self):
-        self.backdate(15)
-        hooks.user_prompt_submit(self.payload("s: 마감이라 예측 없이\n작업"))
-        self.assertIsNone(hooks.user_prompt_submit(self.payload("그냥 질문", prompt_id="pid-2")))
+        self.backdate(4)
+        self.say("s: 마감이라 예측 없이\n작업")
+        self.next_day()
+        self.assertNotIn("일 전입니다", self.say("그냥 질문", "pid-2"))
+
+    def test_open_work_is_named_to_each_session_on_its_first_message_of_the_day(self):
+        self.say("p: 예측\n작업 A")
+        self.assertIn("열린 일 1개", self.say("다른 pane에서", "pid-2", session="sess-b"))
+        self.assertNotIn("열린 일", self.say("또", "pid-3", session="sess-b"))
 
     def test_stop_pauses_and_resume_restores(self):
         r = self.run_cli("idle", "stop", "논문", "마감")
@@ -153,20 +169,6 @@ class CheapWithoutHyb(unittest.TestCase):
             self.assertFalse(L.looks_like_prefix(prompt), prompt)
         for prompt in ("p: x", "예측: x", "My understanding: x", "  c:"):
             self.assertTrue(L.looks_like_prefix(prompt), prompt)
-
-
-class QuietStretchPerSession(TempProject):
-    def test_each_session_is_asked_once_and_the_report_shows_no_answer(self):
-        self.init()
-        store.write_json(store.hyb_dir(self.proj, "last_line.json"),
-                         {"ts": store.iso(store.now() - datetime.timedelta(days=20))})
-        self.assertIsNotNone(hooks.user_prompt_submit(self.payload("질문", session="worker-pane")))
-        self.assertIsNone(hooks.user_prompt_submit(self.payload("질문", prompt_id="b", session="worker-pane")))
-        # The human's own pane still gets asked: the first ask may have landed where nobody reads.
-        self.assertIsNotNone(hooks.user_prompt_submit(self.payload("질문", prompt_id="c", session="human-pane")))
-        self.assertIn("2개 세션에서 물었고 아직 답 없음", report.build(self.proj))
-        self.run_cli("idle", "slipped", "바빴음")
-        self.assertNotIn("아직 답 없음", report.build(self.proj))
 
 
 class Packaging(unittest.TestCase):

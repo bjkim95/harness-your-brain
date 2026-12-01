@@ -151,7 +151,8 @@ Write them at the top of a message, one per line.
   - do not pass your prediction lines to other agents
   - while your prediction is still open, use that layout on later turns too (until a receipt arrives, at most three turns)
 - **Notes receipts.** When a reply ends with `hyb unit <id>`, hyb keeps the reply's text and checks whether each path it names exists at that moment. This is a record only. `hyb report` lists the paths that were missing so you can open them yourself.
-- **Asks after a quiet stretch.** After 14 days without a line it asks once per session whether that was deliberate. Answer with `hyb idle stop "reason"` (pauses hyb in this project; `hyb resume` turns it back on) or `hyb idle slipped "reason"`, or just write a `p:` again.
+- **Asks before work you will judge** (the default `nudge` mode). When a message without `p:` hands the agent an experiment, an analysis, a comparison, a check of a source or a proof, the agent first asks once, in a line starting with `hyb:`, whether you want to write a `p:`. Answer with a `p:`, with `s: <reason>`, or tell it to go ahead. It does not suggest a prediction, and simple edits and questions go straight through. `hyb mode quiet` turns this off; `hyb report` counts the asks.
+- **Reminds you once a day per session**, on its first message: the work still open, or, with nothing open, how long since your last line (from 3 days). `hyb idle stop "reason"` pauses hyb in this project and `hyb resume` turns it back on.
 
 Limits: text that another program types into your terminal (a terminal multiplexer sending keys, for example) looks the same as your own typing, and hyb cannot tell them apart.
 
@@ -172,7 +173,8 @@ In any agent's chat, type the command as the whole message. hyb runs it and show
 | `hyb help` | `hyb help` | The lines at a glance |
 | `hyb tutorial [topic]` | `hyb tutorial [name] [--sandbox]` | Example lines; in the chat, a walkthrough next to your topic |
 | `hyb challenge [p\|o\|angle]` | `hyb challenge` | Same as `c:` |
-| `hyb idle stop\|slipped "reason"`, `hyb resume` | same | Answer the quiet-stretch question |
+| `hyb mode [nudge\|quiet]` | same | Whether the agent asks for a `p:` before work you will judge (default `nudge`) |
+| `hyb idle stop\|slipped "reason"`, `hyb resume` | same | Pause hyb in this project, note a slip, turn it back on |
 | | `hyb update` | Update the Claude Code plugin, then restart your sessions |
 | | `hyb p\|o\|m\|u\|s "…"` | Record a line without hooks |
 | | `hyb install codex\|gemini\|antigravity` | Add the hook to another agent's config (dry run unless `--write`) |
@@ -209,7 +211,7 @@ Early (v0.0.x). What is in:
 - saving your lines and checking where they came from
 - challenges and factual flags
 - commands typed in the agent chat
-- the quiet-stretch question
+- the ask before work you will judge, and the daily reminder
 - the receipt record
 
 A check that blocks the agent when its receipt points at something that does not exist is deliberately not built yet. hyb records receipts first and will add the check only if misses show it is needed. Planned: `promote:`, to carry a result you checked into your paper or notes, and `revisit:`, to go back over the lines you skipped or left unchecked.
