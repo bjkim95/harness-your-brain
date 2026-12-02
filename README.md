@@ -32,18 +32,15 @@ hyb is a small plugin for coding agents (Claude Code, Codex, Antigravity), made 
   <a href="#install">Install</a> ·
   <a href="#why">Why</a> ·
   <a href="#your-lines">Your lines</a> ·
-  <a href="#each-line-and-command">Each line and command</a> ·
-  <a href="#what-hyb-does">What hyb does</a> ·
   <a href="#commands">Commands</a> ·
-  <a href="#other-agents">Other agents</a> ·
-  <a href="#your-data">Your data</a>
+  <a href="#other-agents">Other agents</a>
 </p>
 
 ---
 
 ## How it works
 
-Say your new augmentation scored about 3 points above the baseline, but that run also trained twice as long (200 epochs against 100). A 100-epoch run with the augmentation has just finished. Before asking the agent to compare them, you write what you expect at the top of the message:
+Here is what happens in the demo above, step by step. Say your new augmentation scored about 3 points above the baseline, but that run also trained twice as long (200 epochs against 100). A 100-epoch run with the augmentation has just finished. Before asking the agent to compare them, you write what you expect at the top of the message:
 
 ```text
 p: at 100 epochs each, the augmentation beats the baseline by under 1 point; most of the +3 is the longer schedule
@@ -109,7 +106,7 @@ In Claude Code, type these in the chat (for Codex or Antigravity, see [Other age
 Restart Claude Code, open your project, and type `hyb init` in the chat. `hyb init --lang ko` (or `zh`, `ja`) puts hyb's messages in that language. hyb needs `python3` on PATH (tested with 3.10) and nothing else.
 
 - **Your data stays local.** Everything goes into `.hyb/` in your project, which keeps itself out of git. hyb makes no network calls and never blocks your prompt.
-- **What you will see first.** When you hand the agent an experiment or an analysis without a `p:`, it asks once for your expectation and shows the line to type. You can also just tell it to go ahead. `hyb mode quiet` turns this off.
+- **What you will see first.** When you hand the agent an experiment or an analysis without a `p:`, it asks once for your expectation and shows the line to type. You can also just tell it to go ahead. When it proposes something important and waits for your go-ahead, it invites an `m:` (the proposal in your own words). `hyb mode quiet` turns both off.
 - **To update**, type `/hyb:update` in Claude Code and restart it. For Codex and Antigravity, see [Other agents](#other-agents).
 - **To practise first**, `hyb tutorial --sandbox` makes a throwaway practice folder, and `hyb tutorial <your research topic>` in the chat walks through an example next to your own topic.
 
@@ -142,19 +139,9 @@ Write them at the top of a message, one per line. You do not need one on every m
 - A `u:` and a new `p:` can share a message: the `u:` finishes the work you just read, and the `p:` opens the next.
 - The saved line is shown above the reply, so a slip is easy to spot; `hyb undo` takes back that message's lines.
 
-<details>
-<summary>More on lines</summary>
+### By example
 
-- The long forms also work in Korean, Chinese and Japanese (`예측:`, `预测：`, `予測：` and so on): `hyb help --lang ko|zh|ja`.
-- `c: p` or `c: o` challenges just that line, and `c: <angle>` asks from that angle. If you revise a line after a challenge, the first version stays as the original.
-- Lines are read only at the very top of a message. If a message has to start with something like `p: 0.05 or lower` (a p-value, not a prediction), put a word in front of it, or set `"short_aliases": false` in `.hyb/config.json` and use the long forms.
-- Work left 14 days without `u:`, and skips, come back in [`hyb revisit`](#what-hyb-does).
-
-</details>
-
-## Each line and command
-
-Each quote is from Addy Osmani's article, where the line below it comes from.
+Each line comes from a sentence in Addy Osmani's article, quoted at the top of its block.
 
 <details>
 <summary><b><code>p:</code></b> before handing over work whose result you will judge</summary>
@@ -237,6 +224,50 @@ c:
 </details>
 
 <details>
+<summary>More on lines</summary>
+
+- The long forms also work in Korean, Chinese and Japanese (`예측:`, `预测：`, `予測：` and so on): `hyb help --lang ko|zh|ja`.
+- `c: p` or `c: o` challenges just that line, and `c: <angle>` asks from that angle. If you revise a line after a challenge, the first version stays as the original.
+- Lines are read only at the very top of a message. If a message has to start with something like `p: 0.05 or lower` (a p-value, not a prediction), put a word in front of it, or set `"short_aliases": false` in `.hyb/config.json` and use the long forms.
+- Work left 14 days without `u:`, and skips, come back in [`hyb revisit`](#commands).
+
+</details>
+
+## What hyb does
+
+- **Keeps your lines** in `.hyb/` inside your project, with a timestamp, grouped into units. A message relayed from another session or agent is not saved as yours.
+- **Asks the agent for a receipt** (the layout above) and records it: the reply's text, and whether each path it names exists at that moment. `hyb report` lists any that were missing so you can open them. After a receipt, hyb shows the line to finish with: in the same window, just `u: (the one limit you accept)`.
+- **Asks before work you will judge** (the default `nudge` mode): the agent asks once for a `p:` and never suggests one. When it stops for your go-ahead on an important proposal, it invites an `m:`.
+- **Reminds you once a day** per session: the work waiting for your `u:`, or how long since your last line.
+
+<details>
+<summary>Details</summary>
+
+- What hyb adds to the agent's context: report in the receipt layout (evidence tagged `[path]`, `[cell]`, `[cite]`, `[run]`, `[remote]` or `[step]`, with its source) without saying whether your prediction was right; point out only factual problems in your `p:`/`o:`; do not offer its own prediction first; do not pass your prediction lines to other agents; use the layout on later turns while your prediction is open (at most three turns).
+- In Claude Code, hyb reads the transcript after each turn to confirm where each line came from. Text that another program types into your terminal (a terminal multiplexer sending keys, for example) looks the same as your own typing, and hyb cannot tell them apart.
+- Files on another machine (`[remote]`, `host:/path`) are not checked.
+
+</details>
+
+## Commands
+
+Type a command as the whole message in the agent chat. hyb runs it and shows the output, and the agent replies in one line. In Claude Code, `/hyb:<command>` works too.
+
+| Command | What it does |
+| :--- | :--- |
+| `hyb report` | What needs you, and your lines next to the agent's verdict (last 7 days; `--days 30` for a month) |
+| `hyb show [id]` | One unit in full, with the agent's receipts |
+| `hyb undo` | Take back the lines your last message saved |
+| `hyb help` | The lines at a glance |
+| `hyb tutorial [topic]` | Example lines (`--sandbox`: a practice folder) |
+| `hyb mode quiet\|nudge\|strict` | How much hyb asks |
+| `hyb off` / `hyb on` | Turn hyb off in this project, and back on in the mode it had |
+
+### By example
+
+The quotes are from the same article.
+
+<details>
 <summary><b><code>hyb promote</code></b> before a result goes into a paper or slides</summary>
 
 > *"Understand what you're shipping well enough to defend it. Because at some point, someone could ask."*
@@ -259,6 +290,8 @@ hyb promote c1bf 1:state 2:omit:"covered in the appendix" 3:state 4:state
 
 The agent then writes a sentence to paste that states 1, 3 and 4, and lists 2 below it for when a reviewer asks.
 
+For work with no receipt, the agent first checks the result at its source; your `p:` is never used as the result.
+
 </details>
 
 <details>
@@ -267,6 +300,8 @@ The agent then writes a sentence to paste that states 1, 3 and 4, and lists 2 be
 > *"I'm OK with letting some of that go, but I want it to be intentional."*
 
 It shows three things you put off (a skip, work left 14 days without `u:`, a limit you left out), each with the line to answer it (`u: #id …`) or to stop seeing it (`hyb revisit drop <id>`). Run it again for the next three.
+
+Answered items drop off. A late `u:` or `m:` is marked as written afterwards; a `p:` cannot be written after the result.
 
 </details>
 
@@ -283,6 +318,8 @@ hyb: Before I run it, write what you expect in one line: p: (your expectation). 
 
 `hyb mode nudge` goes back to asking without holding.
 
+A `p:` or `s:` covers its own message and the next one (when the agent asks you something back); a new request needs a new line. Reading, editing and tests are never held. Background work that runs long after your line (subagents, say) can be held too. The commands it holds are the regular expressions in `strict_commands` in `.hyb/config.json`.
+
 </details>
 
 <details>
@@ -298,48 +335,6 @@ You meant a p-value, but the message started with `p: keep only rows with p unde
 What waits for your `u:`, any path a receipt named that did not exist, and your predictions, the verdicts and your limits side by side, over the last 7 days. `hyb report --days 30` looks back a month; what waits for you is always shown, whatever the period.
 
 </details>
-
-## What hyb does
-
-Every day:
-
-- **Keeps your lines** in `.hyb/` inside your project, with a timestamp, grouped into units. A message relayed from another session or agent is not saved as yours.
-- **Asks the agent for a receipt** (the layout above) and records it: the reply's text, and whether each path it names exists at that moment. `hyb report` lists any that were missing so you can open them. After a receipt, hyb shows the line to finish with (`u: #id …`).
-- **Asks before work you will judge** (the default `nudge` mode): the agent asks once for a `p:` and never suggests one. When it stops for your go-ahead on an important proposal, it invites an `m:`.
-- **Reminds you once a day** per session: the work waiting for your `u:`, or how long since your last line.
-
-When you need it:
-
-- **`hyb promote`**, before a result goes into a paper, a report or slides: hyb lists every limit on record (the receipt's Unchecked and your `u:`) and you decide each one: state it in the text, omit it with a reason, or hold. Then the agent writes text to paste.
-- **`hyb revisit`**: skips, work left without `u:`, and limits you left out come back a few at a time, each with the line to answer it.
-- **`hyb mode strict`**, a pact you make with yourself: commands that run an experiment or an analysis wait until you write a `p:` or an `s:`, and the agent cannot loosen it.
-- **`hyb off` / `hyb on`**, and **`hyb undo`** for a line saved by mistake.
-
-<details>
-<summary>Details</summary>
-
-- What hyb adds to the agent's context: report in the receipt layout (evidence tagged `[path]`, `[cell]`, `[cite]`, `[run]`, `[remote]` or `[step]`, with its source) without saying whether your prediction was right; point out only factual problems in your `p:`/`o:`; do not offer its own prediction first; do not pass your prediction lines to other agents; use the layout on later turns while your prediction is open (at most three turns).
-- In Claude Code, hyb reads the transcript after each turn to confirm where each line came from. Text that another program types into your terminal (a terminal multiplexer sending keys, for example) looks the same as your own typing, and hyb cannot tell them apart.
-- Files on another machine (`[remote]`, `host:/path`) are not checked.
-- `hyb promote`: for work with no receipt, the agent first checks the result at its source; your `p:` is never used as the result. Omitted limits are listed below the text, not in it.
-- `hyb revisit`: running it again shows the next few; answered items drop off. A late `u:` or `m:` is marked as written afterwards; a `p:` cannot be written after the result.
-- `strict`: a `p:` or `s:` covers its own message and the next one (when the agent asks you something back); a new request needs a new line. Reading, editing and tests are never held. Background work that runs long after your line (subagents, say) can be held too. The commands it holds are the regular expressions in `strict_commands` in `.hyb/config.json`.
-
-</details>
-
-## Commands
-
-Type a command as the whole message in the agent chat. hyb runs it and shows the output, and the agent replies in one line. In Claude Code, `/hyb:<command>` works too.
-
-| Command | What it does |
-| :--- | :--- |
-| `hyb report` | What needs you, and your lines next to the agent's verdict (last 7 days; `--days 30` for a month) |
-| `hyb show [id]` | One unit in full, with the agent's receipts |
-| `hyb undo` | Take back the lines your last message saved |
-| `hyb help` | The lines at a glance |
-| `hyb tutorial [topic]` | Example lines (`--sandbox`: a practice folder) |
-| `hyb mode quiet\|nudge\|strict` | How much hyb asks |
-| `hyb off` / `hyb on` | Turn hyb off in this project, and back on in the mode it had |
 
 <details>
 <summary>All commands, and the terminal</summary>

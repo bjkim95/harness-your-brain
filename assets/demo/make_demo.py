@@ -177,7 +177,7 @@ class Cast:
             if typed:
                 self.out(MINE)
                 for ch in row:
-                    self.out(ch, 0.03)
+                    self.out(ch, 0.02)
                 self.out(RESET, 0.0)
                 self.t += 0.25
             else:
@@ -204,14 +204,14 @@ def main(argv):
     saved, receipt, noticed, finished, rep = hyb_lines(root)
     cast = Cast()
     cast.out("\x1b[?25l")  # no cursor
-    cast.turn("you", PROMPT.splitlines(), typed=True, wait=0.8)
+    cast.turn("you", PROMPT.splitlines(), typed=True, wait=0.1)  # no blank first frame
     cast.turn("hyb", hyb_rows(saved), wait=0.5)
     cast.turn("agent", receipt_rows(receipt), wait=1.2)
     cast.turn("hyb", hyb_rows(noticed), wait=6.0)  # time to read the receipt
     cast.turn("you", [U_LINE], typed=True, wait=2.0, blank=False)
     cast.turn("hyb", hyb_rows(finished), wait=0.4, last=True)
-    cast.out("\x1b[2J\x1b[H", 3.5)  # a new screen for the record
-    cast.turn("you", ["hyb report"], typed=True, wait=0.3)
+    cast.out("\x1b[2J\x1b[H" + GREY + "— later —" + RESET + "\n\n", 3.5)  # a new screen, said so
+    cast.turn("you", ["hyb report"], typed=True, wait=0.8)
     cast.out("\n".join(report_rows(rep)), 0.6)
     cast.out("", 6.0)  # hold the last frame
     cast.write(argv[0])
