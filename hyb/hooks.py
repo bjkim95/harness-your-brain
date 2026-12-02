@@ -23,6 +23,7 @@ CHANGES = ("init", "mode", "off", "on", "resume", "idle", "undo")
 DEDUP_SECONDS = 20  # Antigravity: the same input again within this time is the host calling twice
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
+NUDGE_FULL_EVERY = 10  # messages between full nudge texts; a one-line pointer in between
 STRICT_DEBUG_MESSAGES = 6  # strict: messages a p: keeps covering while its work has no receipt yet
 
 
@@ -217,7 +218,8 @@ def user_prompt_submit(payload, env=None, host="claude"):
             return {"systemMessage": _msg(cfg["language"], "paused")} if found else None
         notice = _daily_notice(root, cfg, session, writing=bool(found))
         if not found:
-            return _merge(notice, _reminder(root, cfg, session) or _nudge(cfg), _nudge_m(cfg))
+            full = _nudge_in_full(root, cfg, session)
+            return _merge(notice, _reminder(root, cfg, session) or _nudge(cfg, full), _nudge_m(cfg, full))
         if payload.get("prompt_id") and not store.claim_once(root, payload["prompt_id"]):
             return None  # the same prompt reached hyb twice (e.g. installed two ways)
         dedup = payload.get("dedup_key")
@@ -498,17 +500,34 @@ def _daily_notice(root, cfg, session, writing=False):
     return None
 
 
-def _nudge_m(cfg):
+def _nudge_in_full(root, cfg, session):
+    """The nudge texts in full the first time in a session, after a mode change, and every NUDGE_FULL_EVERY
+    messages; a short pointer back to them in between, so a long session does not collect the same paragraph
+    every turn. Repeating the full text now and then keeps it in reach after the host compacts the chat."""
+    if cfg.get("mode") not in ("nudge", "strict"):
+        return True
+    state = store.load_session(root, session)
+    seq, last = state.get("seq", 0), state.get("nudge_full") or {}
+    if last.get("mode") == cfg["mode"] and 0 <= seq - last.get("seq", -NUDGE_FULL_EVERY) < NUDGE_FULL_EVERY:
+        return False
+    state["nudge_full"] = {"seq": seq, "mode": cfg["mode"]}
+    store.write_json(store.session_path(root, session), state)
+    return True
+
+
+def _nudge_m(cfg, full=True):
     """Ask the agent to invite an m: when it stops for the user's go-ahead on an important proposal (it
     decides which), the moment the user is about to accept something."""
-    return _out(None, _msg(cfg["language"], "inject_nudge_m")) if cfg.get("mode") in ("nudge", "strict") else None
+    if cfg.get("mode") not in ("nudge", "strict"):
+        return None
+    return _out(None, _msg(cfg["language"], "inject_nudge_m" + ("" if full else "_short")))
 
 
-def _nudge(cfg):
+def _nudge(cfg, full=True):
     """Ask the agent to ask for a line before work the user will judge (it decides which). In strict mode
     "go ahead" is not enough, and the tool hook below holds the experiment command itself."""
     name = {"nudge": "inject_nudge", "strict": "inject_nudge_strict"}.get(cfg.get("mode"))
-    return _out(None, _msg(cfg["language"], name)) if name else None
+    return _out(None, _msg(cfg["language"], name + ("" if full else "_short"))) if name else None
 
 
 # hyb's own controls and records: in strict mode only the user changes them

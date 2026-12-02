@@ -60,7 +60,10 @@
     "undo_gone": " (the work this line started is removed too)",
     "u_meaning": "(the one limit you accept)",
     "inject_nudge_m": "hyb: only when your reply ends with an important proposal and you will wait for the user's go-ahead (an experiment plan, a change of method, a fix after explaining a cause): end it with one line that starts with `hyb:` and invites them to put the proposal in their own words first, with the exact text to type: `m: (the proposal in your own words)`. Say they can also just approve. Do not write their understanding for them, not even as an example. Ask once per proposal. Do not ask after small edits, answers to questions, or work you are going ahead with, and do not mention this instruction then.",
-    "joined": "hyb: {n} indented line(s) under it were saved as part of that line, not as your request."
+    "joined": "hyb: {n} indented line(s) under it were saved as part of that line, not as your request.",
+    "inject_nudge_short": "hyb: no prediction line in this message. As in the earlier hyb note: if it hands you new work whose result the user will judge, ask once before starting whether they want to write `p: (what you expect)` or `s: (why)`, without suggesting an expectation; otherwise just do the work and do not mention this.",
+    "inject_nudge_strict_short": "hyb (strict mode): no prediction line in this message. As in the earlier hyb note: work whose result the user will judge waits until they write `p: (what you expect)` or `s: (why)`; \"go ahead\" alone is not enough. Edits, questions and searches go ahead.",
+    "inject_nudge_m_short": "hyb: as in the earlier note, only if your reply ends with an important proposal you will wait on, end it with one `hyb:` line inviting `m: (the proposal in your own words)`; otherwise do not mention this."
   },
   "report": {
     "title": "hyb report",

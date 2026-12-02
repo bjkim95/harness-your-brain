@@ -328,3 +328,22 @@ class SlashCommandsMatchTheChat(Base):
         topic = self.run_cli("tutorial", "--chat", "graph", "neural", "nets").stdout
         self.assertIn("Research topic from the user (may be empty): graph neural nets", topic)
         self.assertNotEqual(self.run_cli("tutorial", "graph", "nets").returncode, 0)  # a terminal has no agent
+
+
+class NudgeTextDoesNotPileUp(Base):
+    """Every message without a line carries the nudge; a long session should not carry the paragraph each time."""
+
+    def test_full_once_then_a_pointer_then_full_again_or_on_a_mode_change(self):
+        from hyb import lines as L
+        msgs = L.locale("ko")["messages"]
+        context = lambda out: out["hookSpecificOutput"]["additionalContext"]
+        self.assertIn(msgs["inject_nudge"], context(self.say("look at this")))
+        second = context(self.say("and this"))
+        self.assertIn(msgs["inject_nudge_short"], second)
+        self.assertIn(msgs["inject_nudge_m_short"], second)
+        self.assertNotIn(msgs["inject_nudge"], second)
+        for i in range(8):
+            self.say("more %d" % i)
+        self.assertIn(msgs["inject_nudge"], context(self.say("tenth after the first")))
+        self.run_cli("mode", "strict")
+        self.assertIn(msgs["inject_nudge_strict"], context(self.say("now strict")))
