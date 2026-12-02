@@ -19,10 +19,10 @@
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange?style=flat-square">
 </p>
 
-hyb is a small plugin for coding agents (Claude Code, Codex, Antigravity), made for researchers. Before the agent runs, you write one line: what you expect. After you read the result, you write one more: the limit you accept. hyb keeps both, word for word, and asks the agent to report in a receipt you can check.
+hyb is a small plugin for coding agents (Claude Code, Codex, Antigravity), made for researchers. Before the agent runs, you write one line: what you expect. After you read the result, you write one more: one thing it did not check. hyb keeps both, word for word, and asks the agent to report in a receipt you can check.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="A chat in a terminal. The user writes p: at 100 epochs each, aug gains under 1 point, and asks to compare three runs. hyb saves the prediction. The agent replies with a receipt: verdict +0.7, evidence, decided for you (the last epoch, not the best), unchecked (one seed per run). hyb shows the line to finish with. The user writes u: one seed per run; +0.7 may be seed noise. hyb report shows the prediction, the verdict and the limit side by side." width="720">
+  <img src="assets/demo.gif" alt="A chat in a terminal. The user writes p: at 100 epochs each, aug gains under 1 point, and asks to compare three runs. hyb saves the prediction. The agent replies with a receipt: verdict +0.7, evidence, decided for you (the last epoch, not the best), unchecked (one seed per run). hyb shows the line to finish with. The user writes u: one seed per run; +0.7 may be seed noise. hyb report shows the prediction, the verdict and the u: line side by side." width="720">
   <br/>
   <sub>Reenacted with synthetic data. hyb's lines are its real output; the agent's reply is shortened from a real Claude Code run on the same data (<a href="assets/demo/README.md">how it is made</a>).</sub>
 </p>
@@ -65,7 +65,7 @@ hyb unit 261201-c1bf
 
 The verdict states the result only; comparing it with your prediction is your part. Look also at what the agent decided for you, and at what it did not check.
 
-After reading it, write **`u:`** (**u**nchecked): the one limit of this result you accept, in your own words. This finishes the unit. In the same window, `u:` and your words are enough; hyb shows the line to start from:
+After reading it, write **`u:`** (**u**nchecked): one thing this did not check, in your own words (say, one seed only, or indoor data only). This finishes the unit, and it can go on the first line of your next request. In the same window, `u:` and your words are enough; hyb shows the line to start from:
 
 ```text
 u: one seed per run, so +0.7 may be within seed-to-seed noise
@@ -120,7 +120,7 @@ When an agent does the work, the result usually looks reasonable, and it is easy
 | :--- | :--- | :--- |
 | You hand work over without a prediction | Whatever comes back looks fine | `p:` saves your prediction, word for word, before the agent runs |
 | The agent says "done" | You cannot tell what was run, opened, or decided for you | The agent reports in a receipt: verdict, evidence you can open, what it decided for you, what it did not check |
-| You move on to the next result | Its limits are forgotten by the time it reaches a paper | `u:` keeps the limit you accept, and `hyb promote` brings it back before the result goes out |
+| You move on to the next result | Its limits are forgotten by the time it reaches a paper | `u:` keeps what you did not check, and `hyb promote` brings it back before the result goes out |
 
 ## Your lines
 
@@ -130,7 +130,7 @@ Write them at the top of a message, one per line. You do not need one on every m
 | :--- | :--- | :--- |
 | `p:` | `Prediction:` | Before handing work over: what you expect, stated so the result can show it right or wrong |
 | `o:` | `Otherwise:` | (Optional) Before: what you will do if the prediction fails |
-| `u:` | `Unchecked:` | After reading the result: one limit you accept, in your own words. This finishes the unit |
+| `u:` | `Unchecked:` | After reading the result: one thing this did not check, in your own words (`u: none` if nothing to add). This finishes the unit |
 | `m:` | `My understanding:` | Before accepting an important proposal: the proposal, in your own words |
 | `s:` | `Skip:` | When you hand work over without a prediction: say why. It is finished when written |
 | `c:` | `Challenge:` | Ask the agent for the other side of your `p:`/`o:`. A request, not one of your lines |
@@ -178,7 +178,7 @@ Once the number is in, there is no moving the bar.
 u: one seed per run, so +0.7 may be within seed-to-seed noise
 ```
 
-This finishes the unit, and `hyb report` shows your prediction, the verdict and this limit side by side. In the window where the receipt came, `u:` and your words are enough; the line hyb shows you has an `#id` only when one is needed.
+This finishes the unit, and `hyb report` shows your prediction, the verdict and this line side by side. It can go on the first line of your next request. With nothing to add, `u: none` finishes the unit and adds no limit to `hyb promote`. In the window where the receipt came, `u:` and your words are enough; the line hyb shows you has an `#id` only when one is needed.
 
 </details>
 
@@ -236,7 +236,7 @@ c:
 ## What hyb does
 
 - **Keeps your lines** in `.hyb/` inside your project, with a timestamp, grouped into units. A message relayed from another session or agent is not saved as yours.
-- **Asks the agent for a receipt** (the layout above) and records it: the reply's text, and whether each path it names exists at that moment. `hyb report` lists any that were missing so you can open them. After a receipt, hyb shows the line to finish with: in the same window, just `u: (the one limit you accept)`.
+- **Asks the agent for a receipt** (the layout above) and records it: the reply's text, and whether each path it names exists at that moment. `hyb report` lists any that were missing so you can open them. After a receipt, hyb shows the line to finish with: in the same window, just `u: (one thing this did not check)`.
 - **Asks before work you will judge** (the default `nudge` mode): the agent asks once for a `p:` and never suggests one. When it stops for your go-ahead on an important proposal, it invites an `m:`.
 - **Reminds you once a day** per session: the work waiting for your `u:`, or how long since your last line.
 

@@ -36,7 +36,7 @@ class Codex(Base):
         out = hooks.handle("auto", "Stop", raw)
         self.assertEqual(len(self.receipts(uid)), 1)
         self.assertEqual(list(out), ["systemMessage"])  # Codex's Stop output allows nothing unknown
-        self.assertIn("u: (안고 가는 한계 하나)", out["systemMessage"])  # this window's only work: no #id to type
+        self.assertIn("u: (이번에 확인 안 한 것 하나)", out["systemMessage"])  # this window's only work: no #id to type
 
 
 class Antigravity(Base):

@@ -196,19 +196,19 @@ class ULineToCopy(Base):
         self.say("p: A\nwork A")
         first = store.load_open_index(self.proj)[0]["id"]
         self.say("p: B\nwork B")
-        self.assertIn("u: #%s (안고 가는 한계 하나)" % first[-4:], self.receipt(first))
+        self.assertIn("u: #%s (이번에 확인 안 한 것 하나)" % first[-4:], self.receipt(first))
 
     def test_the_daily_notice_in_another_window_names_the_work(self):
         self.say("p: A\nwork A")
         uid = store.load_open_index(self.proj)[0]["id"]
         notice = self.say("hello", session="other")["systemMessage"]
-        self.assertIn("u: #%s (안고 가는 한계 하나)" % uid[-4:], notice)
+        self.assertIn("u: #%s (이번에 확인 안 한 것 하나)" % uid[-4:], notice)
 
     def test_the_report_lists_each_line_with_its_id_and_meaning(self):
         self.say("p: A\nwork A")
         uid = store.load_open_index(self.proj)[0]["id"]
         from hyb import report
-        self.assertIn("u: #%s (안고 가는 한계 하나)" % uid[-4:], report.build(self.proj))
+        self.assertIn("u: #%s (이번에 확인 안 한 것 하나)" % uid[-4:], report.build(self.proj))
 
 
 class StrictWhileDebugging(Base):
@@ -400,3 +400,38 @@ class VerdictOfTheLastReceipt(Base):
         hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "see above\nhyb unit " + uid})
         self.say("u: one split")
         self.assertIn("판정: 0.81", report.build(self.proj))
+
+
+class UnoneAndRidingOnTheNextRequest(Base):
+    """u: costs no extra turn, and "nothing to add" is a real answer, not a limit to publish."""
+
+    def finished_with(self, u_text):
+        from hyb import report
+        self.say("p: the table matches page 3 of the paper\ncheck it")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: 같음\nhyb unit " + uid})
+        self.say(u_text)
+        return uid, report.build(self.proj), flow.promote(self.proj, uid)[0]
+
+    def test_u_none_finishes_the_work_without_becoming_a_limit(self):
+        for text in ("u: 없음", "u: none", "u: -"):
+            with self.subTest(text=text):
+                self.tearDown()  # a fresh project for each spelling
+                self.setUp()
+                uid, rep, promoted = self.finished_with(text)
+                self.assertEqual(store.load_unit(self.proj, uid)["status"], "closed")
+                self.assertIn(text, rep)  # the record says it was let go on purpose
+                self.assertNotIn("(내 u:)", promoted)  # used to be "1. 없음 (내 u:)"
+
+    def test_a_real_u_is_still_a_limit(self):
+        _, _, promoted = self.finished_with("u: 그림 2의 수치는 보지 않았다")
+        self.assertIn("그림 2의 수치는 보지 않았다  (내 u:)", promoted)
+
+    def test_u_on_the_first_line_of_the_next_request_finishes_the_last_work(self):
+        self.say("p: real test +2 or more\ncompare on the real test set")
+        first = store.load_open_index(self.proj)[0]["id"]
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: +2.4\nhyb unit " + first})
+        self.say("u: night data not looked at\np: night test +1 or more\nrun the night test set too")
+        self.assertEqual(store.load_unit(self.proj, first)["status"], "closed")
+        [now_open] = store.load_open_index(self.proj)
+        self.assertEqual(store.load_unit(self.proj, now_open["id"])["title"], "run the night test set too")

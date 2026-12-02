@@ -14,7 +14,7 @@ Situation: you want a short run with a different learning-rate schedule. (Every 
 
 3. When the result arrives
    Read the evidence (log paths, commands run) before the summary. Look under "Decided for you" for things you never decided.
-   u: only one seed was run                          <- a limit of this result you accept; this line closes the unit
+   u: only one seed was run                          <- one thing this did not check; this line closes the unit
 
 4. In a hurry
    s: running without a prediction before the deadline   <- an honest skip beats a made-up line

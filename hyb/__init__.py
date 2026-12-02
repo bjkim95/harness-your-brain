@@ -1,3 +1,3 @@
 """harness-your-brain (hyb): keep the human's own lines when agents do the work."""
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"

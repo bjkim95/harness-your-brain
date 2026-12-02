@@ -30,14 +30,15 @@ def _receipts(root, uid):
 
 
 def _limits(root, unit):
-    """[(text, where)]: the latest receipt's Unchecked items, then the user's u: lines."""
+    """[(text, where)]: the latest receipt's Unchecked items, then the user's u: lines (not `u: none`)."""
     out = []
     receipts = _receipts(root, unit["id"])
     if receipts:
         for item in re.split(r"[;；]", probe.unchecked_of(receipts[-1].get("text", "")) or ""):
             if item.strip():
                 out.append((item.strip(), "from_receipt"))
-    out += [(l["text"], "from_u") for l in unit.get("lines", []) if l["key"] == "unchecked"]
+    out += [(l["text"], "from_u") for l in unit.get("lines", [])
+            if l["key"] == "unchecked" and not units.is_none_u(l["text"])]
     return out
 
 

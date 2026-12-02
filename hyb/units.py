@@ -51,6 +51,15 @@ def latest_open(root, session):
     return None
 
 
+# `u: none`: nothing to add after reading. It finishes the work like any u:, but is not a limit to state
+# when the result goes out (it used to become limit 1 in hyb promote).
+NONE_U = {"none", "nothing", "n/a", "na", "-", "—", "없음", "없다", "해당 없음", "해당없음", "无", "没有", "無", "なし", "特になし"}
+
+
+def is_none_u(text):
+    return (text or "").strip().strip(".。!！").strip().lower() in NONE_U
+
+
 def is_skip(unit):
     return bool(unit and unit.get("lines")) and unit["lines"][0]["key"] == "skip"
 
