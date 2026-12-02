@@ -115,7 +115,8 @@
       "cli": "터미널",
       "unconfirmable": "출처 정보 없음"
     },
-    "show_empty": "이 프로젝트에 아직 기록된 일이 없습니다. 다음 일 첫 줄에 p:를 써 보세요."
+    "show_empty": "이 프로젝트에 아직 기록된 일이 없습니다. 다음 일 첫 줄에 p:를 써 보세요.",
+    "lead_revised": " (수정됨)"
   },
   "cli": {
     "init_done": "만들었습니다: {path} (since {since}). 안에 자체 .gitignore가 있어 아무것도 commit되지 않습니다.\n다음: 다음 작업 첫 줄에 `p:`를 쓰고, 결과를 읽은 뒤 `u:`로 마무리합니다. 대화창에 `hyb tutorial <연구 주제>`를 쳐 봐도 됩니다.\n언어 바꾸기: hyb init --lang en|ko|zh|ja",

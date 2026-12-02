@@ -88,10 +88,31 @@ def _first(unit, key):
     return next((l for l in unit.get("lines", []) if l["key"] == key), None)
 
 
-def _lead(unit):
-    """The line that stands for a unit: its (original) prediction, else its first line."""
-    line = _first(unit, "predict") or (unit.get("lines") or [None])[0]
-    return "%s: %s" % (SHORT.get(line["key"], line["key"]), line["text"]) if line else unit.get("title", "")
+def latest_prediction(unit):
+    """(the latest p:, whether it revises an earlier one). After a challenge the revision is the prediction
+    that stands; `hyb show` keeps the original."""
+    preds = [l for l in unit.get("lines", []) if l["key"] == "predict"]
+    return (preds[-1], len(preds) > 1) if preds else (None, False)
+
+
+def last_verdict(root, uid):
+    """The verdict of the unit's latest receipt, read from the receipt itself (not from recent events)."""
+    path = store.hyb_dir(root, "receipts", store._safe(uid) + ".jsonl")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        rows = [json.loads(l) for l in fh if l.strip()]
+    return probe.verdict_of(rows[-1].get("text", "")) if rows else None
+
+
+def _lead(unit, t=None):
+    """The line that stands for a unit: its prediction (the latest, marked if revised), else its first line."""
+    pred, revised = latest_prediction(unit)
+    line = pred or (unit.get("lines") or [None])[0]
+    if not line:
+        return unit.get("title", "")
+    mark = (t or {}).get("lead_revised", "") if revised else ""
+    return "%s: %s%s" % (SHORT.get(line["key"], line["key"]), line["text"], mark)
 
 
 def _ts(value):
@@ -136,7 +157,7 @@ def build(root, days=None, now=None, detail=False):
     for u in waiting:
         age = (now - _ts(u["opened_at"])).days
         left = expiry - age
-        needs.append("  ● %s  %3dd  %s" % (u["id"], age, _lead(u)))
+        needs.append("  ● %s  %3dd  %s" % (u["id"], age, _lead(u, t)))
         needs.append(pad + (t["expires_soon"] if left <= 3 else t["no_u"]).format(left=left, short=u["id"][-4:]))
     for uid, path in missing[-5:]:
         needs += ["  ● " + path, pad + t["missing_path"].format(unit=uid)]
@@ -148,9 +169,10 @@ def build(root, days=None, now=None, detail=False):
     if closed:
         out += ["", t["closed_title"]]
         for u in sorted(closed, key=lambda u: u["closed_at"]):
-            out.append("  %s  %s" % (u["id"], _lead(u)))
-            if verdicts.get(u["id"]):
-                out.append(" " * 15 + "%s: %s" % (t["verdict"], verdicts[u["id"]]))
+            out.append("  %s  %s" % (u["id"], _lead(u, t)))
+            verdict = last_verdict(root, u["id"])  # the receipt may be older than the window
+            if verdict:
+                out.append(" " * 15 + "%s: %s" % (t["verdict"], verdict))
             done = _first(u, "unchecked")
             if done:
                 out.append(" " * 15 + "u: " + done["text"])
@@ -158,7 +180,7 @@ def build(root, days=None, now=None, detail=False):
     fresh_skips = [u for u in skips if _ts(u["opened_at"]) >= start]
     if fresh_skips:
         out += ["", t["skipped_title"]]
-        out += ["  %s  %s   (\"%s\")" % (u["id"], _lead(u), u.get("title", "")) for u in fresh_skips]
+        out += ["  %s  %s   (\"%s\")" % (u["id"], _lead(u, t), u.get("title", "")) for u in fresh_skips]
 
     opened = [u for u in all_units if _ts(u["opened_at"]) >= start]
     sp = t["summary_parts"]

@@ -119,7 +119,8 @@
       "cli": "终端",
       "unconfirmable": "无来源信息"
     },
-    "show_empty": "这个项目还没有记录。在下一个任务的第一行写 p:。"
+    "show_empty": "这个项目还没有记录。在下一个任务的第一行写 p:。",
+    "lead_revised": "（已修改）"
   },
   "cli": {
     "init_done": "已创建 {path}（since {since}）。其中有独立的 .gitignore，不会被提交。\n下一步：在下一个任务的第一行写 `p:`，读完结果后用 `u:` 收尾。也可以在对话框中输入 `hyb tutorial <你的研究主题>`。\n换语言：hyb init --lang en|ko|zh|ja",

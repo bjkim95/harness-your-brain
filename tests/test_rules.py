@@ -248,3 +248,25 @@ class StrictWhileDebugging(Base):
         cfg["strict_commands"] = [r"\bmytrain\b"]
         json.dump(cfg, open(path, "w"))
         self.assertEqual(store.load_config(self.proj)["strict_commands"], [r"\bmytrain\b"])
+
+
+class ReportShowsWhatStands(Base):
+    def test_a_revised_prediction_and_an_old_receipt_show_in_the_report(self):
+        import datetime
+        from hyb import report
+        real_now = store.now
+        store.now = lambda: real_now() - datetime.timedelta(days=8)
+        try:
+            self.say("p: first guess\nrun")
+            uid = store.load_open_index(self.proj)[0]["id"]
+            self.say("c:")
+            self.say("p: revised guess")
+            hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: 0.81\nhyb unit " + uid})
+        finally:
+            store.now = real_now
+        self.say("u: one split")  # finished today, the receipt is eight days old
+        out = report.build(self.proj)
+        self.assertIn("p: revised guess (수정됨)", out)
+        self.assertNotIn("first guess", out)  # hyb show keeps the original
+        self.assertIn("판정: 0.81", out)
+        self.assertIn("revised guess (수정됨)", flow.promote(self.proj, uid)[0])

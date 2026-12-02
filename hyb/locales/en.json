@@ -116,7 +116,8 @@
       "cli": "terminal",
       "unconfirmable": "no source info"
     },
-    "show_empty": "Nothing recorded in this project yet. Put p: on the first line of your next task."
+    "show_empty": "Nothing recorded in this project yet. Put p: on the first line of your next task.",
+    "lead_revised": " (revised)"
   },
   "cli": {
     "init_done": "Created {path} (since {since}). It has its own .gitignore, so nothing here is committed.\nNext: put `p:` on the first line of your next task, and finish it with `u:` once you have read the result. Or type `hyb tutorial <your research topic>` in the chat.\nAnother language: hyb init --lang ko|zh|ja",

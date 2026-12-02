@@ -96,9 +96,10 @@ def promote(root, ref=None, choices=()):
     limits = _limits(root, unit)
     short = unit["id"][-4:]
     out = [t["promote_title"].format(unit=unit["id"], title=unit.get("title", ""))]
-    lead = next((l for l in unit.get("lines", []) if l["key"] == "predict"), None)
+    from .report import latest_prediction
+    lead, revised = latest_prediction(unit)  # a p: rewritten after a challenge is the one that stands
     if lead:
-        out.append("  p: " + lead["text"])
+        out.append("  p: " + lead["text"] + (loc["report"]["lead_revised"] if revised else ""))
     out.append("  %s: %s" % (loc["report"]["verdict"], verdict or t["promote_no_verdict"]))
     if sources:
         out.append("  %s %s" % (t["promote_sources"], ", ".join(sources)))
