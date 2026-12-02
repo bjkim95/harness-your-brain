@@ -1,7 +1,7 @@
 {
   "name": "hyb",
   "description": "harness-your-brain: keeps your own prediction, understanding and unchecked lines when agents do the work, and asks the agent for a report you can check.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "Byungjun Kim"
   },
