@@ -204,15 +204,27 @@ def cmd_tutorial(args):
     if sections is None:
         print(t["fallback"])
         sections = load_tutorials("en")
-    if not args.name:
+    words = args.name or []
+    if len(words) == 1 and words[0] in sections:
+        sec = sections[words[0]]
+        print("# " + sec["title"])
+        print("\n".join(sec["body"]).strip())
+        return 0
+    if args.chat:  # /hyb:tutorial: anything else is a research topic, and the agent writes the walkthrough
+        print(help_text(lang) + "\n")
+        print(t["list_title"])
+        for name, sec in sections.items():
+            print("  %-12s %s" % (name, sec["title"]))
+        with open(os.path.join(TUTORIAL_DIR, "walkthrough.md"), encoding="utf-8") as fh:
+            print("\nResearch topic from the user (may be empty): %s\n\n%s" % (" ".join(words), fh.read().strip()))
+        return 0
+    if not words:
         print(t["list_title"])
         for name, sec in sections.items():
             print("  %-12s %s" % (name, sec["title"]))
         return 0
-    if args.name not in sections:
-        print(t["unknown"].format(name=args.name), file=sys.stderr)
-        return 1
-    sec = sections[args.name]
+    print(t["unknown"].format(name=" ".join(words)), file=sys.stderr)
+    return 1
     print("# " + sec["title"])
     print("\n".join(sec["body"]).strip())
     return 0
@@ -231,7 +243,7 @@ def cmd_challenge(args):
     if root is None:
         return 1
     lang = store.load_config(root)["language"]
-    out, unit = hooks.challenge_request(root, "cli", args.unit, " ".join(args.focus), None, lang)
+    out, unit = hooks.challenge_request(root, args.session or "cli", args.unit, " ".join(args.focus), None, lang)
     if unit is None:
         print(out["systemMessage"], file=sys.stderr)
         return 1
@@ -284,7 +296,7 @@ def cmd_undo(args):
     root = _root_or_fail()
     if root is None:
         return 1
-    print(hooks.undo(root))
+    print(hooks.undo(root, args.session or None))
     return 0
 
 
@@ -405,7 +417,8 @@ def build_parser():
     p.set_defaults(fn=cmd_help)
 
     p = sub.add_parser("tutorial", help="walk through one task with example lines")
-    p.add_argument("name", nargs="?")
+    p.add_argument("name", nargs="*")
+    p.add_argument("--chat", action="store_true", help="for /hyb:tutorial: other words are a research topic")
     p.add_argument("--lang", default=None, choices=L.LANGS)
     p.add_argument("--sandbox", action="store_true", help="make a throwaway practice folder")
     p.add_argument("--walkthrough", action="store_true", help="print the instructions an agent follows for a topic")
@@ -414,6 +427,7 @@ def build_parser():
     p = sub.add_parser("challenge", help="ask the agent for the other side of your p:/o:")
     p.add_argument("focus", nargs="*")
     p.add_argument("--unit", default=None)
+    p.add_argument("--session", default=None, help="the chat session (slash commands pass it)")
     p.set_defaults(fn=cmd_challenge)
 
     p = sub.add_parser("idle", help="answer hyb's question after a quiet stretch")
@@ -438,6 +452,7 @@ def build_parser():
     p.set_defaults(fn=cmd_update)
 
     p = sub.add_parser("undo", help="take back the lines your last message saved")
+    p.add_argument("--session", default=None, help="the chat session (slash commands pass it)")
     p.set_defaults(fn=cmd_undo)
 
     p = sub.add_parser("version", help="which hyb is running")

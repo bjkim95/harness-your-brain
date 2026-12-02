@@ -301,3 +301,30 @@ class PromoteForm(Base):
         context = out["hookSpecificOutput"]["additionalContext"]
         self.assertIn("사용자가 원하는 형식: 슬라이드 불릿 2개로", context)
         self.assertEqual(store.load_unit(self.proj, uid)["promotions"][0]["limits"][0]["decision"], "state")
+
+
+class SlashCommandsMatchTheChat(Base):
+    """Slash commands run hyb outside the hook, so they pass the session and say what they mean."""
+
+    def test_undo_with_a_session_takes_back_only_that_windows_message(self):
+        self.say("p: A\nwork A", session="w1")
+        self.say("p: B\nwork B", session="w2")
+        self.run_cli("undo", "--session", "w1")
+        titles = sorted(store.load_unit(self.proj, e["id"])["title"] for e in store.load_open_index(self.proj))
+        self.assertEqual(titles, ["work B"])
+
+    def test_a_challenge_from_a_slash_command_lets_the_next_p_revise(self):
+        self.say("p: first guess\nrun it")
+        self.run_cli("challenge", "--session", "sess-a")
+        self.say("p: second guess")
+        [entry] = store.load_open_index(self.proj)
+        self.assertEqual([l["text"] for l in store.load_unit(self.proj, entry["id"])["lines"]],
+                         ["first guess", "second guess"])
+
+    def test_tutorial_for_a_slash_command(self):
+        import os
+        self.assertIn("hyb-practice-", self.run_cli("tutorial", "--chat", "--sandbox").stdout)
+        self.assertNotIn("Research topic", self.run_cli("tutorial", "--chat", "experiment").stdout)
+        topic = self.run_cli("tutorial", "--chat", "graph", "neural", "nets").stdout
+        self.assertIn("Research topic from the user (may be empty): graph neural nets", topic)
+        self.assertNotEqual(self.run_cli("tutorial", "graph", "nets").returncode, 0)  # a terminal has no agent
