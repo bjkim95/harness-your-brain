@@ -363,7 +363,8 @@ def cmd_install(args):
     if not changed:
         print(t["already"].format(path=path))
     elif not args.write:
-        print(t["plan"].format(path=path, entry=json.dumps(install.entry(args.host), ensure_ascii=False, indent=2)))
+        adding = {event: install.entry(args.host, event) for event in changed}
+        print(t["plan"].format(path=path, entry=json.dumps(adding, ensure_ascii=False, indent=2)))
     else:
         print(t["written"].format(path=path, backup=backup or "-"))
     return 0

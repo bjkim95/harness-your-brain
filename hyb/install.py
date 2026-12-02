@@ -1,4 +1,6 @@
-"""`hyb install <host>`: add hyb's hook to a host's own config file.
+"""`hyb install <host>`: add hyb's hooks to a host's own config file (every event the host has, as the
+plugin does: the prompt hook, and where the host has them the end-of-turn hook for receipts and the tool hook
+for strict mode).
 
 Dry run by default. With --write it backs the file up first, keeps every existing
 entry, adds hyb's entry once, and refuses to touch a file it cannot parse.
@@ -24,9 +26,23 @@ class BadConfig(Exception):
     pass
 
 
-def command(host):
+# The tool hook runs before every tool call: in shell, find .hyb/strict first and start Python only there.
+FAST_TOOL = ("IN=$(cat); d=$(printf '%%s' \"$IN\" | grep -o '\"cwd\"[[:space:]]*:[[:space:]]*\"[^\"]*\"' | "
+             "head -n 1 | sed 's/.*\"\\([^\"]*\\)\"$/\\1/'); [ -n \"$d\" ] || d=\"$PWD\"; "
+             "while [ -n \"$d\" ] && [ ! -f \"$d/.hyb/strict\" ]; do d=\"${d%%/*}\"; done; [ -n \"$d\" ] || exit 0; "
+             "printf '%%s' \"$IN\" | %s")
+
+
+def events(host):
+    spec = hosts.HOSTS[host]
+    return [e for e in (spec["prompt"], spec.get("stop"), spec.get("tool")) if e]
+
+
+def command(host, event=None):
     # `|| exit 0`: if the repo moves, python exits 2, which some hosts read as "block the prompt".
-    return 'python3 -I "%s" hook %s %s || exit 0' % (BIN, host, hosts.HOSTS[host]["prompt"])
+    event = event or hosts.HOSTS[host]["prompt"]
+    cmd = 'python3 -I "%s" hook %s %s || exit 0' % (BIN, host, event)
+    return FAST_TOOL % cmd if event == hosts.HOSTS[host].get("tool") else cmd
 
 
 def _strings(obj):
@@ -40,30 +56,37 @@ def _strings(obj):
         yield obj
 
 
-def entry(host):
-    """The piece hyb adds, in the host's own config shape."""
-    cmd = command(host)
+def entry(host, event=None):
+    """The piece hyb adds for one event, in the host's own config shape."""
+    cmd = command(host, event)
     if host == "codex":
-        return {"hooks": [{"type": "command", "command": cmd, "timeout": 10}]}
+        return {"matcher": "*", "hooks": [{"type": "command", "command": cmd, "timeout": 10}]}
     if host == "gemini":
         return {"matcher": "*", "hooks": [{"name": "hyb", "type": "command", "command": cmd, "timeout": 10000}]}
     if host == "antigravity":
+        if event == hosts.HOSTS[host]["tool"]:
+            return [{"matcher": "*", "hooks": [{"type": "command", "command": cmd, "timeout": 10}]}]
         return [{"type": "command", "command": cmd, "timeout": 10}]
     raise KeyError(host)
 
 
 def merged(host, data):
-    """Return (new data, changed). Existing entries are kept as they are."""
+    """Return (new data, the events added). Existing entries are kept as they are; an event hyb already has
+    is not added again, so running it again over an older install adds only the hooks it lacked."""
     data = json.loads(json.dumps(data or {}))
-    marker = 'bin/hyb" hook %s ' % host
-    if any(marker in s for s in _strings(data)):
-        return data, False
-    event = hosts.HOSTS[host]["prompt"]
-    if host == "antigravity":
-        data["hyb"] = {event: entry(host)}
-    else:
-        data.setdefault("hooks", {}).setdefault(event, []).append(entry(host))
-    return data, True
+    added = []
+    for event in events(host):
+        if any('bin/hyb" hook %s %s ' % (host, event) in s for s in _strings(data)):
+            continue
+        if host == "antigravity":
+            group = data.setdefault("hyb", {})
+            if not isinstance(group, dict):
+                raise BadConfig("\"hyb\" is not an object")
+            group[event] = entry(host, event)
+        else:
+            data.setdefault("hooks", {}).setdefault(event, []).append(entry(host, event))
+        added.append(event)
+    return data, added
 
 
 def target_path(host, scope, cwd):
@@ -72,7 +95,7 @@ def target_path(host, scope, cwd):
 
 
 def install(host, scope, cwd, write=False):
-    """Returns (path, changed, backup_path_or_None)."""
+    """Returns (path, the events added (empty: nothing to do), backup_path_or_None)."""
     path = target_path(host, scope, cwd)
     data = {}
     if os.path.isfile(path):

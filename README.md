@@ -349,7 +349,7 @@ What waits for your `u:`, any path a receipt named that did not exist, and your 
 | `hyb show [id] --full` | Also the receipts' text |
 | `hyb version` | Which hyb is running |
 
-In a terminal, run `bin/hyb` from a clone of this repository, for example `python3 -I ~/harness-your-brain/bin/hyb report`. Only there: `hyb update` (updates the Claude Code plugin only, and prints the steps for Codex and Antigravity; `/hyb:update` in Claude Code does the same, since an update takes longer than a chat command may run), `hyb p|o|m|u|s "…"` (record a line without hooks) and `hyb install codex|gemini|antigravity` (add the hook to another agent's config; dry run unless `--write`).
+In a terminal, run `bin/hyb` from a clone of this repository, for example `python3 -I ~/harness-your-brain/bin/hyb report`. Only there: `hyb update` (updates the Claude Code plugin only, and prints the steps for Codex and Antigravity; `/hyb:update` in Claude Code does the same, since an update takes longer than a chat command may run), `hyb p|o|m|u|s "…"` (record a line without hooks) and `hyb install codex|gemini|antigravity` (add hyb's hooks to another agent's config; dry run unless `--write`).
 
 A message that only starts with `hyb` (a question about it, say) goes to the agent as usual. A command that changes something (`hyb off`, `hyb mode`, …) ending in a question mark is passed on as a question, not run. A known command with a wrong argument (`hyb mode strcit`) shows its usage.
 

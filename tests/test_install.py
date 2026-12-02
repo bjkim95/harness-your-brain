@@ -33,7 +33,7 @@ class Install(TempProject):
         commands = [h["command"] for g in new["hooks"]["UserPromptSubmit"] for h in g["hooks"]]
         self.assertEqual(commands[0], "other-tool")
         self.assertIn("hook codex UserPromptSubmit", commands[1])
-        self.assertEqual(new["hooks"]["Stop"], other["hooks"]["Stop"])
+        self.assertEqual(new["hooks"]["Stop"][0], other["hooks"]["Stop"][0])  # theirs first, hyb's after
 
     def test_installing_twice_adds_nothing(self):
         install.install("gemini", "project", self.proj, write=True)
@@ -51,18 +51,40 @@ class Install(TempProject):
         with open(path) as fh:
             self.assertEqual(fh.read(), "{ not json")
 
-    def test_each_host_gets_its_own_event_and_shape(self):
-        for host, event in (("codex", "UserPromptSubmit"), ("gemini", "BeforeAgent"),
-                            ("antigravity", "PreInvocation")):
+    def test_each_host_gets_every_event_it_has_in_its_own_shape(self):
+        # Without the end-of-turn and tool hooks, receipts went unrecorded and strict held nothing,
+        # while `hyb mode strict` said it was on.
+        for host, evs in (("codex", ["UserPromptSubmit", "Stop", "PreToolUse"]), ("gemini", ["BeforeAgent"]),
+                          ("antigravity", ["PreInvocation", "Stop", "PreToolUse"])):
             install.install(host, "project", self.proj, write=True)
             with open(self.path(host)) as fh:
                 data = json.load(fh)
             text = json.dumps(data)
-            self.assertIn("hook %s %s" % (host, event), text)
-            if host == "antigravity":
-                self.assertEqual(list(data["hyb"]), ["PreInvocation"])
-            else:
-                self.assertIn(event, data["hooks"])
+            for event in evs:
+                self.assertIn("hook %s %s" % (host, event), text)
+            self.assertEqual(list(data["hyb"] if host == "antigravity" else data["hooks"]), evs)
+
+    def test_an_older_prompt_only_install_gets_the_missing_hooks(self):
+        path = self.path("codex")
+        os.makedirs(os.path.dirname(path))
+        with open(path, "w") as fh:
+            json.dump({"hooks": {"UserPromptSubmit": [install.entry("codex")]}}, fh)
+        _, changed, _ = install.install("codex", "project", self.proj, write=True)
+        self.assertTrue(changed)
+        with open(path) as fh:
+            new = json.load(fh)["hooks"]
+        self.assertEqual((len(new["UserPromptSubmit"]), sorted(new)), (1, ["PreToolUse", "Stop", "UserPromptSubmit"]))
+
+    def test_the_tool_hook_starts_python_only_under_a_strict_project(self):
+        import subprocess
+        cmd = install.command("codex", "PreToolUse")
+        payload = json.dumps({"cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": "python train.py"}})
+        quiet = subprocess.run(["bash", "-c", cmd], input=payload, capture_output=True, text=True)
+        self.assertEqual((quiet.returncode, quiet.stdout), (0, ""))
+        self.run_cli("init", "--lang", "en")
+        self.run_cli("mode", "strict")
+        held = subprocess.run(["bash", "-c", cmd], input=payload, capture_output=True, text=True)
+        self.assertIn("deny", held.stdout)
 
     def test_claude_points_to_the_plugin(self):
         r = self.run_cli("install", "claude", "--lang", "en")

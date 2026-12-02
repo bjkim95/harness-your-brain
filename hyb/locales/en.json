@@ -174,8 +174,8 @@
   "install": {
     "claude": "Claude Code uses the plugin: /plugin marketplace add <path to harness-your-brain>, then /plugin install hyb@harness-your-brain.",
     "plan": "Would add to {path}:\n{entry}\nNothing written yet. Run again with --write (the file is backed up first).",
-    "already": "{path} already has hyb's hook. Nothing to do.",
-    "written": "Added hyb's hook to {path} (backup: {backup}). The host may ask you to trust the new hook the first time.",
+    "already": "{path} already has hyb's hooks. Nothing to do.",
+    "written": "Added hyb's hooks to {path} (backup: {backup}). The host may ask you to trust the new hooks the first time.",
     "bad_config": "Could not read the config, so it was left untouched: {error}",
     "plugin_codex": "Recommended: install as a Codex plugin instead of editing the config:\n  codex plugin marketplace add {repo}\n  codex plugin add hyb@harness-your-brain\nThe config edit below is the fallback.",
     "plugin_antigravity": "Recommended: install as an Antigravity plugin instead of editing the config:\n  agy plugin install {repo}   (CLI; in the IDE or App, place the folder under ~/.gemini/config/plugins/)\nThe config edit below is the fallback."
