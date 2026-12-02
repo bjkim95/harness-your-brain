@@ -206,7 +206,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
                                                "lines": len(inner or outer)})
             return {"systemMessage": _msg(cfg["language"], "relayed")}
 
-        found, request = L.parse_prompt(prompt, cfg["short_aliases"])
+        found, request, joined = L.parse_prompt(prompt, cfg["short_aliases"], with_joined=True)
         if cfg.get("paused"):
             return {"systemMessage": _msg(cfg["language"], "paused")} if found else None
         notice = _daily_notice(root, cfg, session, writing=bool(found))
@@ -260,6 +260,8 @@ def user_prompt_submit(payload, env=None, host="claude"):
             notes.append(_out(None, _msg(lang, "inject_closing", unit=unit["id"])))
         if hold:
             notes.append(_out(None, _msg(lang, "challenge_hold")))
+        if joined and saved:  # say so: an indented line was taken as part of the line above, not the request
+            notes.append(_out(_msg(lang, "joined", n=joined)))
         challenged = _challenge(root, session, procedures, unit, lang) if procedures else None
         return _merge(notice, *saved, challenged, *notes)
     except Exception as exc:  # fail open, but say so

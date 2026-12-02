@@ -270,3 +270,23 @@ class ReportShowsWhatStands(Base):
         self.assertNotIn("first guess", out)  # hyb show keeps the original
         self.assertIn("판정: 0.81", out)
         self.assertIn("revised guess (수정됨)", flow.promote(self.proj, uid)[0])
+
+
+class HowLinesAreWritten(Base):
+    def test_an_indented_line_continues_the_prediction_and_the_user_is_told(self):
+        out = self.say("p: at 100 epochs the gap is under 1 point\n   and most of the +3 is the schedule\nCompare the runs.")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        text = store.load_unit(self.proj, uid)["lines"][0]["text"]
+        self.assertEqual(text, "at 100 epochs the gap is under 1 point and most of the +3 is the schedule")
+        self.assertIn("1줄", out["systemMessage"])
+        self.assertEqual(store.load_unit(self.proj, uid)["title"], "Compare the runs.")
+
+    def test_a_bulleted_line_counts(self):
+        self.say("- p: the gap is under 1 point\n* o: if not, compare at 100 epochs only\nCompare the runs.")
+        keys = [l["key"] for l in store.load_unit(self.proj, store.load_open_index(self.proj)[0]["id"])["lines"]]
+        self.assertEqual(keys, ["predict", "otherwise"])
+
+    def test_an_unindented_next_line_is_still_the_request(self):
+        self.say("p: the gap is under 1 point\nCompare the runs.")
+        unit = store.load_unit(self.proj, store.load_open_index(self.proj)[0]["id"])
+        self.assertEqual((unit["lines"][0]["text"], unit["title"]), ("the gap is under 1 point", "Compare the runs."))

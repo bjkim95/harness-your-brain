@@ -69,6 +69,9 @@ def parse_line(line, short_aliases=True):
     lang is None when the line used a language-neutral shortcut such as `p:`.
     """
     stripped = line.strip()
+    bullet = re.match(r"^[-*•+]\s+(?=\S)", stripped)  # "- p: …" from a habit of writing lists
+    if bullet:
+        stripped = stripped[bullet.end():]
     m = re.match(r"^([^:：]{1,24})[:：](.*)$", stripped)
     if not m:
         return None
@@ -87,25 +90,36 @@ def parse_line(line, short_aliases=True):
     return key, lang, body, unit_ref
 
 
-def parse_prompt(prompt, short_aliases=True):
+def parse_prompt(prompt, short_aliases=True, with_joined=False):
     """Split a prompt into its leading prefix lines and the rest (the request).
 
     Prefix lines must come first, one after another (blank lines allowed).
+    An indented line right under a prefix line continues it (a long p: wrapped by hand).
     The first other line ends the block, so a `p: 0.5` further down is ignored.
+    With with_joined, also return how many continuation lines were joined.
     """
-    found, request = [], []
+    found, request, joined = [], [], 0
     lines = (prompt or "").splitlines()
-    in_block = True
+    in_block, after_line = True, False
     for i, line in enumerate(lines):
         if in_block and i < MAX_SCAN_LINES:
             if not line.strip():
+                after_line = False
                 continue
             parsed = parse_line(line, short_aliases)
             if parsed:
                 found.append(parsed)
+                after_line = True
+                continue
+            if after_line and line[:1] in (" ", "\t"):
+                key, lang, body, ref = found[-1]
+                found[-1] = (key, lang, (body + " " + line.strip()).strip(), ref)
+                joined += 1
                 continue
             in_block = False
         request.append(line)
+    if with_joined:
+        return found, "\n".join(request).strip(), joined
     return found, "\n".join(request).strip()
 
 
