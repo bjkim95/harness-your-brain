@@ -22,7 +22,7 @@
 hyb는 연구자를 위한 작은 코딩 에이전트(Claude Code, Codex, Antigravity) plugin입니다. 에이전트가 돌기 전에 한 줄(무엇을 예상하는지), 결과를 읽은 뒤에 한 줄(어떤 한계를 안고 가는지)을 직접 씁니다. hyb는 그 두 줄을 그대로 남기고, 에이전트에게는 확인할 수 있는 영수증 형태로 보고하라고 요청합니다.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="터미널 속 대화. 사용자가 p: at 100 epochs each, aug beats the baseline by under 1 point를 쓰고 세 run의 비교를 맡긴다. hyb가 예측을 저장한다. 에이전트는 영수증으로 답한다: 판정 +0.7, 증거, 대신 정한 것(best가 아니라 마지막 epoch), 미확인(run마다 seed 하나). hyb가 마무리할 줄을 보여 주고, 사용자가 u: one seed per run, so +0.7 may be within seed noise를 쓴다. hyb report에 예측, 판정, 한계가 나란히 나온다." width="720">
+  <img src="assets/demo.gif" alt="터미널 속 대화. 사용자가 p: at 100 epochs each, aug gains under 1 point를 쓰고 세 run의 비교를 맡긴다. hyb가 예측을 저장한다. 에이전트는 영수증으로 답한다: 판정 +0.7, 증거, 대신 정한 것(best가 아니라 마지막 epoch), 미확인(run마다 seed 하나). hyb가 마무리할 줄을 보여 주고, 사용자가 u: one seed per run; +0.7 may be seed noise를 쓴다. hyb report에 예측, 판정, 한계가 나란히 나온다." width="720">
   <br/>
   <sub>합성 데이터로 재현한 화면입니다(영어). hyb의 줄은 실제 출력이고, 에이전트 답은 같은 데이터로 실제 Claude Code를 돌린 답을 줄인 것입니다(<a href="assets/demo/README.md">만든 방법</a>).</sub>
 </p>
@@ -413,7 +413,7 @@ hyb가 하지 **않는** 일:
 
 ## 상태
 
-초기(v0.0.x)입니다. 일부러 아직 만들지 않은 것: 영수증이 없는 것을 가리킬 때 에이전트를 멈춰 세우는 검사. 먼저 영수증을 기록하고, 실제로 놓친 사례가 쌓여 필요하다고 드러날 때 넣습니다.
+초기(v0.1)입니다. 일부러 아직 만들지 않은 것: 영수증이 없는 것을 가리킬 때 에이전트를 멈춰 세우는 검사. 먼저 영수증을 기록하고, 실제로 놓친 사례가 쌓여 필요하다고 드러날 때 넣습니다.
 
 ## 출처
 

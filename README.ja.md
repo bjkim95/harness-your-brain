@@ -22,7 +22,7 @@
 hyb は、研究者のための小さなコーディングエージェント（Claude Code、Codex、Antigravity）用プラグインです。エージェントが動く前に一行（何を予想するか）、結果を読んだ後に一行（どの限界を抱えたまま進むか）を自分で書きます。hyb はその二行をそのまま残し、エージェントには確かめられるレシートの形で報告するよう求めます。
 
 <p align="center">
-  <img src="assets/demo.gif" alt="ターミナルの中の会話。ユーザーが p: at 100 epochs each, aug beats the baseline by under 1 point と書き、三つの run の比較を任せる。hyb が予測を保存する。エージェントはレシートで答える：判定 +0.7、証拠、代わりに決めたこと（best ではなく最後の epoch）、未確認（run ごとに seed が一つ）。hyb が締めくくる行を示し、ユーザーが u: one seed per run, so +0.7 may be within seed noise と書く。hyb report に予測、判定、限界が並ぶ。" width="720">
+  <img src="assets/demo.gif" alt="ターミナルの中の会話。ユーザーが p: at 100 epochs each, aug gains under 1 point と書き、三つの run の比較を任せる。hyb が予測を保存する。エージェントはレシートで答える：判定 +0.7、証拠、代わりに決めたこと（best ではなく最後の epoch）、未確認（run ごとに seed が一つ）。hyb が締めくくる行を示し、ユーザーが u: one seed per run; +0.7 may be seed noise と書く。hyb report に予測、判定、限界が並ぶ。" width="720">
   <br/>
   <sub>合成データで再現した画面です（英語）。hyb の行は実際の出力で、エージェントの返答は同じデータで実際に Claude Code を動かした返答を短くしたものです（<a href="assets/demo/README.md">作り方</a>）。</sub>
 </p>
@@ -413,7 +413,7 @@ hyb が**しない**こと：
 
 ## 状態
 
-初期段階（v0.0.x）です。意図してまだ作っていないもの：レシートが存在しないものを指しているときにエージェントを止めるチェック。まずレシートを記録し、実際の見落としが必要性を示したときに加えます。
+初期段階（v0.1）です。意図してまだ作っていないもの：レシートが存在しないものを指しているときにエージェントを止めるチェック。まずレシートを記録し、実際の見落としが必要性を示したときに加えます。
 
 ## 出典
 

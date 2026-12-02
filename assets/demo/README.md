@@ -8,11 +8,15 @@
 - `receipt.txt` is the agent's reply shown in the GIF. It is shortened from `reply-real.txt`, a real Claude Code
   reply on the same synthetic project (`python3 make_demo.py --project DIR` makes it; the prompt is the GIF's first
   two lines).
-- The `you ›` / `hyb ›` / `agent ›` labels are not any agent's interface.
+- The `you` / `hyb` / `agent` labels, the colours and where long lines break are chosen for reading, not taken
+  from any agent's interface. The report's last three lines (the summary and two hints) are folded into `…`.
 
 To rebuild, with [agg](https://github.com/asciinema/agg) 1.9:
 
 ```text
 python3 assets/demo/make_demo.py demo.cast
-agg --theme github-dark --font-size 18 --line-height 1.3 --last-frame-duration 6 --fps-cap 15 demo.cast assets/demo.gif
+agg --theme github-dark --font-size 36 --line-height 1.3 --last-frame-duration 6 --fps-cap 15 demo.cast assets/demo.gif
 ```
+
+The GIF is rendered at twice the width the README shows it at (`width="720"`), so it scales down exactly 2:1.
+

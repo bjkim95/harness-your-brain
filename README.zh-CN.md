@@ -22,7 +22,7 @@
 hyb 是一个为研究者做的小型编码智能体（Claude Code、Codex、Antigravity）插件。智能体开始之前，你写一行：你预期会怎样。读完结果之后，再写一行：你接受的局限。hyb 原样保存这两行，并要求智能体用你能核对的回执来报告。
 
 <p align="center">
-  <img src="assets/demo.gif" alt="终端里的一段对话。用户写下 p: at 100 epochs each, aug beats the baseline by under 1 point，并让智能体比较三次运行。hyb 保存预测。智能体用回执回答：结论 +0.7、证据、替你做的决定（最后一个 epoch，而不是最好的）、未检查（每次运行只有一个 seed）。hyb 给出收尾用的那一行，用户写下 u: one seed per run, so +0.7 may be within seed noise。hyb report 把预测、结论和局限并排显示。" width="720">
+  <img src="assets/demo.gif" alt="终端里的一段对话。用户写下 p: at 100 epochs each, aug gains under 1 point，并让智能体比较三次运行。hyb 保存预测。智能体用回执回答：结论 +0.7、证据、替你做的决定（最后一个 epoch，而不是最好的）、未检查（每次运行只有一个 seed）。hyb 给出收尾用的那一行，用户写下 u: one seed per run; +0.7 may be seed noise。hyb report 把预测、结论和局限并排显示。" width="720">
   <br/>
   <sub>用合成数据重现的画面（英文）。hyb 的行是它的真实输出；智能体的回答是在同一份数据上真实运行 Claude Code 后缩短的（<a href="assets/demo/README.md">制作方法</a>）。</sub>
 </p>
@@ -413,7 +413,7 @@ hyb **不会**：
 
 ## 状态
 
-早期版本（v0.0.x）。有意还没有做的：当回执指向不存在的东西时阻止智能体的检查。hyb 先记录回执，只有当实际遗漏表明有必要时才会加入。
+早期版本（v0.1）。有意还没有做的：当回执指向不存在的东西时阻止智能体的检查。hyb 先记录回执，只有当实际遗漏表明有必要时才会加入。
 
 ## 来源
 

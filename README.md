@@ -22,7 +22,7 @@
 hyb is a small plugin for coding agents (Claude Code, Codex, Antigravity), made for researchers. Before the agent runs, you write one line: what you expect. After you read the result, you write one more: the limit you accept. hyb keeps both, word for word, and asks the agent to report in a receipt you can check.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="A chat in a terminal. The user writes p: at 100 epochs each, aug beats the baseline by under 1 point, and asks to compare three runs. hyb saves the prediction. The agent replies with a receipt: verdict +0.7, evidence, decided for you (the last epoch, not the best), unchecked (one seed per run). hyb shows the line to finish with. The user writes u: one seed per run, so +0.7 may be within seed noise. hyb report shows the prediction, the verdict and the limit side by side." width="720">
+  <img src="assets/demo.gif" alt="A chat in a terminal. The user writes p: at 100 epochs each, aug gains under 1 point, and asks to compare three runs. hyb saves the prediction. The agent replies with a receipt: verdict +0.7, evidence, decided for you (the last epoch, not the best), unchecked (one seed per run). hyb shows the line to finish with. The user writes u: one seed per run; +0.7 may be seed noise. hyb report shows the prediction, the verdict and the limit side by side." width="720">
   <br/>
   <sub>Reenacted with synthetic data. hyb's lines are its real output; the agent's reply is shortened from a real Claude Code run on the same data (<a href="assets/demo/README.md">how it is made</a>).</sub>
 </p>
@@ -403,7 +403,7 @@ hyb does **not**:
 
 ## Status
 
-Early (v0.0.x). Deliberately not built yet: a check that blocks the agent when its receipt points at something that does not exist. hyb records receipts first and will add the check only if misses show it is needed.
+Early (v0.1). Deliberately not built yet: a check that blocks the agent when its receipt points at something that does not exist. hyb records receipts first and will add the check only if misses show it is needed.
 
 ## Credits
 
