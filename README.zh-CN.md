@@ -32,6 +32,7 @@ hyb 是一个为研究者做的小型编码智能体（Claude Code、Codex、Ant
   <a href="#安装">安装</a> ·
   <a href="#为什么">为什么</a> ·
   <a href="#你写的行">你写的行</a> ·
+  <a href="#每一行和命令的示例">每一行和命令的示例</a> ·
   <a href="#hyb-做什么">hyb 做什么</a> ·
   <a href="#命令">命令</a> ·
   <a href="#其他智能体">其他智能体</a> ·
@@ -67,7 +68,7 @@ hyb unit 261201-aa72
 
 结论只说结果；把它和你的预测对照是你的事。也请看看智能体替你做了什么决定、哪些没有检查。
 
-读完之后，用 **`u:`**（未检查，**u**nchecked）为这项工作收尾：用你自己的话写下接受这个结果时你承认的一个局限。要写的那一行（`u: #aa72 …`）由 hyb 给出：
+读完之后，用 **`u:`**（未检查，**u**nchecked）写下接受这个结果时你承认的一个局限，用你自己的话。这样就为这项工作收尾。在同一个窗口里，只写 `u:` 和你的话就够了；要写的那一行由 hyb 给出：
 
 ```text
 u: 每种设置只有一个 seed，+0.7 可能在 seed 间的波动之内
@@ -109,9 +110,13 @@ o: 如果 prompt 是在 dev set 上调优的，就把它从我们的基线表中
 
 - **数据只留在你的项目里。** 全部保存在项目的 `.hyb/` 中，这个文件夹会自动从 git 中排除。hyb 不使用网络，也不会拦截你的提示。
 - **你最先会看到的：** 不写 `p:` 就交出实验或分析时，智能体会先问一次你的预期，并给出可以照抄的行。也可以直接让它继续。用 `hyb mode quiet` 关闭。
+- **更新**：在 Claude Code 中输入 `/hyb:update` 后重启。Codex 和 Antigravity 见[其他智能体](#其他智能体)。
 - **想先练习**，可以用 `hyb tutorial --sandbox` 建一个练习文件夹，或在对话框中输入 `hyb tutorial <你的研究主题>`，看一个接近你主题的示例任务。
 
 ## 为什么
+
+> *"You may offload the work and much of the auditing, but not the accountability."* (Addy Osmani)
+> （工作和大部分审核都可以交出去，但责任不能。）
 
 智能体干活时，结果通常看起来很合理，很容易在没有形成自己预期的情况下就接受它。这样你就分不清结果是否出乎意料、你学到了什么、哪些东西始终没有被检查。hyb 不替你思考：它在两个关键时刻请你用自己的话写一行，并保存下来。
 
@@ -145,6 +150,162 @@ o: 如果 prompt 是在 dev set 上调优的，就把它从我们的基线表中
 - `c: p` 或 `c: o` 只反驳那一行，`c: <角度>` 从那个角度反驳。听完反驳后修改的行，最初的版本会作为原文保留。
 - 只读取消息最上面的行。如果消息必须以 `p: 0.05 以下`（p 值，不是预测）这样的内容开头，请在前面加一个词，或在 `.hyb/config.json` 中设置 `"short_aliases": false` 关闭短形式、改用长形式。
 - 14 天没有 `u:` 的工作和跳过的工作，会在 [`hyb revisit`](#hyb-做什么) 中回看。
+
+</details>
+
+## 每一行和命令的示例
+
+引文都来自 Addy Osmani 的文章，下面那一行就是从这句话来的。
+
+<details>
+<summary><b><code>p:</code></b> 交出需要你判断结果的工作之前</summary>
+
+> *"Once you've read a well-written response, though, it's hard to imagine any other possibility."*
+> （一旦读过一份写得很好的回答，就很难再想象其他可能。）
+
+```text
+p: 都训练 100 个 epoch 时，增强比基线高不到 1 个点
+```
+
+hyb 原样保存，智能体会被要求用回执回答。把结论和你的预测对照是你的事。
+
+</details>
+
+<details>
+<summary><b><code>o:</code></b>（可选）现在就决定预测不成立时做什么</summary>
+
+> *"Define 'verified' upfront, because post-facto, you'll rationalize any outcome."*
+> （事先定义什么算“已验证”，因为事后你会为任何结果找理由。）
+
+```text
+o: 如果仍高出 1 个点或更多，就归功于增强，以后只在 100 个 epoch 下比较
+```
+
+看到数字之后，就不能再挪动标准。
+
+</details>
+
+<details>
+<summary><b><code>u:</code></b> 读完回执之后</summary>
+
+> *"When a check goes green, ask what it proved. Then ask what it didn't."*
+> （检查通过时，问它证明了什么。再问它没有证明什么。）
+
+```text
+u: 每种设置只有一个 seed，+0.7 可能在 seed 间的波动之内
+```
+
+这样这项工作就收尾了，`hyb report` 会把你的预测、结论和这个局限并排显示。在收到回执的那个窗口里，只写 `u:` 和你的话就够了；hyb 给出的那一行只在需要时才带 `#id`。
+
+</details>
+
+<details>
+<summary><b><code>m:</code></b> 接受智能体的重要提议之前</summary>
+
+> *"When you can't explain the answer to a question, even by way of your agent, you've ceded ownership."*
+> （即使借助智能体也无法解释答案时，你就已经交出了主导权。）
+
+智能体提议：*“loss 的尖峰是 bf16 溢出造成的。我会加上 1.0 的梯度裁剪，学习率保持不变。”* 在让它继续之前，你用自己的话复述：
+
+```text
+m: 也就是说尖峰是数值范围的问题，不是学习率的问题；用裁剪挡住，学习率和 schedule 都不动
+```
+
+智能体会被要求只指出你理解错的地方和遗漏的决定，例如 *“对。还有一点没定：1.0 是没有依据随便选的。”* 如果写不出这一行，就在接受之前多问一问。
+
+</details>
+
+<details>
+<summary><b><code>s:</code></b> 不写预测就交出工作时</summary>
+
+> *"Where the stakes are low, feel free to delegate entirely."*
+> （风险不大的地方，尽管全部交出去。）
+
+```text
+s: 只是换个 seed 重跑昨天的任务，没什么可预测的
+```
+
+写下即收尾。之后如果想补上局限，它会出现在 `hyb revisit` 中。
+
+</details>
+
+<details>
+<summary><b><code>c:</code></b> 想听听你的预测的反面论证时</summary>
+
+> *"Have I heard the counter argument from a different angle?"*
+> （我听过从另一个角度提出的反方论证吗？）
+
+```text
+c:
+```
+
+`c: p` 或 `c: o` 只针对那一行，`c: <角度>`（例如 `c: 数据`）从那个角度反驳。智能体会列出你的行可能出错的具体情形，但不会替你写一个更好的计划。下一条消息里写的 `p:` 会成为这项工作的修订版，最初的那一行作为原文保留。
+
+</details>
+
+<details>
+<summary><b><code>hyb promote</code></b> 把结果写进论文或幻灯片之前</summary>
+
+> *"Understand what you're shipping well enough to defend it. Because at some point, someone could ask."*
+> （对你交付的东西要理解到能为它辩护的程度。因为总有一天会有人问。）
+
+输入 `hyb promote aa72`，会列出记录下的每个局限：
+
+```text
+发出之前要决定的局限：
+  1. 每种设置只有一次运行，seed 之间的波动未知  （回执）
+  2. 没有 200 个 epoch 的基线，看不出增强在 200 个 epoch 时的贡献  （回执）
+  3. 没有 config 文件，无法确认其他设置相同  （回执）
+  4. 每种设置只有一个 seed，+0.7 可能在 seed 间的波动之内  （你的 u:）
+```
+
+同时会给出一行，所有局限都预填为 `明记`。改好后发回：
+
+```text
+hyb promote aa72 1:明记 2:省略:"附录中讨论" 3:明记 4:明记
+```
+
+智能体随后写出可以粘贴的一句话，写明 1、3、4，并把 2 另列在文字下方，以备审稿人提问。
+
+</details>
+
+<details>
+<summary><b><code>hyb revisit</code></b> 有空的时候</summary>
+
+> *"I'm OK with letting some of that go, but I want it to be intentional."*
+> （放下其中一些也没关系，但我希望是有意为之。）
+
+显示三项搁置的事情（跳过的工作、14 天没有 `u:` 的工作、发出时省略的局限），每项附上回答用的一行（`u: #id …`）和不再显示的一行（`hyb revisit drop <id>`）。再运行一次会显示接下来的三项。
+
+</details>
+
+<details>
+<summary><b><code>hyb mode strict</code></b> 想约束自己的时候，比如截止日期那一周</summary>
+
+> *"You have to build critical thinking into your day, because by default nothing will do it for you."*
+> （你得把批判性思考放进日常，因为默认情况下没有任何东西会替你做。）
+
+不写行就让智能体运行，它的 `python train.py` 会被拦下，智能体会转达：
+
+```text
+hyb: 运行之前，请用一行写下你的预期：p: (预期)。要跳过：s: (原因)。只要发这一行，我就会接着做。
+```
+
+`hyb mode nudge` 会回到只询问、不拦截。
+
+</details>
+
+<details>
+<summary><b><code>hyb undo</code></b> 行被误存时</summary>
+
+你说的是 p 值，但消息以 `p: 只保留 p 小于 0.05 的行` 开头，hyb 把它存成了预测。`hyb undo` 会撤回那条消息的行，以及它开启的那项工作。
+
+</details>
+
+<details>
+<summary><b><code>hyb report</code></b> 每天一次</summary>
+
+显示等待 `u:` 的工作、回执里提到但当时不存在的路径，以及最近 7 天里你的预测、结论和局限并排。`hyb report --days 30` 回看一个月；等待你的工作不论时间范围都会显示。
 
 </details>
 
@@ -182,7 +343,7 @@ o: 如果 prompt 是在 dev set 上调优的，就把它从我们的基线表中
 
 | 命令 | 作用 |
 | :--- | :--- |
-| `hyb report` | 待办，以及你的行与智能体结论并排 |
+| `hyb report` | 待办，以及你的行与智能体结论并排（最近 7 天；一个月用 `--days 30`） |
 | `hyb show [id]` | 完整查看一项工作，连同智能体的回执 |
 | `hyb undo` | 撤回上一条消息保存的行 |
 | `hyb help` | 行的一览 |
@@ -199,11 +360,11 @@ o: 如果 prompt 是在 dev set 上调优的，就把它从我们的基线表中
 | `hyb promote [id]` | 结果发出之前逐个决定局限，并得到可粘贴的文字 |
 | `hyb revisit [drop ID]` | 每次回看几项搁置的事情 |
 | `hyb challenge [p\|o\|角度]` | 与 `c:` 相同 |
-| `hyb report --days N --detail` | 其他时间范围，按来源计数 |
+| `hyb report --days N --detail` | 回看 N 天而不是 7 天（等待 `u:` 的工作总是全部显示），按来源计数 |
 | `hyb show [id] --full` | 连同回执原文 |
 | `hyb version` | 正在运行的 hyb 版本 |
 
-在终端中，从本仓库的克隆运行 `bin/hyb`（例如 `python3 -I ~/harness-your-brain/bin/hyb report`）。只能在终端用的：`hyb update`（更新 Claude Code 插件；对话框中的 `/hyb:update` 也一样）、`hyb p|o|m|u|s "…"`（不经过 hook 记录一行）、`hyb install codex|gemini|antigravity`（把 hook 加入其他智能体的配置文件，不加 `--write` 时只预览）。
+在终端中，从本仓库的克隆运行 `bin/hyb`（例如 `python3 -I ~/harness-your-brain/bin/hyb report`）。只能在终端用的：`hyb update`（只更新 Claude Code 插件，并显示 Codex 和 Antigravity 的更新方法；更新耗时超过对话框命令的时限，所以在 Claude Code 中用 `/hyb:update` 做同样的事）、`hyb p|o|m|u|s "…"`（不经过 hook 记录一行）、`hyb install codex|gemini|antigravity`（把 hook 加入其他智能体的配置文件，不加 `--write` 时只预览）。
 
 只是以 `hyb` 开头的消息（比如关于 hyb 的提问）会照常发给智能体。会改变设置的命令（`hyb off`、`hyb mode` 等）如果以问号结尾，也不会执行，而是作为提问交给智能体。命令名正确但后面写错时（`hyb mode strcit`），会显示用法。
 

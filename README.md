@@ -32,6 +32,7 @@ hyb is a small plugin for coding agents (Claude Code, Codex, Antigravity), made 
   <a href="#install">Install</a> ·
   <a href="#why">Why</a> ·
   <a href="#your-lines">Your lines</a> ·
+  <a href="#each-line-and-command">Each line and command</a> ·
   <a href="#what-hyb-does">What hyb does</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#other-agents">Other agents</a> ·
@@ -67,7 +68,7 @@ hyb unit 261201-c1bf
 
 The verdict states the result only; comparing it with your prediction is your part. Look also at what the agent decided for you, and at what it did not check.
 
-After reading it, finish the unit with **`u:`**: one limit of this result you accept, left **u**nchecked, in your own words. hyb shows the line to start from (`u: #c1bf …`):
+After reading it, write **`u:`** (**u**nchecked): the one limit of this result you accept, in your own words. This finishes the unit. In the same window, `u:` and your words are enough; hyb shows the line to start from:
 
 ```text
 u: one seed per run, so +0.7 may be within seed-to-seed noise
@@ -109,9 +110,12 @@ Restart Claude Code, open your project, and type `hyb init` in the chat. `hyb in
 
 - **Your data stays local.** Everything goes into `.hyb/` in your project, which keeps itself out of git. hyb makes no network calls and never blocks your prompt.
 - **What you will see first.** When you hand the agent an experiment or an analysis without a `p:`, it asks once for your expectation and shows the line to type. You can also just tell it to go ahead. `hyb mode quiet` turns this off.
+- **To update**, type `/hyb:update` in Claude Code and restart it. For Codex and Antigravity, see [Other agents](#other-agents).
 - **To practise first**, `hyb tutorial --sandbox` makes a throwaway practice folder, and `hyb tutorial <your research topic>` in the chat walks through an example next to your own topic.
 
 ## Why
+
+> *"You may offload the work and much of the auditing, but not the accountability."* (Addy Osmani)
 
 When an agent does the work, the result usually looks reasonable, and it is easy to accept it without ever having formed your own expectation. Then you cannot tell whether the result was surprising, whether you learned anything, or what was never checked. hyb does not think for you: it asks for one line in your own words at the two moments that matter, and keeps it.
 
@@ -145,6 +149,153 @@ Write them at the top of a message, one per line. You do not need one on every m
 - `c: p` or `c: o` challenges just that line, and `c: <angle>` asks from that angle. If you revise a line after a challenge, the first version stays as the original.
 - Lines are read only at the very top of a message. If a message has to start with something like `p: 0.05 or lower` (a p-value, not a prediction), put a word in front of it, or set `"short_aliases": false` in `.hyb/config.json` and use the long forms.
 - Work left 14 days without `u:`, and skips, come back in [`hyb revisit`](#what-hyb-does).
+
+</details>
+
+## Each line and command
+
+Each quote is from Addy Osmani's article, where the line below it comes from.
+
+<details>
+<summary><b><code>p:</code></b> before handing over work whose result you will judge</summary>
+
+> *"Once you've read a well-written response, though, it's hard to imagine any other possibility."*
+
+```text
+p: at 100 epochs each, the augmentation beats the baseline by under 1 point
+```
+
+hyb keeps it word for word, and the agent is asked to answer with a receipt. Comparing the verdict with your prediction is up to you.
+
+</details>
+
+<details>
+<summary><b><code>o:</code></b> (optional) to decide now what you will do if the prediction fails</summary>
+
+> *"Define 'verified' upfront, because post-facto, you'll rationalize any outcome."*
+
+```text
+o: if it still gains 1 point or more, credit the augmentation and compare at 100 epochs only
+```
+
+Once the number is in, there is no moving the bar.
+
+</details>
+
+<details>
+<summary><b><code>u:</code></b> after reading the receipt</summary>
+
+> *"When a check goes green, ask what it proved. Then ask what it didn't."*
+
+```text
+u: one seed per run, so +0.7 may be within seed-to-seed noise
+```
+
+This finishes the unit, and `hyb report` shows your prediction, the verdict and this limit side by side. In the window where the receipt came, `u:` and your words are enough; the line hyb shows you has an `#id` only when one is needed.
+
+</details>
+
+<details>
+<summary><b><code>m:</code></b> before accepting an important proposal from the agent</summary>
+
+> *"When you can't explain the answer to a question, even by way of your agent, you've ceded ownership."*
+
+The agent proposes: *"The loss spikes are bf16 overflow. I'll add gradient clipping at 1.0 and keep the learning rate."* Before you say go, you put it in your own words:
+
+```text
+m: so the spikes are a numeric-range problem, not the learning rate; clipping stops them, and the lr and schedule stay as they are
+```
+
+The agent is asked to say only what you got wrong and which decisions are missing, for example *"Right. One thing is undecided: 1.0 was picked without a reason."* If you cannot write the line, ask before you accept.
+
+</details>
+
+<details>
+<summary><b><code>s:</code></b> when you hand work over without a prediction</summary>
+
+> *"Where the stakes are low, feel free to delegate entirely."*
+
+```text
+s: rerun of yesterday's job with another seed; nothing to predict
+```
+
+The skip is finished when written. It comes back in `hyb revisit` in case you want to add a limit later.
+
+</details>
+
+<details>
+<summary><b><code>c:</code></b> to hear the other side of your prediction</summary>
+
+> *"Have I heard the counter argument from a different angle?"*
+
+```text
+c:
+```
+
+`c: p` or `c: o` aims at one line, and `c: <angle>` (say `c: data`) asks from that angle. The agent argues concrete ways your line could fail, and does not write a better plan for you. A `p:` you write in the next message revises the work; the first one stays as the original.
+
+</details>
+
+<details>
+<summary><b><code>hyb promote</code></b> before a result goes into a paper or slides</summary>
+
+> *"Understand what you're shipping well enough to defend it. Because at some point, someone could ask."*
+
+`hyb promote c1bf` lists every limit on record:
+
+```text
+Limits to decide before this goes out:
+  1. one run per setting, so seed-to-seed noise is unmeasured  (receipt)
+  2. no 200-epoch baseline, so what augmentation adds at 200 epochs is not shown  (receipt)
+  3. no config files, so I could not confirm the runs share their other settings  (receipt)
+  4. one seed per run, so +0.7 may be within seed-to-seed noise  (your u:)
+```
+
+It hands you a line with every limit set to `state`. Edit it and send it back:
+
+```text
+hyb promote c1bf 1:state 2:omit:"covered in the appendix" 3:state 4:state
+```
+
+The agent then writes a sentence to paste that states 1, 3 and 4, and lists 2 below it for when a reviewer asks.
+
+</details>
+
+<details>
+<summary><b><code>hyb revisit</code></b> when you have a quiet moment</summary>
+
+> *"I'm OK with letting some of that go, but I want it to be intentional."*
+
+It shows three things you put off (a skip, work left 14 days without `u:`, a limit you left out), each with the line to answer it (`u: #id …`) or to stop seeing it (`hyb revisit drop <id>`). Run it again for the next three.
+
+</details>
+
+<details>
+<summary><b><code>hyb mode strict</code></b> when you want to hold yourself to it, say in a deadline week</summary>
+
+> *"You have to build critical thinking into your day, because by default nothing will do it for you."*
+
+Ask for a run without a line, and the agent's `python train.py` is held. The agent passes on:
+
+```text
+hyb: Before I run it, write what you expect in one line: p: (your expectation). To skip: s: (why). That one line is enough; I will carry on with the task.
+```
+
+`hyb mode nudge` goes back to asking without holding.
+
+</details>
+
+<details>
+<summary><b><code>hyb undo</code></b> when a line was saved by mistake</summary>
+
+You meant a p-value, but the message started with `p: keep only rows with p under 0.05`, and hyb saved it as a prediction. `hyb undo` takes back that message's lines, and the unit it opened.
+
+</details>
+
+<details>
+<summary><b><code>hyb report</code></b> once a day</summary>
+
+What waits for your `u:`, any path a receipt named that did not exist, and your predictions, the verdicts and your limits side by side, over the last 7 days. `hyb report --days 30` looks back a month; what waits for you is always shown, whatever the period.
 
 </details>
 
@@ -182,7 +333,7 @@ Type a command as the whole message in the agent chat. hyb runs it and shows the
 
 | Command | What it does |
 | :--- | :--- |
-| `hyb report` | What needs you, and your lines next to the agent's verdict |
+| `hyb report` | What needs you, and your lines next to the agent's verdict (last 7 days; `--days 30` for a month) |
 | `hyb show [id]` | One unit in full, with the agent's receipts |
 | `hyb undo` | Take back the lines your last message saved |
 | `hyb help` | The lines at a glance |
@@ -199,11 +350,11 @@ Type a command as the whole message in the agent chat. hyb runs it and shows the
 | `hyb promote [id]` | Before a result goes out: decide each limit, then get text to paste |
 | `hyb revisit [drop ID]` | A few deferred items at a time |
 | `hyb challenge [p\|o\|angle]` | Same as `c:` |
-| `hyb report --days N --detail` | Another window; counts by source |
+| `hyb report --days N --detail` | Look back N days instead of 7 (what waits for your `u:` is always shown); counts by source |
 | `hyb show [id] --full` | Also the receipts' text |
 | `hyb version` | Which hyb is running |
 
-In a terminal, run `bin/hyb` from a clone of this repository, for example `python3 -I ~/harness-your-brain/bin/hyb report`. Only there: `hyb update` (updates the Claude Code plugin; `/hyb:update` in the chat does the same), `hyb p|o|m|u|s "…"` (record a line without hooks) and `hyb install codex|gemini|antigravity` (add the hook to another agent's config; dry run unless `--write`).
+In a terminal, run `bin/hyb` from a clone of this repository, for example `python3 -I ~/harness-your-brain/bin/hyb report`. Only there: `hyb update` (updates the Claude Code plugin only, and prints the steps for Codex and Antigravity; `/hyb:update` in Claude Code does the same, since an update takes longer than a chat command may run), `hyb p|o|m|u|s "…"` (record a line without hooks) and `hyb install codex|gemini|antigravity` (add the hook to another agent's config; dry run unless `--write`).
 
 A message that only starts with `hyb` (a question about it, say) goes to the agent as usual. A command that changes something (`hyb off`, `hyb mode`, …) ending in a question mark is passed on as a question, not run. A known command with a wrong argument (`hyb mode strcit`) shows its usage.
 

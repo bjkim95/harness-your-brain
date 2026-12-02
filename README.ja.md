@@ -32,6 +32,7 @@ hyb は、研究者のための小さなコーディングエージェント（C
   <a href="#インストール">インストール</a> ·
   <a href="#なぜ">なぜ</a> ·
   <a href="#自分で書く行">自分で書く行</a> ·
+  <a href="#行とコマンドの例">行とコマンドの例</a> ·
   <a href="#hyb-がすること">hyb がすること</a> ·
   <a href="#コマンド">コマンド</a> ·
   <a href="#ほかのエージェント">ほかのエージェント</a> ·
@@ -61,13 +62,13 @@ runs/ の base_100ep、aug_100ep、aug_200ep の最終 val accuracy を比べて
 - [path] runs/base_100ep/metrics.csv、runs/aug_100ep/metrics.csv、runs/aug_200ep/metrics.csv（自分で実行）
 - コマンド：python3 compare_runs.py（自分で実行）
 代わりに決めたこと：「最終」は best の epoch ではなく最後の epoch とした
-未確認：設定ごとに run が一つだけなので seed 間のばらつきは不明。200 epoch の baseline がないため、200 epoch で augmentation が上乗せする分は見えない。config ファイルがなく、ほかの設定が同じかは確かめられなかった
+未確認：設定ごとに run が一つだけなので seed 間のばらつきは不明；200 epoch の baseline がないため、200 epoch で augmentation が上乗せする分は見えない；config ファイルがなく、ほかの設定が同じかは確かめられなかった
 hyb unit 261201-69e2
 ```
 
 判定は結果だけを述べます。自分の予測と突き合わせるのは自分の役目です。エージェントが代わりに決めたことと、確認していないことも見てください。
 
-読んだら **`u:`**（未確認、**u**nchecked）でこの作業を締めくくります。この結果を受け入れるときに抱えたままにする限界を一つ、自分の言葉で書きます。書く行（`u: #69e2 …`）は hyb が示します。
+読んだら **`u:`**（未確認、**u**nchecked）で、この結果を受け入れるときに抱えたままにする限界を一つ、自分の言葉で書きます。これでこの作業が締めくくられます。同じウィンドウなら `u:` と自分の言葉だけで足り、書く行は hyb が示します。
 
 ```text
 u: run ごとに seed が一つだけなので、+0.7 は seed 間のばらつきの範囲内かもしれない
@@ -109,9 +110,13 @@ Claude Code を再起動し、使うプロジェクトを開いて、対話欄�
 
 - **データは自分のプロジェクトの中だけに残ります。** すべてプロジェクトの `.hyb/` に保存され、このフォルダは git から自動的に外れます。hyb はネットワークを使わず、プロンプトを止めません。
 - **最初に目にすること：** `p:` なしで実験や分析を任せると、エージェントがまず一度予想を尋ね、そのまま書ける行を示します。そのまま進めてと言っても大丈夫です。`hyb mode quiet` で切れます。
+- **更新**は、Claude Code で `/hyb:update` と入力して再起動します。Codex と Antigravity は[ほかのエージェント](#ほかのエージェント)を見てください。
 - **先に練習するなら**、`hyb tutorial --sandbox` で練習フォルダを作るか、対話欄に `hyb tutorial <研究テーマ>` と入力して、自分のテーマに近い例の作業を見ます。
 
 ## なぜ
+
+> *"You may offload the work and much of the auditing, but not the accountability."* (Addy Osmani)
+> （作業も確認の多くも任せられる。だが責任は任せられない。）
 
 エージェントが作業すると、結果はたいていもっともらしく見え、自分の予想を立てないまま受け入れてしまいがちです。そうなると、結果が意外だったのか、何を学んだのか、何が確認されないままなのかが分からなくなります。hyb は代わりに考えません。大事な二つの瞬間に自分の言葉で一行を求め、それを残します。
 
@@ -145,6 +150,162 @@ Claude Code を再起動し、使うプロジェクトを開いて、対話欄�
 - `c: p` や `c: o` はその行だけ、`c: <観点>` はその観点から反論を求めます。反論を聞いて行を直しても、最初の行が原文として残ります。
 - 行はメッセージの先頭でしか読みません。`p: 0.05 以下だけ`（予測ではなく p 値）のように始めるしかないメッセージなら、前に一語足すか、`.hyb/config.json` で `"short_aliases": false` にして短い形を切り、長い形を使ってください。
 - `u:` なしで 14 日経った作業とスキップした作業は、[`hyb revisit`](#hyb-がすること) で見直します。
+
+</details>
+
+## 行とコマンドの例
+
+引用はすべて Addy Osmani の記事からで、その下の行はこの一文から生まれました。
+
+<details>
+<summary><b><code>p:</code></b> 結果を自分で判断する作業を任せる前</summary>
+
+> *"Once you've read a well-written response, though, it's hard to imagine any other possibility."*
+> （よく書けた答えを一度読むと、ほかの可能性を思い浮かべるのは難しい。）
+
+```text
+p: どちらも 100 epoch なら、augmentation の差は 1 ポイント未満
+```
+
+hyb がそのまま残し、エージェントはレシートで答えるよう求められます。判定を自分の予測と突き合わせるのは自分の役目です。
+
+</details>
+
+<details>
+<summary><b><code>o:</code></b>（任意）予測が外れたら何をするかを今決めておくとき</summary>
+
+> *"Define 'verified' upfront, because post-facto, you'll rationalize any outcome."*
+> （「確認できた」の基準は先に決めよ。後から決めると、どんな結果も正当化してしまう。）
+
+```text
+o: それでも 1 ポイント以上の差があれば augmentation の効果とみなし、今後は 100 epoch 同士で比べる
+```
+
+数字を見た後で基準を動かせなくなります。
+
+</details>
+
+<details>
+<summary><b><code>u:</code></b> レシートを読んだ後</summary>
+
+> *"When a check goes green, ask what it proved. Then ask what it didn't."*
+> （チェックが通ったら、それが何を証明したかを問え。次に、何を証明していないかを問え。）
+
+```text
+u: run ごとに seed が一つだけなので、+0.7 は seed 間のばらつきの範囲内かもしれない
+```
+
+これでこの作業が締めくくられ、`hyb report` に自分の予測、判定、この限界が並びます。レシートを受け取ったウィンドウでは `u:` と自分の言葉だけで足ります。hyb が示す行には、必要なときだけ `#id` が付きます。
+
+</details>
+
+<details>
+<summary><b><code>m:</code></b> エージェントの重要な提案を受け入れる前</summary>
+
+> *"When you can't explain the answer to a question, even by way of your agent, you've ceded ownership."*
+> （エージェントを通してでも答えを説明できないなら、主導権はもう手放している。）
+
+エージェントが提案します：*「loss のスパイクは bf16 のオーバーフローが原因です。gradient clipping 1.0 を入れ、learning rate はそのままにします。」* 進めてと言う前に、自分の言葉で言い直します。
+
+```text
+m: つまりスパイクは lr ではなく数値範囲の問題なので clipping で止め、lr と schedule は触らないということ
+```
+
+エージェントは、自分の理解の誤りと抜けている決定だけを述べるよう求められます。例：*「その通りです。一つ決まっていないことがあります。1.0 は根拠なく選んだ値です。」* この行が書けないなら、受け入れる前にもっと尋ねてください。
+
+</details>
+
+<details>
+<summary><b><code>s:</code></b> 予測なしで任せるとき</summary>
+
+> *"Where the stakes are low, feel free to delegate entirely."*
+> （懸かっているものが小さいなら、まるごと任せてかまわない。）
+
+```text
+s: 昨日のジョブを seed だけ変えて回し直すだけなので、予想することはない
+```
+
+書いた時点で締めくくられます。後から限界を書き足したくなったときのために、`hyb revisit` にまた出てきます。
+
+</details>
+
+<details>
+<summary><b><code>c:</code></b> 自分の予測への反対側の論理を聞きたいとき</summary>
+
+> *"Have I heard the counter argument from a different angle?"*
+> （別の角度からの反論を聞いたか？）
+
+```text
+c:
+```
+
+`c: p` や `c: o` はその行だけ、`c: <観点>`（例：`c: データ`）はその観点から反論を求めます。エージェントは自分の行が外れうる具体的な場合を挙げ、より良い計画を代わりに書くことはしません。次のメッセージで書いた `p:` はその作業の修正版になり、最初の行は原文として残ります。
+
+</details>
+
+<details>
+<summary><b><code>hyb promote</code></b> 結果を論文やスライドに入れる前</summary>
+
+> *"Understand what you're shipping well enough to defend it. Because at some point, someone could ask."*
+> （出すものは、擁護できるくらい理解しておけ。いずれ誰かが尋ねるかもしれないから。）
+
+`hyb promote 69e2` と入力すると、記録されたすべての限界が番号付きで出ます。
+
+```text
+外に出す前に決める限界：
+  1. 設定ごとに run が一つだけなので seed 間のばらつきは不明  （レシート）
+  2. 200 epoch の baseline がないため、200 epoch で augmentation が上乗せする分は見えない  （レシート）
+  3. config ファイルがなく、ほかの設定が同じかは確かめられなかった  （レシート）
+  4. run ごとに seed が一つだけなので、+0.7 は seed 間のばらつきの範囲内かもしれない  （自分の u:）
+```
+
+すべての限界が `明記` で埋まった行も一緒に出るので、直して送ります。
+
+```text
+hyb promote 69e2 1:明記 2:省略:"付録で扱う" 3:明記 4:明記
+```
+
+するとエージェントが 1、3、4 を含む貼り付け用の文を書き、2 は査読者に聞かれたとき用に文の下に別に書きます。
+
+</details>
+
+<details>
+<summary><b><code>hyb revisit</code></b> 手が空いたとき</summary>
+
+> *"I'm OK with letting some of that go, but I want it to be intentional."*
+> （その一部を手放すのはかまわない。ただ、意図して手放したい。）
+
+保留にしたもの三件（スキップした作業、`u:` なしで 14 日経った作業、外に出すときに省いた限界）を示し、各項目に答える行（`u: #id …`）と表示しない行（`hyb revisit drop <id>`）を添えます。もう一度実行すると次の三件が出ます。
+
+</details>
+
+<details>
+<summary><b><code>hyb mode strict</code></b> 締め切りの週など、自分を縛りたいとき</summary>
+
+> *"You have to build critical thinking into your day, because by default nothing will do it for you."*
+> （批判的思考は自分の一日に組み込まなければならない。放っておけば、何もそれを代わりにしてくれない。）
+
+行を書かずに実行を任せると、エージェントの `python train.py` が止まり、エージェントがこう伝えます。
+
+```text
+hyb: 実行する前に、予想を一行で書いてください：p: (予想)。飛ばすなら s: (理由)。その一行を送ってくれれば、作業を続けます。
+```
+
+`hyb mode nudge` に戻すと、止めずに尋ねるだけになります。
+
+</details>
+
+<details>
+<summary><b><code>hyb undo</code></b> 行が間違って保存されたとき</summary>
+
+p 値の話だったのに、メッセージが `p: 0.05 以下の行だけ残して` で始まったため予測として保存された、というときは、`hyb undo` でそのメッセージの行と、その行が開いた作業を取り消します。
+
+</details>
+
+<details>
+<summary><b><code>hyb report</code></b> 一日に一回</summary>
+
+u: 待ちの作業、レシートに書かれていたのに存在しなかったパス、直近 7 日の自分の予測・判定・限界が並びます。`hyb report --days 30` は一か月をさかのぼります。u: 待ちの作業は期間に関係なく常に出ます。
 
 </details>
 
@@ -182,7 +343,7 @@ Claude Code を再起動し、使うプロジェクトを開いて、対話欄�
 
 | コマンド | すること |
 | :--- | :--- |
-| `hyb report` | やること、そして自分の行とエージェントの判定を並べて |
+| `hyb report` | やること、そして自分の行とエージェントの判定を並べて（直近 7 日。一か月なら `--days 30`） |
 | `hyb show [id]` | 作業一つを丸ごと、エージェントのレシートとともに |
 | `hyb undo` | 直前のメッセージで保存された行を取り消す |
 | `hyb help` | 行の一覧 |
@@ -199,11 +360,11 @@ Claude Code を再起動し、使うプロジェクトを開いて、対話欄�
 | `hyb promote [id]` | 結果を外に出す前に限界ごとに決め、貼り付け用の文を受け取る |
 | `hyb revisit [drop ID]` | 保留にしたものを数件ずつ |
 | `hyb challenge [p\|o\|観点]` | `c:` と同じ |
-| `hyb report --days N --detail` | 別の期間、出所ごとの件数 |
+| `hyb report --days N --detail` | 7 日ではなく N 日をさかのぼる（u: 待ちの作業は常に表示）、出所ごとの件数 |
 | `hyb show [id] --full` | レシートの原文まで |
 | `hyb version` | 動いている hyb のバージョン |
 
-ターミナルでは、このリポジトリを clone して `bin/hyb` を実行します（例：`python3 -I ~/harness-your-brain/bin/hyb report`）。ターミナルでだけ使えるもの：`hyb update`（Claude Code プラグインの更新。対話欄の `/hyb:update` も同じ）、`hyb p|o|m|u|s "…"`（hook なしで行を記録）、`hyb install codex|gemini|antigravity`（ほかのエージェントの設定ファイルに hook を追加、`--write` なしならプレビューのみ）。
+ターミナルでは、このリポジトリを clone して `bin/hyb` を実行します（例：`python3 -I ~/harness-your-brain/bin/hyb report`）。ターミナルでだけ使えるもの：`hyb update`（Claude Code プラグインだけを更新し、Codex と Antigravity は手順を表示。更新は対話欄のコマンドの制限時間より長くかかるので、Claude Code では `/hyb:update` で同じことをする）、`hyb p|o|m|u|s "…"`（hook なしで行を記録）、`hyb install codex|gemini|antigravity`（ほかのエージェントの設定ファイルに hook を追加、`--write` なしならプレビューのみ）。
 
 `hyb` で始まるだけのメッセージ（hyb についての質問など）は、いつも通りエージェントに届きます。何かを変えるコマンド（`hyb off`、`hyb mode` など）も、疑問符で終わっていれば実行せずに質問として渡します。コマンド名は合っていて後ろが違うとき（`hyb mode strcit`）は、使い方を示します。
 

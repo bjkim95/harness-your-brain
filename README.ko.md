@@ -32,6 +32,7 @@ hyb는 연구자를 위한 작은 코딩 에이전트(Claude Code, Codex, Antigr
   <a href="#설치">설치</a> ·
   <a href="#왜">왜</a> ·
   <a href="#내가-쓰는-줄">내가 쓰는 줄</a> ·
+  <a href="#줄과-명령의-예시">줄과 명령의 예시</a> ·
   <a href="#hyb가-하는-일">hyb가 하는 일</a> ·
   <a href="#명령">명령</a> ·
   <a href="#다른-에이전트">다른 에이전트</a> ·
@@ -61,13 +62,13 @@ runs/의 base_100ep, aug_100ep, aug_200ep에서 마지막 val accuracy를 비교
 - [path] runs/base_100ep/metrics.csv, runs/aug_100ep/metrics.csv, runs/aug_200ep/metrics.csv (직접 실행)
 - 명령: python3 compare_runs.py (직접 실행)
 대신 정한 것: "마지막"은 best epoch가 아니라 마지막 epoch로 봄
-미확인: 설정마다 run이 하나뿐이라 seed 간 흔들림은 모름. 200 epoch baseline이 없어 200 epoch에서 augmentation이 더하는 몫은 보이지 않음. config 파일이 없어 다른 설정이 같은지 확인하지 못함
+미확인: 설정마다 run이 하나뿐이라 seed 간 흔들림은 모름; 200 epoch baseline이 없어 200 epoch에서 augmentation이 더하는 몫은 보이지 않음; config 파일이 없어 다른 설정이 같은지 확인하지 못함
 hyb unit 261201-644b
 ```
 
 판정은 결과만 말합니다. 내 예측과 맞대 보는 건 내 몫입니다. 에이전트가 대신 정한 것과 확인하지 않은 것도 함께 보세요.
 
-읽은 뒤에는 **`u:`**(미확인, **u**nchecked)로 이 일을 마무리합니다. 이 결과를 받아들이며 안고 가는 한계 하나를 내 말로 씁니다. 쓸 줄(`u: #644b …`)은 hyb가 보여 줍니다.
+읽은 뒤에는 **`u:`**(미확인, **u**nchecked)로 이 결과를 받아들이며 안고 가는 한계 하나를 내 말로 씁니다. 이걸로 이 일이 마무리됩니다. 같은 창이면 `u:`와 내 말만 쓰면 되고, 쓸 줄은 hyb가 보여 줍니다.
 
 ```text
 u: run마다 seed가 하나뿐이라 +0.7은 seed 간 흔들림 안에 있을 수 있다
@@ -109,9 +110,13 @@ Claude Code를 재시작하고, 쓸 프로젝트를 연 뒤 대화창에 `hyb in
 
 - **데이터는 내 프로젝트 안에만 남습니다.** 모두 프로젝트의 `.hyb/`에 저장되고, 이 폴더는 git에서 스스로 빠집니다. hyb는 네트워크를 쓰지 않고 프롬프트를 막지 않습니다.
 - **처음 보게 될 것:** `p:` 없이 실험이나 분석을 맡기면 에이전트가 먼저 한 번 예상을 묻고 쓸 줄을 보여 줍니다. 그냥 진행하라고 해도 됩니다. `hyb mode quiet`로 끕니다.
+- **갱신**은 Claude Code에서 `/hyb:update`를 치고 재시작합니다. Codex와 Antigravity는 [다른 에이전트](#다른-에이전트)를 보세요.
 - **먼저 연습하려면** `hyb tutorial --sandbox`로 연습 폴더를 만들거나, 대화창에 `hyb tutorial <내 연구 주제>`를 쳐서 내 주제 옆의 예시 작업을 봅니다.
 
 ## 왜
+
+> *"You may offload the work and much of the auditing, but not the accountability."* (Addy Osmani)
+> (일과 검증의 상당 부분은 넘길 수 있어도, 책임은 넘길 수 없다.)
 
 에이전트가 일을 하면 결과는 대개 그럴듯해 보이고, 내 예상을 세우지 않은 채 받아들이기 쉽습니다. 그러면 결과가 놀라운 것이었는지, 무엇을 배웠는지, 무엇이 끝내 확인되지 않았는지 알 수 없게 됩니다. hyb는 대신 생각해 주지 않습니다. 중요한 두 순간에 내 말로 쓴 한 줄을 요청하고, 그것을 남깁니다.
 
@@ -145,6 +150,162 @@ Claude Code를 재시작하고, 쓸 프로젝트를 연 뒤 대화창에 `hyb in
 - `c: p`나 `c: o`는 그 줄만, `c: <각도>`는 그 각도에서 반론을 요청합니다. 반론을 듣고 줄을 고쳐도 처음 줄이 원문으로 남습니다.
 - 줄은 메시지 맨 위에서만 읽습니다. `p: 0.05 이하만`(예측이 아니라 p값)처럼 시작해야 하는 메시지라면 앞에 다른 말을 한 단어 붙이거나, `.hyb/config.json`에서 `"short_aliases": false`로 짧은 형태를 끄고 긴 형태를 쓰세요.
 - `u:` 없이 14일이 지난 일과 건너뛴 일은 [`hyb revisit`](#hyb가-하는-일)에서 다시 봅니다.
+
+</details>
+
+## 줄과 명령의 예시
+
+인용은 모두 Addy Osmani의 글에서 가져왔고, 그 아래 줄이 나온 문장입니다.
+
+<details>
+<summary><b><code>p:</code></b> 결과를 내가 판단할 일을 맡기기 전</summary>
+
+> *"Once you've read a well-written response, though, it's hard to imagine any other possibility."*
+> (잘 쓴 답을 한번 읽고 나면, 다른 가능성은 떠올리기 어렵다.)
+
+```text
+p: 100 epoch끼리면 augmentation의 우위는 1점 미만이다
+```
+
+hyb가 그대로 남기고, 에이전트는 영수증으로 답하라는 요청을 받습니다. 판정을 내 예측과 맞대 보는 건 내 몫입니다.
+
+</details>
+
+<details>
+<summary><b><code>o:</code></b> (선택) 예측이 틀리면 할 일을 지금 정해 둘 때</summary>
+
+> *"Define 'verified' upfront, because post-facto, you'll rationalize any outcome."*
+> ("확인됐다"의 기준은 미리 정하라. 나중에 정하면 어떤 결과든 합리화하게 된다.)
+
+```text
+o: 그래도 1점 이상이면 augmentation 덕으로 보고, 앞으로는 100 epoch끼리만 비교한다
+```
+
+숫자를 본 뒤에 기준을 옮길 수 없게 됩니다.
+
+</details>
+
+<details>
+<summary><b><code>u:</code></b> 영수증을 읽은 뒤</summary>
+
+> *"When a check goes green, ask what it proved. Then ask what it didn't."*
+> (확인이 통과했다면, 그것이 무엇을 증명했는지 물어라. 그리고 무엇을 증명하지 못했는지 물어라.)
+
+```text
+u: run마다 seed가 하나뿐이라 +0.7은 seed 간 흔들림 안에 있을 수 있다
+```
+
+이걸로 이 일이 마무리되고, `hyb report`에 내 예측, 판정, 이 한계가 나란히 남습니다. 영수증을 받은 창에서는 `u:`와 내 말만 쓰면 됩니다. hyb가 보여 주는 줄에는 필요할 때만 `#id`가 붙습니다.
+
+</details>
+
+<details>
+<summary><b><code>m:</code></b> 에이전트의 중요한 제안을 받아들이기 전</summary>
+
+> *"When you can't explain the answer to a question, even by way of your agent, you've ceded ownership."*
+> (에이전트를 통해서라도 답을 설명할 수 없다면, 이미 주인 자리를 내준 것이다.)
+
+에이전트가 제안합니다: *"loss가 튀는 건 bf16 overflow 때문입니다. gradient clipping 1.0을 넣고 learning rate는 그대로 두겠습니다."* 진행하라고 하기 전에 내 말로 다시 씁니다.
+
+```text
+m: 그러니까 spike는 lr이 아니라 수치 범위 문제라 clipping으로 막고, lr과 schedule은 안 건드린다는 거지
+```
+
+에이전트는 내가 틀리게 이해한 점과 빠진 결정만 말하라는 요청을 받습니다. 예: *"맞습니다. 정해지지 않은 게 하나 있습니다. 1.0은 근거 없이 고른 값입니다."* 이 줄을 쓸 수 없다면, 받아들이기 전에 더 물어보세요.
+
+</details>
+
+<details>
+<summary><b><code>s:</code></b> 예측 없이 맡길 때</summary>
+
+> *"Where the stakes are low, feel free to delegate entirely."*
+> (걸린 것이 작다면 통째로 맡겨도 된다.)
+
+```text
+s: 어제 돌린 걸 seed만 바꿔 다시 돌리는 거라 따로 예상할 게 없음
+```
+
+쓰는 순간 끝난 일이 됩니다. 나중에 한계를 덧붙이고 싶을 때를 위해 `hyb revisit`에 다시 나옵니다.
+
+</details>
+
+<details>
+<summary><b><code>c:</code></b> 내 예측의 반대편 논리를 듣고 싶을 때</summary>
+
+> *"Have I heard the counter argument from a different angle?"*
+> (다른 각도에서 나온 반론을 들어 보았는가?)
+
+```text
+c:
+```
+
+`c: p`나 `c: o`는 그 줄만, `c: <각도>`(예: `c: 데이터`)는 그 각도에서 반론을 요청합니다. 에이전트는 내 줄이 틀릴 수 있는 구체적인 경우를 대고, 더 나은 계획을 대신 써 주지는 않습니다. 다음 메시지에 쓴 `p:`는 그 일의 수정본이 되고, 처음 줄은 원문으로 남습니다.
+
+</details>
+
+<details>
+<summary><b><code>hyb promote</code></b> 결과를 논문·슬라이드에 넣기 전</summary>
+
+> *"Understand what you're shipping well enough to defend it. Because at some point, someone could ask."*
+> (내보내는 것을 변호할 수 있을 만큼 이해하라. 언젠가 누군가 물을 수 있으니까.)
+
+`hyb promote 644b`를 치면 기록된 모든 제한이 번호와 함께 나옵니다.
+
+```text
+내보내기 전에 정할 제한:
+  1. 설정마다 run이 하나뿐이라 seed 간 흔들림은 모름  (영수증)
+  2. 200 epoch baseline이 없어 200 epoch에서 augmentation이 더하는 몫은 보이지 않음  (영수증)
+  3. config 파일이 없어 다른 설정이 같은지 확인하지 못함  (영수증)
+  4. run마다 seed가 하나뿐이라 +0.7은 seed 간 흔들림 안에 있을 수 있다  (내 u:)
+```
+
+모든 제한이 `명시`로 채워진 줄이 함께 나오니, 고쳐서 보냅니다.
+
+```text
+hyb promote 644b 1:명시 2:생략:"부록에서 다룸" 3:명시 4:명시
+```
+
+그러면 에이전트가 1, 3, 4를 담은 붙여 넣을 문장을 쓰고, 2는 리뷰어가 물을 때를 위해 글 아래에 따로 적습니다.
+
+</details>
+
+<details>
+<summary><b><code>hyb revisit</code></b> 여유가 있을 때</summary>
+
+> *"I'm OK with letting some of that go, but I want it to be intentional."*
+> (일부는 놓아도 괜찮다. 다만 의도해서 놓고 싶다.)
+
+미뤄 둔 것 세 개(건너뛴 일, `u:` 없이 14일이 지난 일, 내보낼 때 뺀 제한)를 보여 주고, 항목마다 답할 줄(`u: #id …`)과 그만 볼 줄(`hyb revisit drop <id>`)을 붙입니다. 다시 치면 다음 세 개가 나옵니다.
+
+</details>
+
+<details>
+<summary><b><code>hyb mode strict</code></b> 마감 주간처럼 스스로를 묶고 싶을 때</summary>
+
+> *"You have to build critical thinking into your day, because by default nothing will do it for you."*
+> (비판적 사고는 하루 속에 직접 넣어야 한다. 가만히 두면 아무것도 그걸 대신해 주지 않는다.)
+
+줄 없이 실행을 맡기면 에이전트의 `python train.py`가 멈추고, 에이전트가 이렇게 전합니다.
+
+```text
+hyb: 실행하기 전에 예상을 한 줄 적어 주세요: p: (예상). 건너뛰려면 s: (이유). 그 한 줄만 보내면 하던 일을 이어서 합니다.
+```
+
+`hyb mode nudge`로 돌아가면 멈추지 않고 묻기만 합니다.
+
+</details>
+
+<details>
+<summary><b><code>hyb undo</code></b> 줄이 잘못 저장됐을 때</summary>
+
+p값 이야기였는데 메시지가 `p: 0.05 이하만 남겨 줘`로 시작해서 예측으로 저장됐다면, `hyb undo`로 그 메시지의 줄과 그 줄이 연 일을 되돌립니다.
+
+</details>
+
+<details>
+<summary><b><code>hyb report</code></b> 하루에 한 번</summary>
+
+결과를 기다리는 일, 영수증에 적혔는데 없던 경로, 최근 7일 동안의 내 예측·판정·한계가 나란히 나옵니다. `hyb report --days 30`은 한 달을 돌아봅니다. 결과를 기다리는 일은 기간과 상관없이 항상 나옵니다.
 
 </details>
 
@@ -182,7 +343,7 @@ Claude Code를 재시작하고, 쓸 프로젝트를 연 뒤 대화창에 `hyb in
 
 | 명령 | 하는 일 |
 | :--- | :--- |
-| `hyb report` | 할 일, 그리고 내 줄과 에이전트 판정을 나란히 |
+| `hyb report` | 할 일, 그리고 내 줄과 에이전트 판정을 나란히(최근 7일. 한 달은 `--days 30`) |
 | `hyb show [id]` | 일 하나를 통째로, 에이전트 영수증과 함께 |
 | `hyb undo` | 방금 메시지로 저장된 줄 되돌리기 |
 | `hyb help` | 줄 목록 |
@@ -199,11 +360,11 @@ Claude Code를 재시작하고, 쓸 프로젝트를 연 뒤 대화창에 `hyb in
 | `hyb promote [id]` | 결과를 내보내기 전에 제한마다 정하고, 붙여 넣을 글 받기 |
 | `hyb revisit [drop ID]` | 미뤄 둔 것을 몇 개씩 |
 | `hyb challenge [p\|o\|각도]` | `c:`와 같음 |
-| `hyb report --days N --detail` | 다른 기간, 출처별 개수 |
+| `hyb report --days N --detail` | 최근 7일 대신 N일을 돌아봄(결과를 기다리는 일은 항상 나옴), 출처별 개수 |
 | `hyb show [id] --full` | 영수증 원문까지 |
 | `hyb version` | 지금 도는 hyb 버전 |
 
-터미널에서는 이 저장소를 clone해 `bin/hyb`를 실행합니다(예: `python3 -I ~/harness-your-brain/bin/hyb report`). 터미널에서만 되는 것: `hyb update`(Claude Code plugin 갱신. 대화창의 `/hyb:update`도 같음), `hyb p|o|m|u|s "…"`(hook 없이 줄 기록), `hyb install codex|gemini|antigravity`(다른 에이전트 설정 파일에 hook 추가, `--write` 없으면 미리보기만).
+터미널에서는 이 저장소를 clone해 `bin/hyb`를 실행합니다(예: `python3 -I ~/harness-your-brain/bin/hyb report`). 터미널에서만 되는 것: `hyb update`(Claude Code plugin만 갱신하고 Codex·Antigravity는 방법을 안내. 갱신은 대화창 명령의 제한 시간보다 오래 걸려서, Claude Code에서는 `/hyb:update`로 같은 일을 함), `hyb p|o|m|u|s "…"`(hook 없이 줄 기록), `hyb install codex|gemini|antigravity`(다른 에이전트 설정 파일에 hook 추가, `--write` 없으면 미리보기만).
 
 `hyb`로 시작하기만 하는 메시지(hyb에 대한 질문 등)는 평소처럼 에이전트에게 갑니다. 무언가를 바꾸는 명령(`hyb off`, `hyb mode` 등)도 물음표로 끝나면 실행하지 않고 질문으로 넘깁니다. 명령 이름은 맞는데 뒤가 틀리면(`hyb mode strcit`) 쓰는 법을 보여 줍니다.
 
