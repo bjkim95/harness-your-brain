@@ -179,3 +179,29 @@ class Cost(TempProject):
         with mock.patch.object(store, "load_config") as config:
             self.assertIsNone(hooks._chat_hint("hello there", {"cwd": self.proj}))
         self.assertFalse(config.called)
+
+
+class ULineToCopy(Base):
+    """The u: line hyb hands over carries its meaning, and an #id only where a plain u: would not land."""
+
+    def receipt(self, uid, session="sess-a"):
+        return hooks.stop({"session_id": session, "cwd": self.proj,
+                           "last_assistant_message": "판정: 0.81\nhyb unit " + uid})["systemMessage"]
+
+    def test_two_works_open_in_this_window_need_the_id(self):
+        self.say("p: A\nwork A")
+        first = store.load_open_index(self.proj)[0]["id"]
+        self.say("p: B\nwork B")
+        self.assertIn("u: #%s (안고 가는 한계 하나)" % first[-4:], self.receipt(first))
+
+    def test_the_daily_notice_in_another_window_names_the_work(self):
+        self.say("p: A\nwork A")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        notice = self.say("hello", session="other")["systemMessage"]
+        self.assertIn("u: #%s (안고 가는 한계 하나)" % uid[-4:], notice)
+
+    def test_the_report_lists_each_line_with_its_id_and_meaning(self):
+        self.say("p: A\nwork A")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        from hyb import report
+        self.assertIn("u: #%s (안고 가는 한계 하나)" % uid[-4:], report.build(self.proj))

@@ -476,7 +476,8 @@ def _daily_notice(root, cfg, session, writing=False):
         unit = store.load_unit(root, oldest["id"]) or {}
         days = (now - datetime.datetime.fromisoformat(oldest["opened_at"])).days
         return {"systemMessage": _msg(lang, "notice_open", n=len(live), unit=oldest["id"], short=oldest["id"][-4:],
-                                      title=unit.get("title", ""), days=days)}
+                                      title=unit.get("title", ""), days=days,
+                                      line=u_line(root, session, unit, lang) if unit else "u:")}
     quiet = (now - store.last_line_time(root, cfg)).days
     if not writing and cfg.get("idle_check") and quiet >= cfg["idle_check"]:  # a line now is the answer
         store.append_event(root, session, {"type": "idle_asked", "days": quiet})
@@ -549,13 +550,22 @@ def _with_reply(payload):
     return dict(payload, last_assistant_message=hosts.antigravity_last_reply(payload["reply_transcript"]))
 
 
+def u_line(root, session, unit, lang):
+    """The u: line to copy for this unit: with #id only when a plain u: would not land on it here."""
+    meaning = L.locale(lang)["messages"]["u_meaning"]
+    obvious, _ = units.pick_for_u(root, session)
+    return "u: " + meaning if obvious and obvious["id"] == unit["id"] else "u: #%s %s" % (unit["id"][-4:], meaning)
+
+
 def _receipt_hint(root, checks, payload):
     """After a receipt: the line the user writes once they have read the result (nothing to remember)."""
     marks = probe.MARK.findall(payload.get("last_assistant_message") or "")
     unit = store.load_unit(root, marks[-1]) if checks is not None and marks else None
     if not unit or unit["status"] != "open" or any(l["key"] == "unchecked" for l in unit.get("lines", [])):
         return None
-    return {"systemMessage": _msg(store.load_config(root)["language"], "receipt_seen", short=unit["id"][-4:])}
+    lang = store.load_config(root)["language"]
+    line = u_line(root, payload.get("session_id") or "nosession", unit, lang)
+    return {"systemMessage": _msg(lang, "receipt_seen", short=unit["id"][-4:], line=line)}
 
 
 def stop(payload):
