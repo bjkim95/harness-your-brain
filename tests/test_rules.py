@@ -290,3 +290,14 @@ class HowLinesAreWritten(Base):
         self.say("p: the gap is under 1 point\nCompare the runs.")
         unit = store.load_unit(self.proj, store.load_open_index(self.proj)[0]["id"])
         self.assertEqual((unit["lines"][0]["text"], unit["title"]), ("the gap is under 1 point", "Compare the runs."))
+
+
+class PromoteForm(Base):
+    def test_the_lines_under_the_command_say_how_to_write_it(self):
+        self.say("p: A\nwork A")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        self.say("u: one split")
+        out = self.say("hyb promote %s 1:명시\n슬라이드 불릿 2개로" % uid[-4:])
+        context = out["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("사용자가 원하는 형식: 슬라이드 불릿 2개로", context)
+        self.assertEqual(store.load_unit(self.proj, uid)["promotions"][0]["limits"][0]["decision"], "state")

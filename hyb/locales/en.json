@@ -221,6 +221,7 @@
     "reason": "why",
     "promote_terminal": "(What the agent would have been asked, had you sent this in the chat:)",
     "inject_promote_recheck": "hyb: the user is taking the result of unit {unit} \"{title}\" into text others will rely on (a paper, a report, slides). There is no verdict (receipt) on record for this work. First check the result again at its source and show the verdict and evidence in the receipt layout (Verdict / Evidence). Do not use the user's prediction (p:) as the result. If you cannot find where the result is, say so and do not write the text. Once checked, write text the user can paste, in the format they asked for (one sentence if they did not say), true to that verdict. State these limits in the text: {stated}. Do not add claims beyond the verdict and do not soften the limits chosen to be stated. After the text, name the sources in one line.",
-    "inject_promote_omitted": " Below the text, and not in it, list the limits left out with their reasons (for when a reviewer asks): {omitted}"
+    "inject_promote_omitted": " Below the text, and not in it, list the limits left out with their reasons (for when a reviewer asks): {omitted}",
+    "inject_promote_form": " The user asked for this form: {form}."
   }
 }

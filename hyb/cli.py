@@ -129,7 +129,7 @@ def cmd_promote(args):
     root = _root_or_fail()
     if root is None:
         return 1
-    text, context = flow.promote(root, args.unit, args.choices)
+    text, context = flow.promote(root, args.unit, args.choices, form=args.form or "")
     print(text)
     if context:  # in a terminal there is no agent: show what it would be asked to write
         print("\n" + L.locale(store.load_config(root)["language"])["flow"]["promote_terminal"] + "\n" + context)
@@ -392,6 +392,7 @@ def build_parser():
     p = sub.add_parser("promote", help="before a result goes into a paper or slides: decide each limit")
     p.add_argument("unit", nargs="?", default=None)
     p.add_argument("choices", nargs="*", help="1:state 2:omit:\"why\" 3:hold")
+    p.add_argument("--form", default="", help="how to write it: two slide bullets, a LaTeX caption, …")
     p.set_defaults(fn=cmd_promote)
 
     p = sub.add_parser("revisit", help="a few deferred items at a time")

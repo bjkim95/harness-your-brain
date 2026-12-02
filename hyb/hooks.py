@@ -137,7 +137,8 @@ def _chat(argv, payload, env):
     if name == "promote" and root is not None:  # once decided, the agent writes the paste-ready text
         from . import flow
         args = cli.build_parser().parse_args(argv)
-        text, context = flow.promote(root, args.unit, args.choices)
+        text, context = flow.promote(root, args.unit, args.choices,
+                                     form=payload.get("_promote_form") or args.form or "")
         if context:
             return _out(text, context)
         return {"_command": "hyb " + " ".join(argv), "_output": text}
@@ -161,6 +162,11 @@ def user_prompt_submit(payload, env=None, host="claude"):
     env = os.environ if env is None else env
     prompt = payload.get("prompt") or ""
     argv = chat_command(prompt)
+    if argv is None:  # `hyb promote …` with the form wanted on the lines below it
+        first, _, rest = prompt.strip().partition("\n")
+        head = chat_command(first)
+        if head and head[0] == "promote" and rest.strip():
+            argv, payload = head, dict(payload, _promote_form=rest.strip())
     if argv and argv[0] == "challenge":
         prompt = _challenge_line(argv[1:])
     elif argv:

@@ -82,8 +82,9 @@ def latest_closed(every):
     return max(pool, key=lambda u: u.get("closed_at", "")) if pool else None
 
 
-def promote(root, ref=None, choices=()):
-    """Returns (text for the user, instruction for the agent or None)."""
+def promote(root, ref=None, choices=(), form=""):
+    """Returns (text for the user, instruction for the agent or None). `form`: how the user wants the text
+    (two slide bullets, a LaTeX caption …), typed on the lines under the command."""
     cfg = store.load_config(root)
     loc = L.locale(cfg["language"])
     t = loc["flow"]
@@ -142,6 +143,8 @@ def promote(root, ref=None, choices=()):
                                             sources=", ".join(sources) or "-")
     else:  # never the user's own p: in place of a result: the agent looks at the source first
         context = t["inject_promote_recheck"].format(unit=unit["id"], title=unit.get("title", ""), stated=stated)
+    if form:
+        context += t["inject_promote_form"].format(form=form)
     if omitted:
         context += t["inject_promote_omitted"].format(
             omitted="; ".join("%s (%s)" % (limits[i - 1][0], decided[i][1]) for i in sorted(omitted)))
