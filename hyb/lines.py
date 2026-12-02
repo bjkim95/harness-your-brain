@@ -9,6 +9,15 @@ SHORTCUTS = {"p": "predict", "o": "otherwise", "m": "understanding", "u": "unche
 PROCEDURES = ("challenge",)  # procedure lines: call a step, are not stored as judgement
 PROCEDURE_SHORTCUTS = {"c": "challenge"}
 LANGS = ("en", "ko", "zh", "ja")
+
+
+def env_lang():
+    """Before `hyb init` there is no configured language: take it from the locale (LANG=ko_KR.UTF-8 -> ko)."""
+    for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        code = (os.environ.get(var) or "")[:2].lower()
+        if code:
+            return code if code in LANGS else "en"
+    return "en"
 MAX_SCAN_LINES = 8  # only the top of the prompt is read
 
 _LOCALE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "locales")

@@ -79,7 +79,7 @@ def _chat_hint(prompt, payload):
         return None  # the common case: nothing read from disk
     from . import cli
     root = store.find_root(payload.get("cwd") or os.getcwd())
-    t = L.locale(store.load_config(root)["language"] if root else "en")["cli"]
+    t = L.locale(store.load_config(root)["language"] if root else L.env_lang())["cli"]
     if text == "hyb":
         return {"_command": "hyb", "_output": t["chat_bare"]}
     try:
@@ -131,7 +131,7 @@ def _chat(argv, payload, env):
         return _out(None, context)
     if not cli.parses(argv):
         if len(rest) <= 2 and all(re.fullmatch(r"[-A-Za-z0-9_:.#]+", a) for a in rest):  # a typo, not a question
-            t = L.locale(store.load_config(root)["language"] if root else "en")["cli"]
+            t = L.locale(store.load_config(root)["language"] if root else L.env_lang())["cli"]
             return {"_command": "hyb " + " ".join(argv),
                     "_output": t["chat_bad_args"].format(cmd="hyb " + " ".join(argv), usage=cli.usage(name))}
         return None
@@ -187,7 +187,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
             return None  # the common case in projects without .hyb/: no file read at all
         found, _ = L.parse_prompt(prompt)
         if found and not L.is_relayed(prompt):
-            return {"systemMessage": _msg(found[0][1] or "en", "no_hyb")}
+            return {"systemMessage": _msg(found[0][1] or L.env_lang(), "no_hyb")}
         return None  # nothing written anywhere
 
     cfg = store.load_config(root)

@@ -347,3 +347,19 @@ class NudgeTextDoesNotPileUp(Base):
         self.assertIn(msgs["inject_nudge"], context(self.say("tenth after the first")))
         self.run_cli("mode", "strict")
         self.assertIn(msgs["inject_nudge_strict"], context(self.say("now strict")))
+
+
+class BeforeInit(TempProject):
+    """No config before `hyb init`: the first message should still be in the user's language."""
+
+    def test_messages_before_init_follow_the_locale(self):
+        import os
+        from unittest import mock
+        from hyb import lines as L
+        for env, lang in (({"LANG": "ko_KR.UTF-8"}, "ko"), ({"LANG": "ja_JP.UTF-8"}, "ja"),
+                          ({"LANG": "ko_KR.UTF-8", "LC_ALL": "C.UTF-8"}, "en"), ({}, "en")):
+            clean = {k: v for k, v in os.environ.items() if k not in ("LANG", "LC_ALL", "LC_MESSAGES")}
+            with mock.patch.dict(os.environ, dict(clean, **env), clear=True):
+                self.assertEqual(L.env_lang(), lang, env)
+                out = hooks.user_prompt_submit(self.payload("p: the gap is under 1 point\nCompare the runs."))
+                self.assertEqual(out["systemMessage"], L.locale(lang)["messages"]["no_hyb"], env)

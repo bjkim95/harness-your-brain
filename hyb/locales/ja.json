@@ -168,7 +168,7 @@
     "list_title": "チュートリアル（`hyb tutorial <名前>`。エージェントの対話欄では `hyb tutorial <研究テーマ>` も使えます）：",
     "fallback": "（まだ翻訳されていないため英語で表示します。）",
     "unknown": "{name} というチュートリアルはありません。",
-    "sandbox_done": "練習フォルダ：{path}\nそこでセッションを開始：\n  Claude Code：cd {path} && claude   （インストールせずに試すなら：claude --plugin-dir {plugin}）\n  Codex：cd {path} && codex   （hyb プラグインをインストール済みの場合）\n  Antigravity：cd {path} && agy   （hyb プラグインをインストール済みの場合）\nそこで入力した行はそのフォルダにだけ残ります。"
+    "sandbox_done": "練習フォルダ：{path}\nそこでセッションを開始：\n  Claude Code：cd {path} && claude   （インストールせずに試すなら：claude --plugin-dir {plugin}）\n  Codex：cd {path} && codex   （hyb プラグインをインストール済みの場合）\n  Antigravity：cd {path} && agy   （hyb プラグインをインストール済みの場合）\nそこで入力した行はそのフォルダにだけ残ります。\nウィンドウを移らずに見るなら、この会話で `hyb tutorial <自分の研究テーマ>` と打つと、自分の研究に合わせた例を表示します。"
   },
   "install": {
     "claude": "Claude Code はプラグインで入れます：/plugin marketplace add <harness-your-brain のパス> の後 /plugin install hyb@harness-your-brain",

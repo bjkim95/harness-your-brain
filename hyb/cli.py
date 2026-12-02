@@ -71,7 +71,7 @@ def cmd_init(args):
 def cmd_line(args):
     root = store.find_root(os.getcwd())
     if root is None:
-        print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
+        print(L.locale(L.env_lang())["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
         return 1
     cfg = store.load_config(root)
     loc = L.locale(cfg["language"])
@@ -110,7 +110,7 @@ def cmd_line(args):
 def cmd_report(args):
     root = store.find_root(os.getcwd())
     if root is None:
-        print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
+        print(L.locale(L.env_lang())["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
         return 1
     print(report.build(root, days=args.days, detail=args.detail))
     return 0
@@ -149,7 +149,7 @@ def _lang(args):
     if getattr(args, "lang", None):
         return args.lang
     root = store.find_root(os.getcwd())
-    return store.load_config(root)["language"] if root else "en"
+    return store.load_config(root)["language"] if root else L.env_lang()
 
 
 def help_text(lang):
@@ -233,7 +233,7 @@ def cmd_tutorial(args):
 def _root_or_fail():
     root = store.find_root(os.getcwd())
     if root is None:
-        print(L.locale("en")["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
+        print(L.locale(L.env_lang())["cli"]["no_hyb"].format(cwd=os.getcwd()), file=sys.stderr)
     return root
 
 
