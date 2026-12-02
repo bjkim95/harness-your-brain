@@ -108,7 +108,7 @@ Restart Claude Code, open your project, and type `hyb init` in the chat. `hyb in
 - **Your data stays local.** Everything goes into `.hyb/` in your project, which keeps itself out of git. hyb makes no network calls and never blocks your prompt.
 - **What you will see first.** When you hand the agent an experiment or an analysis without a `p:`, it asks once for your expectation and shows the line to type. You can also just tell it to go ahead. When it proposes something important and waits for your go-ahead, it invites an `m:` (the proposal in your own words). `hyb mode quiet` turns both off.
 - **To update**, type `/hyb:update` in Claude Code and restart it. For Codex and Antigravity, see [Other agents](#other-agents).
-- **To practise first**, `hyb tutorial --sandbox` makes a throwaway practice folder, and `hyb tutorial <your research topic>` in the chat walks through an example next to your own topic.
+- **To practise first**, type `hyb tutorial --sandbox` in the chat to make a throwaway practice folder, or `hyb tutorial <your research topic>` to walk through an example next to your own topic.
 
 ## Why
 
@@ -227,7 +227,7 @@ c:
 <summary>More on lines</summary>
 
 - The long forms also work in Korean, Chinese and Japanese (`예측:`, `预测：`, `予測：` and so on): `hyb help --lang ko|zh|ja`.
-- `c: p` or `c: o` challenges just that line, and `c: <angle>` asks from that angle. If you revise a line after a challenge, the first version stays as the original.
+- A long line can go on over indented lines right under it, and `- p:` written as a list item counts too.
 - Lines are read only at the very top of a message. If a message has to start with something like `p: 0.05 or lower` (a p-value, not a prediction), put a word in front of it, or set `"short_aliases": false` in `.hyb/config.json` and use the long forms.
 - Work left 14 days without `u:`, and skips, come back in [`hyb revisit`](#commands).
 
@@ -288,7 +288,7 @@ It hands you a line with every limit set to `state`. Edit it and send it back:
 hyb promote c1bf 1:state 2:omit:"covered in the appendix" 3:state 4:state
 ```
 
-The agent then writes a sentence to paste that states 1, 3 and 4, and lists 2 below it for when a reviewer asks.
+The agent then writes a sentence to paste that states 1, 3 and 4, and lists 2 below it for when a reviewer asks. For another form, say so on the next line (`two slide bullets`, `a LaTeX caption`).
 
 For work with no receipt, the agent first checks the result at its source; your `p:` is never used as the result.
 
@@ -318,7 +318,7 @@ hyb: Before I run it, write what you expect in one line: p: (your expectation). 
 
 `hyb mode nudge` goes back to asking without holding.
 
-A `p:` or `s:` covers its own message and the next one (when the agent asks you something back); a new request needs a new line. Reading, editing and tests are never held. Background work that runs long after your line (subagents, say) can be held too. The commands it holds are the regular expressions in `strict_commands` in `.hyb/config.json`.
+A `p:` or `s:` covers its own message and the next one (when the agent asks you something back). Until its result comes back, a `p:` also covers up to six more messages, for getting the run to start (a wrong path, OOM); after that, a new request needs a new line. Reading, editing and tests are never held. Background work that runs long after your line (subagents, say) can be held too. The commands it holds are the regular expressions in `strict_commands` in `.hyb/config.json`.
 
 </details>
 

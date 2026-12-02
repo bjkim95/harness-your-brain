@@ -204,8 +204,10 @@ def main(argv):
     saved, receipt, noticed, finished, rep = hyb_lines(root)
     cast = Cast()
     cast.out("\x1b[?25l")  # no cursor
-    cast.turn("you", PROMPT.splitlines(), typed=True, wait=0.1)  # no blank first frame
-    cast.turn("hyb", hyb_rows(saved), wait=0.5)
+    # The prompt is on screen from the first frame: it is the still image when animation is turned off.
+    cast.out("\n".join((LABELS["you"] if i == 0 else " " * LABEL) + MINE + row + RESET
+                       for i, row in enumerate(PROMPT.splitlines())) + "\n\n")
+    cast.turn("hyb", hyb_rows(saved), wait=2.5)  # time to read the prompt
     cast.turn("agent", receipt_rows(receipt), wait=1.2)
     cast.turn("hyb", hyb_rows(noticed), wait=6.0)  # time to read the receipt
     cast.turn("you", [U_LINE], typed=True, wait=2.0, blank=False)
