@@ -204,27 +204,15 @@ def cmd_tutorial(args):
     if sections is None:
         print(t["fallback"])
         sections = load_tutorials("en")
-    words = args.name or []
-    if len(words) == 1 and words[0] in sections:
-        sec = sections[words[0]]
-        print("# " + sec["title"])
-        print("\n".join(sec["body"]).strip())
-        return 0
-    if args.chat:  # /hyb:tutorial: anything else is a research topic, and the agent writes the walkthrough
-        print(help_text(lang) + "\n")
-        print(t["list_title"])
-        for name, sec in sections.items():
-            print("  %-12s %s" % (name, sec["title"]))
-        with open(os.path.join(TUTORIAL_DIR, "walkthrough.md"), encoding="utf-8") as fh:
-            print("\nResearch topic from the user (may be empty): %s\n\n%s" % (" ".join(words), fh.read().strip()))
-        return 0
-    if not words:
+    if not args.name:
         print(t["list_title"])
         for name, sec in sections.items():
             print("  %-12s %s" % (name, sec["title"]))
         return 0
-    print(t["unknown"].format(name=" ".join(words)), file=sys.stderr)
-    return 1
+    if args.name not in sections:
+        print(t["unknown"].format(name=args.name), file=sys.stderr)
+        return 1
+    sec = sections[args.name]
     print("# " + sec["title"])
     print("\n".join(sec["body"]).strip())
     return 0
@@ -418,8 +406,7 @@ def build_parser():
     p.set_defaults(fn=cmd_help)
 
     p = sub.add_parser("tutorial", help="walk through one task with example lines")
-    p.add_argument("name", nargs="*")
-    p.add_argument("--chat", action="store_true", help="for /hyb:tutorial: other words are a research topic")
+    p.add_argument("name", nargs="?")
     p.add_argument("--lang", default=None, choices=L.LANGS)
     p.add_argument("--sandbox", action="store_true", help="make a throwaway practice folder")
     p.add_argument("--walkthrough", action="store_true", help="print the instructions an agent follows for a topic")

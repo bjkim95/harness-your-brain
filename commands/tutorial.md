@@ -5,6 +5,14 @@ allowed-tools: Bash(python3:*)
 argument-hint: "[your research topic | a tutorial name | --sandbox]"
 ---
 
-!`python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/hyb" tutorial --chat $ARGUMENTS`
+The hyb lines in the user's language, and the built-in tutorials:
 
-If the output above ends with instructions for writing a walkthrough, follow them. Otherwise show the output to the user as it is.
+!`python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/hyb" help`
+
+!`python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/hyb" tutorial`
+
+Research topic from the user (may be empty): $ARGUMENTS
+
+!`python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/hyb" tutorial --walkthrough`
+
+If the research topic above is exactly `--sandbox`, do not write a walkthrough: run `python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/hyb" tutorial --sandbox` and show its output as it is. If it is exactly the name of one of the built-in tutorials listed above, run `python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/hyb" tutorial <that name>` and show its output as it is.

@@ -218,8 +218,9 @@ def user_prompt_submit(payload, env=None, host="claude"):
             return {"systemMessage": _msg(cfg["language"], "paused")} if found else None
         notice = _daily_notice(root, cfg, session, writing=bool(found))
         if not found:
-            full = _nudge_in_full(root, cfg, session)
-            return _merge(notice, _reminder(root, cfg, session) or _nudge(cfg, full), _nudge_m(cfg, full))
+            reminder = _reminder(root, cfg, session)  # stands in for the p: nudge on this turn
+            full = _nudge_in_full(root, cfg, session, ("m",) if reminder else ("p", "m"))
+            return _merge(notice, reminder or _nudge(cfg, full.get("p")), _nudge_m(cfg, full["m"]))
         if payload.get("prompt_id") and not store.claim_once(root, payload["prompt_id"]):
             return None  # the same prompt reached hyb twice (e.g. installed two ways)
         dedup = payload.get("dedup_key")
@@ -500,19 +501,26 @@ def _daily_notice(root, cfg, session, writing=False):
     return None
 
 
-def _nudge_in_full(root, cfg, session):
-    """The nudge texts in full the first time in a session, after a mode change, and every NUDGE_FULL_EVERY
-    messages; a short pointer back to them in between, so a long session does not collect the same paragraph
-    every turn. Repeating the full text now and then keeps it in reach after the host compacts the chat."""
+def _nudge_in_full(root, cfg, session, kinds):
+    """For each nudge about to be sent ("p", "m"): the full text the first time in a session, after a mode
+    change, and every NUDGE_FULL_EVERY messages; a short pointer back to it in between, so a long session does
+    not collect the same paragraph every turn. Repeating it now and then keeps it in reach after the host
+    compacts the chat. Only a text actually sent in full counts as sent."""
     if cfg.get("mode") not in ("nudge", "strict"):
-        return True
+        return dict.fromkeys(kinds, True)
     state = store.load_session(root, session)
-    seq, last = state.get("seq", 0), state.get("nudge_full") or {}
-    if last.get("mode") == cfg["mode"] and 0 <= seq - last.get("seq", -NUDGE_FULL_EVERY) < NUDGE_FULL_EVERY:
-        return False
-    state["nudge_full"] = {"seq": seq, "mode": cfg["mode"]}
-    store.write_json(store.session_path(root, session), state)
-    return True
+    seq, sent = state.get("seq", 0), state.get("nudge_full") or {}
+    full = {}
+    for kind in kinds:
+        last = sent.get(kind) or {}
+        full[kind] = not (last.get("mode") == cfg["mode"] and
+                          0 <= seq - last.get("seq", -NUDGE_FULL_EVERY) < NUDGE_FULL_EVERY)
+        if full[kind]:
+            sent[kind] = {"seq": seq, "mode": cfg["mode"]}
+    if any(full.values()):
+        state["nudge_full"] = sent
+        store.write_json(store.session_path(root, session), state)
+    return full
 
 
 def _nudge_m(cfg, full=True):

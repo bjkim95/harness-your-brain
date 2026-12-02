@@ -1,6 +1,8 @@
 """The rules users asked for after the 0.0.11 review: strict counts messages, a unclear u: is never
 guessed, a skip needs no u:, and the last message can be taken back. Fixtures are synthetic."""
 
+import os
+
 from hyb import flow, hooks, hosts, store
 from tests.helpers import TempProject
 
@@ -233,9 +235,12 @@ class StrictWhileDebugging(Base):
         self.assertIsNotNone(self.run_tool("python train.py"))
 
     def test_wrapped_and_optioned_runs_are_held_too(self):
-        for cmd in ('bash -c "python train.py"', "uv run --with torch train.py", "torchrun --nproc_per_node 4 train.py"):
+        for cmd in ('bash -c "python train.py"', "bash -lc 'cd exp && python train.py'", "uv run --with torch train.py",
+                    "torchrun --nproc_per_node 4 train.py"):
             self.assertIsNotNone(self.run_tool(cmd), cmd)
-        for cmd in ('python -c "import torch; print(torch.cuda.is_available())"', "make lint", "python -m pytest tests/test_train.py"):
+        for cmd in ('python -c "import torch; print(torch.cuda.is_available())"', "make lint", "python -m pytest tests/test_train.py",
+                    "uv run pytest tests/test_train.py", "uv run --with torch ruff check train.py",
+                    'grep -n "sbatch" job.sh', "git commit -m 'bash run.sh fix'"):  # tests, linters, searches
             self.assertIsNone(self.run_tool(cmd), cmd)
 
     def test_a_project_set_up_before_keeps_its_own_list_unless_it_was_the_old_default(self):
@@ -321,14 +326,14 @@ class SlashCommandsMatchTheChat(Base):
         self.assertEqual([l["text"] for l in store.load_unit(self.proj, entry["id"])["lines"]],
                          ["first guess", "second guess"])
 
-    def test_tutorial_for_a_slash_command(self):
-        import os
-        self.assertIn("hyb-practice-", self.run_cli("tutorial", "--chat", "--sandbox").stdout)
-        self.assertNotIn("Research topic", self.run_cli("tutorial", "--chat", "experiment").stdout)
-        topic = self.run_cli("tutorial", "--chat", "graph", "neural", "nets").stdout
-        self.assertIn("Research topic from the user (may be empty): graph neural nets", topic)
-        self.assertNotEqual(self.run_cli("tutorial", "graph", "nets").returncode, 0)  # a terminal has no agent
-
+    def test_the_tutorial_topic_never_goes_into_a_shell(self):
+        # A topic is free text ("what's mixup (ViT)"): inside a !`…` block it would break the command or run
+        # as shell. It stays in the text; --sandbox and tutorial names are left to the agent to run.
+        import re
+        from tests.helpers import REPO
+        text = open(os.path.join(REPO, "commands", "tutorial.md"), encoding="utf-8").read()
+        self.assertTrue(all("$ARGUMENTS" not in b for b in re.findall(r"!`([^`]*)`", text)))
+        self.assertIn("tutorial --sandbox", text)
 
 class NudgeTextDoesNotPileUp(Base):
     """Every message without a line carries the nudge; a long session should not carry the paragraph each time."""
@@ -363,3 +368,28 @@ class BeforeInit(TempProject):
                 self.assertEqual(L.env_lang(), lang, env)
                 out = hooks.user_prompt_submit(self.payload("p: the gap is under 1 point\nCompare the runs."))
                 self.assertEqual(out["systemMessage"], L.locale(lang)["messages"]["no_hyb"], env)
+
+
+class NudgeAfterAReminder(Base):
+    def test_a_reminder_turn_does_not_count_as_the_full_p_nudge(self):
+        # The turn after work is handed over often carries the receipt reminder instead of the p: nudge;
+        # the next p: nudge must then be the full one, not a pointer to a note never sent.
+        from hyb import lines as L
+        msgs = L.locale("ko")["messages"]
+        self.say("p: A\nwork A")
+        first = self.say("how is it going")["hookSpecificOutput"]["additionalContext"]
+        self.assertNotIn(msgs["inject_nudge"], first)  # the reminder took its place
+        uid = store.load_open_index(self.proj)[0]["id"]
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: x\nhyb unit " + uid})
+        self.assertIn(msgs["inject_nudge"], self.say("look at this")["hookSpecificOutput"]["additionalContext"])
+
+
+class VerdictOfTheLastReceipt(Base):
+    def test_a_later_reply_with_only_the_unit_line_keeps_the_verdict(self):
+        from hyb import report
+        self.say("p: A\nwork A")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: 0.81\nhyb unit " + uid})
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "see above\nhyb unit " + uid})
+        self.say("u: one split")
+        self.assertIn("판정: 0.81", report.build(self.proj))

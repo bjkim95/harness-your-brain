@@ -22,16 +22,18 @@ DEFAULTS = {
     "idle_check": 3,        # days without a line before the daily notice says so
     "mode": "nudge",        # quiet | nudge (ask for a p: before work you will judge) | strict (and hold commands)
     # strict mode holds a shell command matching one of these until the user has written a p: or s: line
-    # A quote may come first too: bash -c "python train.py".
     "strict_commands": [
-        r"(^|[\s;&|(\"'`])(python3?|uv run( python3?)?|torchrun|accelerate launch|deepspeed)\s+(-\S+\s+)*\S+\.py\b",
-        r"(^|[\s;&|(\"'`])(uv\s+run|torchrun|accelerate\s+launch|deepspeed)\b[^;&|\n]*?\S+\.py\b",  # options with values
-        r"(^|[\s;&|(\"'`])python3?\s+-m\s+(?!pip\b|pytest\b|venv\b|json\.tool\b|http\.server\b)\S+",
-        r"(^|[\s;&|(\"'`])(bash|sh|zsh)\s+\S+\.sh\b",
-        r"(^|[\s;&|(\"'`])\./\S+\.(sh|py)\b",
-        r"(^|[\s;&|(\"'`])(sbatch|bundle-sbatch|srun)\b",
-        r"(^|[\s;&|(\"'`])(jupyter\s+(nbconvert|execute)|papermill)\b",
-        r"(^|[\s;&|(\"'`])(Rscript|julia)\s+\S+",
+        r"(^|[\s;&|(])(python3?|uv run( python3?)?|torchrun|accelerate launch|deepspeed)\s+(-\S+\s+)*\S+\.py\b",
+        # options that take a value: uv run --with torch train.py, torchrun --nproc_per_node 4 train.py
+        r"(^|[\s;&|(])(uv\s+run|torchrun|accelerate\s+launch|deepspeed)\s+(-[^\s=]+(=\S*)?(\s+[^-\s]\S*)?\s+)*(python3?\s+(-\S+\s+)*)?\S+\.py\b",
+        # a run inside a shell wrapper: bash -c "cd exp && python train.py"
+        r"(^|[\s;&|(])(bash|sh|zsh)\s+-\w*c\s+[\"']([^\"']*?[\s;&|(])?(python3?\s+(-\S+\s+)*\S+\.py|(torchrun|deepspeed|accelerate\s+launch)\s|\./\S+\.(sh|py)\b)",
+        r"(^|[\s;&|(])python3?\s+-m\s+(?!pip\b|pytest\b|venv\b|json\.tool\b|http\.server\b)\S+",
+        r"(^|[\s;&|(])(bash|sh|zsh)\s+\S+\.sh\b",
+        r"(^|[\s;&|(])\./\S+\.(sh|py)\b",
+        r"(^|[\s;&|(])(sbatch|bundle-sbatch|srun)\b",
+        r"(^|[\s;&|(])(jupyter\s+(nbconvert|execute)|papermill)\b",
+        r"(^|[\s;&|(])(Rscript|julia)\s+\S+",
     ],
     "paused": None,         # set by `hyb idle stop`, cleared by `hyb resume`
 }

@@ -96,13 +96,14 @@ def latest_prediction(unit):
 
 
 def last_verdict(root, uid):
-    """The verdict of the unit's latest receipt, read from the receipt itself (not from recent events)."""
+    """The verdict of the unit's latest receipt that has one, read from the receipts themselves (not from
+    recent events). A later reply that only carries the `hyb unit` line is recorded too, without a verdict."""
     path = store.hyb_dir(root, "receipts", store._safe(uid) + ".jsonl")
     if not os.path.exists(path):
         return None
     with open(path, encoding="utf-8") as fh:
         rows = [json.loads(l) for l in fh if l.strip()]
-    return probe.verdict_of(rows[-1].get("text", "")) if rows else None
+    return next((v for v in (probe.verdict_of(r.get("text", "")) for r in reversed(rows)) if v), None)
 
 
 def _lead(unit, t=None):
@@ -145,11 +146,9 @@ def build(root, days=None, now=None, detail=False):
     skips = [u for u in all_units if units.is_skip(u)]  # finished when written (older ones may be open)
     waiting = sorted((u for u in live if u not in skips), key=lambda u: u["opened_at"])
     recent = [e for e in events if e.get("ts") and _ts(e["ts"]) >= start]
-    verdicts, missing = {}, []
+    missing = []
     for e in recent:
         if e["type"] == "receipt_seen":
-            if e.get("verdict"):
-                verdicts[e["unit"]] = e["verdict"]
             missing += [(e["unit"], p) for p in e.get("missing_paths", [])]
 
     pad = " " * 21
