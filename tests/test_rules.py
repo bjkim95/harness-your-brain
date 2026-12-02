@@ -33,8 +33,8 @@ class StrictCountsMessages(Base):
         self.assertIsNone(self.run_tool("python train.py"))
         self.say("seed 0 only")  # the agent asked which seed
         self.assertIsNone(self.run_tool("python train.py"))
-        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "Verdict: x\nhyb unit " + uid})
-        self.say("now two more seeds")  # the result is in, so this is new work: a skip used to open the gate for 14 days
+        self.say("u: one seed")  # finished
+        self.say("now two more seeds")  # so this is new work: a skip used to open the gate for 14 days
         self.assertIsNotNone(self.run_tool("python train.py"))
 
     def test_a_skip_is_no_longer_a_pass_for_the_whole_session(self):
@@ -218,15 +218,22 @@ class StrictWhileDebugging(Base):
         super().setUp()
         self.run_cli("mode", "strict")
 
-    def test_a_p_covers_retries_until_its_receipt_or_a_cap(self):
+    def test_a_p_covers_retries_until_it_is_finished_or_a_cap(self):
+        from hyb import lines as L
+        strict_nudge = L.locale("ko")["messages"]["inject_nudge_strict"]
+        ctx = lambda out: ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext", "")
         self.say("p: 3e-4 converges faster\nrun it")
         uid = store.load_open_index(self.proj)[0]["id"]
+        # Agents report a failed run in the receipt layout too (seen live): that is not the end of the work.
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "판정: 실행 실패 (OOM)\nhyb unit " + uid})
         for fix in ("path is wrong", "OOM, batch 32", "add --amp"):
-            self.say(fix)
+            out = self.say(fix)
+            self.assertNotIn(strict_nudge, ctx(out))  # no "do not start" here
         self.assertIsNone(self.run_tool("python train.py --batch 32"))  # four messages on: still the same work
-        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "Verdict: done\nhyb unit " + uid})
-        self.say("now try 1e-4")
-        self.assertIsNotNone(self.run_tool("python train.py --lr 1e-4"))  # the result is in: new work needs a line
+        self.say("u: one seed")
+        out = self.say("now try 1e-4")
+        self.assertIn(strict_nudge, ctx(out))
+        self.assertIsNotNone(self.run_tool("python train.py --lr 1e-4"))  # finished: new work needs a line
 
     def test_the_cap_still_closes_the_gate(self):
         self.say("p: 3e-4 converges faster\nrun it")

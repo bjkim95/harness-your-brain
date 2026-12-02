@@ -318,7 +318,7 @@ hyb: Before I run it, write what you expect in one line: p: (your expectation). 
 
 `hyb mode nudge` goes back to asking without holding.
 
-A `p:` or `s:` covers its own message and the next one (when the agent asks you something back). Until its result comes back, a `p:` covers up to six messages after it, for getting the run to start (a wrong path, OOM); after that, a new request needs a new line. Reading, editing and tests are never held. Background work that runs long after your line (subagents, say) can be held too. The commands it holds are the regular expressions in `strict_commands` in `.hyb/config.json`.
+A `p:` or `s:` covers its own message and the next one (when the agent asks you something back). Until you finish it with `u:`, a `p:` covers up to six messages after it, for getting the run to start (a wrong path, OOM); after that, a new request needs a new line. Reading, editing and tests are never held. Background work that runs long after your line (subagents, say) can be held too. The commands it holds are the regular expressions in `strict_commands` in `.hyb/config.json`.
 
 </details>
 

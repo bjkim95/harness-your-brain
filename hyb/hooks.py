@@ -24,7 +24,7 @@ DEDUP_SECONDS = 20  # Antigravity: the same input again within this time is the 
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
 NUDGE_FULL_EVERY = 10  # messages between full nudge texts; a one-line pointer in between
-STRICT_DEBUG_MESSAGES = 6  # strict: messages a p: keeps covering while its work has no receipt yet
+STRICT_DEBUG_MESSAGES = 6  # strict: messages after a p: it keeps covering until the user finishes it (u:)
 
 
 def _msg(lang, name, **kw):
@@ -219,8 +219,11 @@ def user_prompt_submit(payload, env=None, host="claude"):
         notice = _daily_notice(root, cfg, session, writing=bool(found))
         if not found:
             reminder = _reminder(root, cfg, session)  # stands in for the p: nudge on this turn
-            full = _nudge_in_full(root, cfg, session, ("m",) if reminder else ("p", "m"))
-            return _merge(notice, reminder or _nudge(cfg, full.get("p")), _nudge_m(cfg, full["m"]))
+            # strict: a message a line still covers gets no "do not start" nudge (it would contradict the gate)
+            covered = cfg.get("mode") == "strict" and _has_line(root, cfg, session)
+            full = _nudge_in_full(root, cfg, session, ("m",) if reminder or covered else ("p", "m"))
+            p_nudge = None if covered else _nudge(cfg, full.get("p"))
+            return _merge(notice, reminder or p_nudge, _nudge_m(cfg, full["m"]))
         if payload.get("prompt_id") and not store.claim_once(root, payload["prompt_id"]):
             return None  # the same prompt reached hyb twice (e.g. installed two ways)
         dedup = payload.get("dedup_key")
@@ -555,9 +558,10 @@ def _changes_hyb(command):
 
 def _has_line(root, cfg, session):
     """Did the user write a p: or s: in this message or the one before (one question back from the agent)?
-    A p: whose work has no receipt yet also covers a few more messages: getting a run to start often takes
-    several tries (a path, OOM, an argument), and that is still the same experiment. Counted in messages,
-    with a cap: one line used to open the gate for the whole session."""
+    A p: the user has not finished yet (no u:) also covers a few more messages: getting a run to start often
+    takes several tries (a path, OOM, an argument), and that is still the same experiment. Not "until the
+    receipt": agents report a failed run in the receipt layout too (seen live). Counted in messages, with a
+    cap: one line used to open the gate for the whole session."""
     state = store.load_session(root, session)
     at = state.get("line_seq")
     if at is None:
@@ -567,7 +571,7 @@ def _has_line(root, cfg, session):
         return True
     unit = store.load_unit(root, state["line_unit"]) if state.get("line_unit") else None
     return bool(unit) and 0 <= gap <= STRICT_DEBUG_MESSAGES and unit["status"] == "open" and \
-        not unit.get("receipt_at") and any(l["key"] == "predict" for l in unit.get("lines", []))
+        any(l["key"] == "predict" for l in unit.get("lines", []))
 
 
 def pre_tool_use(payload):
