@@ -22,14 +22,16 @@ DEFAULTS = {
     "idle_check": 3,        # days without a line before the daily notice says so
     "mode": "nudge",        # quiet | nudge (ask for a p: before work you will judge) | strict (and hold commands)
     # strict mode holds a shell command matching one of these until the user has written a p: or s: line
+    # A quote may come first too: bash -c "python train.py".
     "strict_commands": [
-        r"(^|[\s;&|(])(python3?|uv run( python3?)?|torchrun|accelerate launch|deepspeed)\s+(-\S+\s+)*\S+\.py\b",
-        r"(^|[\s;&|(])python3?\s+-m\s+(?!pip\b|pytest\b|venv\b|json\.tool\b|http\.server\b)\S+",
-        r"(^|[\s;&|(])(bash|sh|zsh)\s+\S+\.sh\b",
-        r"(^|[\s;&|(])\./\S+\.(sh|py)\b",
-        r"(^|[\s;&|(])(sbatch|bundle-sbatch|srun)\b",
-        r"(^|[\s;&|(])(jupyter\s+(nbconvert|execute)|papermill)\b",
-        r"(^|[\s;&|(])(Rscript|julia)\s+\S+",
+        r"(^|[\s;&|(\"'`])(python3?|uv run( python3?)?|torchrun|accelerate launch|deepspeed)\s+(-\S+\s+)*\S+\.py\b",
+        r"(^|[\s;&|(\"'`])(uv\s+run|torchrun|accelerate\s+launch|deepspeed)\b[^;&|\n]*?\S+\.py\b",  # options with values
+        r"(^|[\s;&|(\"'`])python3?\s+-m\s+(?!pip\b|pytest\b|venv\b|json\.tool\b|http\.server\b)\S+",
+        r"(^|[\s;&|(\"'`])(bash|sh|zsh)\s+\S+\.sh\b",
+        r"(^|[\s;&|(\"'`])\./\S+\.(sh|py)\b",
+        r"(^|[\s;&|(\"'`])(sbatch|bundle-sbatch|srun)\b",
+        r"(^|[\s;&|(\"'`])(jupyter\s+(nbconvert|execute)|papermill)\b",
+        r"(^|[\s;&|(\"'`])(Rscript|julia)\s+\S+",
     ],
     "paused": None,         # set by `hyb idle stop`, cleared by `hyb resume`
 }
@@ -117,9 +119,22 @@ def init(root, handle="", language="en"):
     return cfg, True
 
 
+STRICT_LEGACY = [
+    r"(^|[\s;&|(])(python3?|uv run( python3?)?|torchrun|accelerate launch|deepspeed)\s+(-\S+\s+)*\S+\.py\b",
+    r"(^|[\s;&|(])python3?\s+-m\s+(?!pip\b|pytest\b|venv\b|json\.tool\b|http\.server\b)\S+",
+    r"(^|[\s;&|(])(bash|sh|zsh)\s+\S+\.sh\b",
+    r"(^|[\s;&|(])\./\S+\.(sh|py)\b",
+    r"(^|[\s;&|(])(sbatch|bundle-sbatch|srun)\b",
+    r"(^|[\s;&|(])(jupyter\s+(nbconvert|execute)|papermill)\b",
+    r"(^|[\s;&|(])(Rscript|julia)\s+\S+",
+]  # the default list before 0.1.2
+
+
 def load_config(root):
     cfg = dict(DEFAULTS)
     cfg.update(read_json(hyb_dir(root, "config.json"), {}))
+    if cfg.get("strict_commands") == STRICT_LEGACY:  # never edited by the user: take the current defaults
+        cfg["strict_commands"] = DEFAULTS["strict_commands"]
     return cfg
 
 

@@ -27,10 +27,12 @@ class StrictCountsMessages(Base):
 
     def test_a_line_covers_its_message_and_one_answer_to_the_agent_then_a_new_line_is_needed(self):
         self.say("p: 3e-4 converges faster\ncompare the two")
+        uid = store.load_open_index(self.proj)[0]["id"]
         self.assertIsNone(self.run_tool("python train.py"))
         self.say("seed 0 only")  # the agent asked which seed
         self.assertIsNone(self.run_tool("python train.py"))
-        self.say("now two more seeds")  # new work: a skip used to open the gate for 14 days
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "Verdict: x\nhyb unit " + uid})
+        self.say("now two more seeds")  # the result is in, so this is new work: a skip used to open the gate for 14 days
         self.assertIsNotNone(self.run_tool("python train.py"))
 
     def test_a_skip_is_no_longer_a_pass_for_the_whole_session(self):
@@ -205,3 +207,44 @@ class ULineToCopy(Base):
         uid = store.load_open_index(self.proj)[0]["id"]
         from hyb import report
         self.assertIn("u: #%s (안고 가는 한계 하나)" % uid[-4:], report.build(self.proj))
+
+
+class StrictWhileDebugging(Base):
+    """Getting one run to start can take several tries; that is still the work the p: was written for."""
+
+    def setUp(self):
+        super().setUp()
+        self.run_cli("mode", "strict")
+
+    def test_a_p_covers_retries_until_its_receipt_or_a_cap(self):
+        self.say("p: 3e-4 converges faster\nrun it")
+        uid = store.load_open_index(self.proj)[0]["id"]
+        for fix in ("path is wrong", "OOM, batch 32", "add --amp"):
+            self.say(fix)
+        self.assertIsNone(self.run_tool("python train.py --batch 32"))  # four messages on: still the same work
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": "Verdict: done\nhyb unit " + uid})
+        self.say("now try 1e-4")
+        self.assertIsNotNone(self.run_tool("python train.py --lr 1e-4"))  # the result is in: new work needs a line
+
+    def test_the_cap_still_closes_the_gate(self):
+        self.say("p: 3e-4 converges faster\nrun it")
+        for i in range(7):
+            self.say("try again %d" % i)
+        self.assertIsNotNone(self.run_tool("python train.py"))
+
+    def test_wrapped_and_optioned_runs_are_held_too(self):
+        for cmd in ('bash -c "python train.py"', "uv run --with torch train.py", "torchrun --nproc_per_node 4 train.py"):
+            self.assertIsNotNone(self.run_tool(cmd), cmd)
+        for cmd in ('python -c "import torch; print(torch.cuda.is_available())"', "make lint", "python -m pytest tests/test_train.py"):
+            self.assertIsNone(self.run_tool(cmd), cmd)
+
+    def test_a_project_set_up_before_keeps_its_own_list_unless_it_was_the_old_default(self):
+        import json
+        path = store.hyb_dir(self.proj, "config.json")
+        cfg = json.load(open(path))
+        cfg["strict_commands"] = store.STRICT_LEGACY
+        json.dump(cfg, open(path, "w"))
+        self.assertEqual(store.load_config(self.proj)["strict_commands"], store.DEFAULTS["strict_commands"])
+        cfg["strict_commands"] = [r"\bmytrain\b"]
+        json.dump(cfg, open(path, "w"))
+        self.assertEqual(store.load_config(self.proj)["strict_commands"], [r"\bmytrain\b"])

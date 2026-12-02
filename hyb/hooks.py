@@ -23,6 +23,7 @@ CHANGES = ("init", "mode", "off", "on", "resume", "idle", "undo")
 DEDUP_SECONDS = 20  # Antigravity: the same input again within this time is the host calling twice
 MAX_STOP_ATTEMPTS = 2  # after this many Stops without finding the entry, give up: "unknown"
 MAX_REMINDERS = 3  # later turns that repeat the receipt layout for a still-open unit
+STRICT_DEBUG_MESSAGES = 6  # strict: messages a p: keeps covering while its work has no receipt yet
 
 
 def _msg(lang, name, **kw):
@@ -295,14 +296,17 @@ def remember_save(root, session, payload, unit, save_id, keys, fresh, closed, la
     last = state.get("last_save") if (state.get("last_save") or {}).get("key") == key else None
     entry = {"unit": unit["id"], "save": save_id, "keys": keys, "opened": fresh, "closed": closed,
              "line_seq_before": state.get("line_seq") if last is None else last["line_seq_before"],
+             "line_unit_before": state.get("line_unit") if last is None else last.get("line_unit_before"),
              "last_unit_before": state.get("last_unit") if last is None else last["last_unit_before"]}
     record = {"key": key, "session": session, "saves": (last or {}).get("saves", []) + [entry],
-              "line_seq_before": entry["line_seq_before"], "last_unit_before": entry["last_unit_before"]}
+              "line_seq_before": entry["line_seq_before"], "line_unit_before": entry["line_unit_before"],
+              "last_unit_before": entry["last_unit_before"]}
     state["last_save"] = record
     if fresh:
         state["last_unit"] = unit["id"]
     if not late and any(k in units.OPENS_NEW for k in keys):
         state["line_seq"] = payload.get("_seq", state.get("seq", 0))
+        state["line_unit"] = unit["id"]
     store.write_json(store.session_path(root, session), state)
     store.write_json(store.hyb_dir(root, "last_save.json"), record)
 
@@ -318,6 +322,7 @@ def undo(root, session=None):
     state = store.load_session(root, record["session"])
     if (state.get("last_save") or {}).get("key") == record["key"]:
         state["line_seq"], state["last_unit"] = record["line_seq_before"], record["last_unit_before"]
+        state["line_unit"] = record.get("line_unit_before")
         state["last_save"] = dict(record, undone=True)
         store.write_json(store.session_path(root, record["session"]), state)
     store.write_json(store.hyb_dir(root, "last_save.json"), dict(record, undone=True))
@@ -515,10 +520,19 @@ def _changes_hyb(command):
 
 def _has_line(root, cfg, session):
     """Did the user write a p: or s: in this message or the one before (one question back from the agent)?
-    Counted in messages, not days: one line used to open the gate for the whole session."""
+    A p: whose work has no receipt yet also covers a few more messages: getting a run to start often takes
+    several tries (a path, OOM, an argument), and that is still the same experiment. Counted in messages,
+    with a cap: one line used to open the gate for the whole session."""
     state = store.load_session(root, session)
     at = state.get("line_seq")
-    return at is not None and 0 <= state.get("seq", 0) - at <= 1
+    if at is None:
+        return False
+    gap = state.get("seq", 0) - at
+    if 0 <= gap <= 1:
+        return True
+    unit = store.load_unit(root, state["line_unit"]) if state.get("line_unit") else None
+    return bool(unit) and 0 <= gap <= STRICT_DEBUG_MESSAGES and unit["status"] == "open" and \
+        not unit.get("receipt_at") and any(l["key"] == "predict" for l in unit.get("lines", []))
 
 
 def pre_tool_use(payload):
