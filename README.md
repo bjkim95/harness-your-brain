@@ -206,7 +206,7 @@ The agent proposes: *"The loss spikes are bf16 overflow. I'll add gradient clipp
 m: so the spikes are a numeric-range problem, not the learning rate; clipping stops them, and the lr and schedule stay as they are
 ```
 
-The agent is asked to say only what you got wrong and which decisions are missing, for example *"Right. One thing is undecided: 1.0 was picked without a reason."* If you cannot write the line, ask before you accept.
+The agent is asked to say only what you got wrong and which decisions are missing, for example *"Right. One thing is undecided: 1.0 was picked without a reason."* If you cannot write the line, ask before you accept. In `nudge` mode the agent invites this line itself when it stops for your go-ahead on a proposal; you can also just approve.
 
 </details>
 
@@ -305,7 +305,7 @@ Every day:
 
 - **Keeps your lines** in `.hyb/` inside your project, with a timestamp, grouped into units. A message relayed from another session or agent is not saved as yours.
 - **Asks the agent for a receipt** (the layout above) and records it: the reply's text, and whether each path it names exists at that moment. `hyb report` lists any that were missing so you can open them. After a receipt, hyb shows the line to finish with (`u: #id …`).
-- **Asks before work you will judge** (the default `nudge` mode): the agent asks once for a `p:` and never suggests one.
+- **Asks before work you will judge** (the default `nudge` mode): the agent asks once for a `p:` and never suggests one. When it stops for your go-ahead on an important proposal, it invites an `m:`.
 - **Reminds you once a day** per session: the work waiting for your `u:`, or how long since your last line.
 
 When you need it:

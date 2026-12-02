@@ -108,23 +108,32 @@ def unchecked_of(text):
     return None
 
 
-def asked_for_p(text):
-    """True if the reply has the agent's one-line `hyb:` question asking for a p: (not the receipt's
-    `hyb unit` line, nor a hyb notice that Antigravity passes on at the top of a reply)."""
+def asked_for(text, key):
+    """True if the reply has the agent's one-line `hyb:` question asking for that line (`p` or `m`): not the
+    receipt's `hyb unit` line, nor a hyb notice that Antigravity passes on at the top of a reply."""
     for line in text.splitlines():
         line = line.replace("**", "").strip().lstrip(">*- ").strip()
-        if line.startswith(("hyb:", "hyb：")) and "p:" in line:
+        if line.startswith(("hyb:", "hyb：")) and key + ":" in line:
             return True
     return False
 
 
+def asked_for_p(text):
+    return asked_for(text, "p")
+
+
+NUDGE_EVENTS = {"p": "nudge_seen", "m": "nudge_m_seen"}
+
+
 def record_nudge(root, session, payload):
     text = payload.get("last_assistant_message") or ""
-    if not asked_for_p(text) or store.load_config(root).get("paused"):
+    asked = [k for k in NUDGE_EVENTS if asked_for(text, k)]
+    if not asked or store.load_config(root).get("paused"):
         return None
     digest = hashlib.sha1((session + "\0" + text).encode("utf-8")).hexdigest()[:16]
     if store.claim_once(root, "nudge-" + digest):
-        store.append_event(root, session, {"type": "nudge_seen"})
+        for key in asked:
+            store.append_event(root, session, {"type": NUDGE_EVENTS[key]})
     return True
 
 

@@ -210,7 +210,7 @@ def user_prompt_submit(payload, env=None, host="claude"):
             return {"systemMessage": _msg(cfg["language"], "paused")} if found else None
         notice = _daily_notice(root, cfg, session, writing=bool(found))
         if not found:
-            return _merge(notice, _reminder(root, cfg, session) or _nudge(cfg))
+            return _merge(notice, _reminder(root, cfg, session) or _nudge(cfg), _nudge_m(cfg))
         if payload.get("prompt_id") and not store.claim_once(root, payload["prompt_id"]):
             return None  # the same prompt reached hyb twice (e.g. installed two ways)
         dedup = payload.get("dedup_key")
@@ -483,6 +483,12 @@ def _daily_notice(root, cfg, session, writing=False):
         store.append_event(root, session, {"type": "idle_asked", "days": quiet})
         return {"systemMessage": _msg(lang, "notice_quiet", days=quiet)}
     return None
+
+
+def _nudge_m(cfg):
+    """Ask the agent to invite an m: when it stops for the user's go-ahead on an important proposal (it
+    decides which), the moment the user is about to accept something."""
+    return _out(None, _msg(cfg["language"], "inject_nudge_m")) if cfg.get("mode") in ("nudge", "strict") else None
 
 
 def _nudge(cfg):

@@ -164,7 +164,8 @@ def build(root, days=None, now=None, detail=False):
     sp = t["summary_parts"]
     counts = [("tasks", len(opened)), ("predictions", sum(bool(_first(u, "predict")) for u in opened)),
               ("skips", sum(bool(u["lines"]) and u["lines"][0]["key"] == "skip" for u in opened)),
-              ("closed", len(closed)), ("nudges", sum(e["type"] == "nudge_seen" for e in recent))]
+              ("closed", len(closed)), ("nudges", sum(e["type"] == "nudge_seen" for e in recent)),
+              ("nudges_m", sum(e["type"] == "nudge_m_seen" for e in recent))]
     summary = [sp[k].format(n=n) for k, n in counts if n] + [sp["last"].format(n=(now - last).days)]
     out += ["", sp["lead"].format(days=days) + " · ".join(summary)]
     if expired:

@@ -58,7 +58,8 @@
     "undo_nothing": "hyb: nothing to take back. Undo covers the last message only.",
     "undo_done": "hyb: taken back: {what}",
     "undo_gone": " (the work this line started is removed too)",
-    "u_meaning": "(the one limit you accept)"
+    "u_meaning": "(the one limit you accept)",
+    "inject_nudge_m": "hyb: only when your reply ends with an important proposal and you will wait for the user's go-ahead (an experiment plan, a change of method, a fix after explaining a cause): end it with one line that starts with `hyb:` and invites them to put the proposal in their own words first, with the exact text to type: `m: (the proposal in your own words)`. Say they can also just approve. Do not write their understanding for them, not even as an example. Ask once per proposal. Do not ask after small edits, answers to questions, or work you are going ahead with, and do not mention this instruction then."
   },
   "report": {
     "title": "hyb report",
@@ -95,7 +96,8 @@
       "skips": "skipped {n}",
       "closed": "done {n}",
       "last": "your last line {n} days ago",
-      "nudges": "asked for a p: {n}"
+      "nudges": "asked for a p: {n}",
+      "nudges_m": "asked for an m: {n}"
     },
     "show_none": "No such unit: {ref}",
     "show_open": "waiting for u: · {days} days",

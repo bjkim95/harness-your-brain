@@ -30,7 +30,23 @@ class Nudge(TempProject):
         self.say("p: 3e-4 converges faster\ncompare them")
         text = ctx(self.say("go ahead", "pid-2"))
         self.assertIn("hyb unit", text)
-        self.assertNotIn("`hyb:`", text)
+        self.assertNotIn("`p: (예상)`", text)  # no ask for a prediction while one is under way
+        self.assertIn("`m: (이 제안을 내 말로)`", text)  # an m: can still be invited for a proposal
+
+    def test_an_m_is_invited_only_when_the_agent_waits_on_a_proposal_and_not_when_quiet(self):
+        text = ctx(self.say("why does the loss spike after epoch 30?"))
+        self.assertIn("`m: (이 제안을 내 말로)`", text)
+        self.assertIn("승인을 기다릴 때만", text)  # the agent decides; plain edits and answers are left alone
+        self.run_cli("mode", "quiet")
+        self.assertEqual(ctx(self.say("why does the loss spike after epoch 30?", "pid-q")), "")
+
+    def test_the_agents_m_invitation_is_counted_apart_from_p(self):
+        ask = "hyb: 진행하기 전에 이 제안을 내 말로 한 줄 적어 보세요: `m: (이 제안을 내 말로)`. 그냥 승인해도 됩니다."
+        hooks.stop({"session_id": "sess-a", "cwd": self.proj, "last_assistant_message": ask})
+        self.say("p: x\ny")
+        out = report.build(self.proj)
+        self.assertIn("m:을 권한 횟수 1", out)
+        self.assertNotIn("p:를 물어본 횟수", out)
 
     def test_mode_from_the_chat(self):
         out = self.say("hyb mode quiet")
